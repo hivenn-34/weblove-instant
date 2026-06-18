@@ -14,8 +14,8 @@ import { previewEngine } from '@template-runtime/preview-engine.js';
 import { schemaValidator } from '@core/schema-validator.js';
 import { escapeHtml } from '@core/sanitizer.js';
 
-// Store for editor state
-const store = createStore('loveku-editor');
+// Store is created lazily in init() — key is isolated per orderId+templateId
+let store = null;
 
 // ============================================
 // State
@@ -30,15 +30,53 @@ let projectId = '';
 let autosaveTimer = null;
 let hasUnsavedChanges = false;
 
+/**
+ * Create (or re-create) the draft store isolated to the given orderId+templateId.
+ * Uses a session anchor in localStorage so the same draft survives page reloads
+ * without re-specifying URL params.
+ */
+function initProjectStore(oid, tid) {
+  const key = (oid && tid)
+    ? `loveku-editor-${oid}-${tid}`
+    : `loveku-editor-${oid || 'draft'}`;
+  store = createStore(key);
+  // Update session anchor so next load can restore without URL params
+  try {
+    localStorage.setItem('loveku-editor-session', JSON.stringify({ orderId: oid, templateId: tid }));
+  } catch (_) { /* best-effort */ }
+  return store;
+}
+
 // ============================================
 // Init
 // ============================================
 async function init() {
-  // Parse URL params
+  // 1. Resolve orderId + templateId from URL params first, then session anchor
   const params = new URLSearchParams(window.location.search);
-  orderId = params.get('order') || store.get('orderId') || `WL-${Date.now().toString(36).toUpperCase()}`;
-  templateId = params.get('template') || store.get('templateId') || '';
-  projectId = `editor-${orderId}`;
+  const urlOrderId = params.get('order');
+  const urlTemplateId = params.get('template');
+
+  let resolvedOrderId = urlOrderId;
+  let resolvedTemplateId = urlTemplateId;
+
+  if (!resolvedOrderId || !resolvedTemplateId) {
+    try {
+      const session = JSON.parse(localStorage.getItem('loveku-editor-session') || 'null');
+      if (session) {
+        resolvedOrderId = resolvedOrderId || session.orderId || '';
+        resolvedTemplateId = resolvedTemplateId || session.templateId || '';
+      }
+    } catch (_) { /* malformed session */ }
+  }
+
+  orderId = resolvedOrderId || `WL-${Date.now().toString(36).toUpperCase()}`;
+  templateId = resolvedTemplateId || '';
+
+  // 2. Create isolated store — different orderId or templateId → different store key
+  initProjectStore(orderId, templateId);
+
+  // 3. projectId includes templateId so IndexedDB assets are also isolated
+  projectId = templateId ? `editor-${orderId}-${templateId}` : `editor-${orderId}`;
 
   // Init IndexedDB
   try {
@@ -50,7 +88,7 @@ async function init() {
   // Load templates
   await templateEngine.loadTemplates();
 
-  // Restore state
+  // Restore state from isolated store
   const savedStep = store.get('currentStep');
   const savedFormData = store.get('formData');
 
@@ -69,10 +107,6 @@ async function init() {
   if (selectedTemplate) {
     await rebuildAssetBlobUrlsFromIndexedDB();
   }
-
-  // Save state
-  store.set('orderId', orderId);
-  store.set('templateId', templateId);
 
   // Beforeunload warning
   window.addEventListener('beforeunload', (e) => {
@@ -940,7 +974,11 @@ function renderTemplatePicker(app) {
       selectedTemplate = templateEngine.getById(templateId);
       formData = templateEngine.getDefaultData(templateId);
       currentStep = 1;
-      store.set('templateId', templateId);
+
+      // Re-initialize isolated store for the new templateId
+      initProjectStore(orderId, templateId);
+      projectId = `editor-${orderId}-${templateId}`;
+
       store.set('formData', formData);
       store.set('currentStep', 1);
       store.save();

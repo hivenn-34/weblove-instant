@@ -173,18 +173,64 @@ class SchemaValidator {
       if (!field.required) continue;
 
       if (field.type === 'image_array') {
-        const required = field.count || 1;
-        const available = (byField[field.key] || []).filter(a => a.type === 'image' && a.data);
-        if (available.length < required) {
+        const count = field.count || 1;
+        const rawAssets = (byField[field.key] || []).filter(a => a.type === 'image');
+
+        // Map index → first valid asset at that index (detect duplicates)
+        const byIndex = new Map();
+        for (const a of rawAssets) {
+          const idx = Number(a.index ?? 0);
+
+          // Reject invalid indices
+          if (!Number.isInteger(idx) || idx < 0 || idx >= count) continue;
+
+          // Zero-size binary check
+          if (!a.data || (typeof a.data.byteLength === 'number' && a.data.byteLength === 0)) continue;
+
+          // MIME check (only when explicitly set)
+          if (a.mimeType && !a.mimeType.startsWith('image/')) continue;
+
+          // Duplicate index: only the first asset at each slot counts
+          if (!byIndex.has(idx)) byIndex.set(idx, a);
+        }
+
+        // Duplicate index detection: report if raw count at an index > 1
+        const indexCounts = {};
+        for (const a of rawAssets) {
+          const idx = Number(a.index ?? 0);
+          if (Number.isInteger(idx) && idx >= 0 && idx < count) {
+            indexCounts[idx] = (indexCounts[idx] || 0) + 1;
+          }
+        }
+        for (const [idx, cnt] of Object.entries(indexCounts)) {
+          if (cnt > 1) {
+            errors.push({
+              field: field.key,
+              message: `${field.label}: index ${idx} memiliki ${cnt} asset (harus tepat 1)`,
+            });
+          }
+        }
+
+        // Check each required slot 0..count-1
+        const missingIndices = [];
+        for (let i = 0; i < count; i++) {
+          if (!byIndex.has(i)) missingIndices.push(i);
+        }
+        if (missingIndices.length > 0) {
           errors.push({
             field: field.key,
-            message: `${field.label}: ${available.length} dari ${required} foto tersedia di penyimpanan`,
+            message: `${field.label}: index yang hilang — [${missingIndices.join(', ')}] (dibutuhkan ${count} foto)`,
           });
         }
       }
 
       if (field.type === 'audio') {
-        const available = (byField[field.key] || []).filter(a => a.type === 'audio' && a.data);
+        const available = (byField[field.key] || []).filter(a => {
+          if (a.type !== 'audio') return false;
+          if (!a.data || (typeof a.data.byteLength === 'number' && a.data.byteLength === 0)) return false;
+          if (a.mimeType && !a.mimeType.startsWith('audio/')) return false;
+          return true;
+        });
         if (available.length === 0) {
           errors.push({
             field: field.key,

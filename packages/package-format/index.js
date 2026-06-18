@@ -7,6 +7,8 @@
 import JSZip from 'jszip';
 
 const PACKAGE_VERSION = '1.0.0';
+const SUPPORTED_PACKAGE_MAJOR = PACKAGE_VERSION.split('.')[0];
+
 const INTERACTIVE_FIELD_KEYS = new Set([
   'pin',
   'pinMaxAttempts',
@@ -251,6 +253,27 @@ export function getPackageFileName(orderId, templateId) {
 }
 
 /**
+ * Compare package templateVersion against a local template version.
+ * Returns { compatible: true } | { compatible: false, error } | { compatible: true, warning }
+ */
+export function compareTemplateVersions(pkgVersion, localVersion) {
+  if (!pkgVersion || !localVersion) return { compatible: true };
+  if (pkgVersion === localVersion) return { compatible: true };
+  const pkgMajor = pkgVersion.split('.')[0];
+  const localMajor = localVersion.split('.')[0];
+  if (pkgMajor !== localMajor) {
+    return {
+      compatible: false,
+      error: `Versi template dalam package (${pkgVersion}) tidak kompatibel dengan versi lokal (${localVersion}).`,
+    };
+  }
+  return {
+    compatible: true,
+    warning: `Versi template dalam package (${pkgVersion}) berbeda dari versi lokal (${localVersion}). Fitur baru mungkin tidak tersedia.`,
+  };
+}
+
+/**
  * Download a blob as a file.
  */
 export function downloadBlob(blob, filename) {
@@ -345,13 +368,38 @@ function validateProjectShape(project, zip, errors) {
     return;
   }
   if (!project.templateId) errors.push('templateId tidak ditemukan.');
-  if (!project.packageVersion) errors.push('packageVersion tidak ditemukan.');
+
+  // Package version compatibility check
+  if (!project.packageVersion) {
+    errors.push('packageVersion tidak ditemukan.');
+  } else {
+    const pkgMajor = String(project.packageVersion).split('.')[0];
+    if (pkgMajor !== SUPPORTED_PACKAGE_MAJOR) {
+      errors.push(
+        `Versi package (${project.packageVersion}) tidak kompatibel. Versi yang didukung: ${PACKAGE_VERSION}.`
+      );
+    }
+  }
+
   if (!project.contentData || typeof project.contentData !== 'object') {
     errors.push('contentData tidak ditemukan atau tidak valid.');
   }
   if (!project.mediaReferences || typeof project.mediaReferences !== 'object') {
     errors.push('mediaReferences tidak ditemukan atau tidak valid.');
+  } else {
+    // fieldKey wajib pada semua referensi media
+    for (const ref of (project.mediaReferences.images || [])) {
+      if (!ref.fieldKey || typeof ref.fieldKey !== 'string' || !ref.fieldKey.trim()) {
+        errors.push('Referensi foto dalam mediaReferences tidak mempunyai fieldKey yang valid.');
+      }
+    }
+    for (const ref of (project.mediaReferences.audio || [])) {
+      if (!ref.fieldKey || typeof ref.fieldKey !== 'string' || !ref.fieldKey.trim()) {
+        errors.push('Referensi audio dalam mediaReferences tidak mempunyai fieldKey yang valid.');
+      }
+    }
   }
+
   if (hasEmbeddedMediaReference(project)) {
     errors.push('project.json berisi Blob URL atau media base64, package ditolak.');
   }
@@ -364,6 +412,8 @@ function validateProjectShape(project, zip, errors) {
 
 function buildMediaReferenceMap(project, errors = []) {
   const map = {};
+  const seenCombo = new Set(); // tracks fieldKey:index to detect duplicates
+
   const imageRefs = Array.isArray(project?.mediaReferences?.images)
     ? project.mediaReferences.images
     : [];
@@ -374,17 +424,39 @@ function buildMediaReferenceMap(project, errors = []) {
   for (const ref of imageRefs) {
     const entries = Array.isArray(ref.entries)
       ? ref.entries
-      : (Array.isArray(ref.paths) ? ref.paths.map((path, index) => ({ path, index })) : []);
+      : (Array.isArray(ref.paths) ? ref.paths.map((path, idx) => ({ path, index: idx })) : []);
 
     for (const entry of entries) {
       if (!entry?.path) continue;
+
+      // Index validity
+      const idx = Number(entry.index);
+      if (!Number.isInteger(idx) || idx < 0) {
+        errors.push(`Index tidak valid pada referensi foto "${ref.fieldKey}": ${entry.index}`);
+        continue;
+      }
+
+      // Duplicate fieldKey+index
+      const combo = `${ref.fieldKey}:${idx}`;
+      if (seenCombo.has(combo)) {
+        errors.push(`Duplicate fieldKey+index dalam mediaReferences: ${ref.fieldKey}[${idx}]`);
+        continue;
+      }
+      seenCombo.add(combo);
+
+      // Duplicate path
+      if (map[entry.path]) {
+        errors.push(`Duplicate path dalam mediaReferences: ${entry.path}`);
+        continue;
+      }
+
       if (!isSafePackagePath(entry.path, 'assets/images/')) {
         errors.push(`Path asset foto tidak aman: ${entry.path}`);
         continue;
       }
       map[entry.path] = {
         fieldKey: ref.fieldKey,
-        index: Number.isFinite(Number(entry.index)) ? Number(entry.index) : 0,
+        index: idx,
         type: 'image',
         mimeType: entry.mimeType,
       };
@@ -395,6 +467,10 @@ function buildMediaReferenceMap(project, errors = []) {
     if (!ref?.path) continue;
     if (!isSafePackagePath(ref.path, 'assets/audio/')) {
       errors.push(`Path asset audio tidak aman: ${ref.path}`);
+      continue;
+    }
+    if (map[ref.path]) {
+      errors.push(`Duplicate path dalam mediaReferences: ${ref.path}`);
       continue;
     }
     map[ref.path] = {

@@ -4,13 +4,13 @@
 // Internal owner tool: Import .weblove → Preview → Generate → Deploy
 
 import './styles/studio.css';
-import { createStore } from '@core/store.js';
+import { createStore, sanitizeForStorage } from '@core/store.js';
 import { eventBus, Events } from '@core/event-bus.js';
 import { templateEngine } from '@core/template-engine.js';
 import { assetManager } from '@core/asset-manager.js';
 import { schemaValidator } from '@core/schema-validator.js';
 import { escapeHtml } from '@core/sanitizer.js';
-import { readPackage, downloadBlob } from '@package-format/index.js';
+import { readPackage, downloadBlob, compareTemplateVersions } from '@package-format/index.js';
 import { previewEngine } from '@template-runtime/preview-engine.js';
 import { generatorEngine } from './generator-engine.js';
 import { formatFileSize } from '@media/image-pipeline.js';
@@ -342,9 +342,15 @@ async function handleImport(file) {
       return;
     }
 
-    // Create project
+    // Template version comparison
+    const versionCheck = compareTemplateVersions(pkg.project.templateVersion, template.version);
+    if (!versionCheck.compatible) {
+      resultEl.innerHTML = `<div class="card"><p style="color:var(--color-error)">❌ ${escapeHtml(versionCheck.error)}</p></div>`;
+      return;
+    }
+
+    // Build project skeleton — no blob URLs yet (sanitizeForStorage strips them anyway)
     const projectId = `studio-${pkg.project.orderId || Date.now()}`;
-    await assetManager.removeProjectAssets(projectId);
     const musicSettings = pkg.project.musicSettings || {};
     const project = {
       id: projectId,
@@ -365,79 +371,52 @@ async function handleImport(file) {
       project.formData.musicTrigger = project.formData.musicSettings.trigger;
     }
 
-    // Restore assets to IndexedDB and reconnect to formData
+    // Atomic order:
+    //   1. Save project skeleton to localStorage first (never lose both old record + new record)
+    //   2. Remove old IndexedDB assets
+    //   3. Store new assets and reconnect blob URLs in memory
+    saveProject(project);
+    await assetManager.removeProjectAssets(projectId);
+
     const skippedAssets = [];
     for (const asset of pkg.assets) {
-      // Determine fieldKey from mediaReferences
       let fieldKey = asset.fieldKey || '';
-      let index = Number.isFinite(Number(asset.index)) ? Number(asset.index) : 0;
-
-      if (!fieldKey && asset.type === 'image') {
-        for (const ref of (pkg.project.mediaReferences?.images || [])) {
-          const pathIdx = (ref.paths || []).findIndex(p => p && p.includes(asset.fileName));
-          if (pathIdx >= 0) {
-            fieldKey = ref.fieldKey;
-            index = pathIdx;
-            break;
-          }
-        }
-      } else if (!fieldKey && asset.type === 'audio') {
-        for (const ref of (pkg.project.mediaReferences?.audio || [])) {
-          if (ref.path.includes(asset.fileName)) {
-            fieldKey = ref.fieldKey;
-            break;
-          }
-        }
-      }
+      const index = Number.isFinite(Number(asset.index)) ? Number(asset.index) : 0;
 
       if (!fieldKey) {
-        // fieldKey tidak diketahui — memasukkan asset ke field yang salah lebih berbahaya
-        // daripada melewatkannya
-        console.warn(`[Studio] Asset "${asset.fileName}" tidak mempunyai fieldKey valid di mediaReferences — asset dilewati.`);
+        // readPackage() should have rejected this package. Guard for legacy packages.
+        console.warn(`[Studio] Asset "${asset.fileName}" tidak mempunyai fieldKey valid — asset dilewati.`);
         skippedAssets.push(asset.fileName);
         continue;
       }
 
       const stored = await assetManager.storeFromBuffer(asset.data, {
-        projectId,
-        fieldKey,
-        index,
-        fileName: asset.fileName,
-        type: asset.type,
-        mimeType: asset.mimeType,
-        processed: true,
+        projectId, fieldKey, index,
+        fileName: asset.fileName, type: asset.type, mimeType: asset.mimeType, processed: true,
       });
 
-      // Reconnect blob URL to formData
+      // Reconnect fresh blob URLs into in-memory project (not persisted, rebuilt on demand)
       if (asset.type === 'image') {
         if (!Array.isArray(project.formData[fieldKey])) project.formData[fieldKey] = [];
         project.formData[fieldKey][index] = stored.blobUrl;
         if (!Array.isArray(project.formData[`__assets_${fieldKey}`])) project.formData[`__assets_${fieldKey}`] = [];
         project.formData[`__assets_${fieldKey}`][index] = {
-          assetId: stored.id,
-          blobUrl: stored.blobUrl,
-          fileName: stored.fileName,
-          size: stored.size,
-          mimeType: asset.mimeType,
+          assetId: stored.id, blobUrl: stored.blobUrl,
+          fileName: stored.fileName, size: stored.size, mimeType: asset.mimeType,
         };
       } else if (asset.type === 'audio') {
         project.formData[fieldKey] = stored.blobUrl;
         project.formData[`__asset_${fieldKey}`] = {
-          assetId: stored.id,
-          blobUrl: stored.blobUrl,
-          fileName: stored.fileName,
-          size: stored.size,
-          mimeType: asset.mimeType,
+          assetId: stored.id, blobUrl: stored.blobUrl,
+          fileName: stored.fileName, size: stored.size, mimeType: asset.mimeType,
         };
       }
     }
 
-    // Save project
-    saveProject(project);
-
     const allWarnings = [
+      ...(versionCheck.warning ? [versionCheck.warning] : []),
       ...pkg.warnings,
-      ...skippedAssets.map(f => `Asset "${f}" dilewati: fieldKey tidak diketahui dari mediaReferences`),
+      ...skippedAssets.map(f => `Asset "${f}" dilewati: fieldKey tidak diketahui`),
     ];
     const warnings = allWarnings.length > 0
       ? `<div style="margin-top:8px;"><strong>Peringatan:</strong><ul>${allWarnings.map(w => `<li style="font-size:0.8125rem;color:var(--color-warning)">${escapeHtml(w)}</li>`).join('')}</ul></div>`
@@ -615,9 +594,11 @@ function getProject(id) {
 
 function saveProject(project) {
   const projects = getProjects();
-  const idx = projects.findIndex(p => p.id === project.id);
-  if (idx >= 0) projects[idx] = project;
-  else projects.unshift(project);
+  // Strip blob URLs before persisting — they become invalid after page reload
+  const sanitized = sanitizeForStorage(project);
+  const idx = projects.findIndex(p => p.id === sanitized.id);
+  if (idx >= 0) projects[idx] = sanitized;
+  else projects.unshift(sanitized);
   localStorage.setItem('loveku-studio-projects', JSON.stringify(projects));
 }
 

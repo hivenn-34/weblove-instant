@@ -127,7 +127,7 @@ test('validateAssets: gagal ketika asset biner kurang dari jumlah required', () 
   assert.equal(result.valid, false);
   assert.equal(result.errors.length, 1);
   assert.equal(result.errors[0].field, 'page1Photos');
-  assert.match(result.errors[0].message, /1 dari 2/);
+  assert.match(result.errors[0].message, /index yang hilang|dibutuhkan 2 foto/);
 });
 
 // ── Test 6: validateAssets uses binary count, not blob URL string count ───────

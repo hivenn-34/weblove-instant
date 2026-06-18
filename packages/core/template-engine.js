@@ -129,6 +129,7 @@ class TemplateEngine {
   async getTemplateAssetFiles(templateId) {
     const assets = this.templateAssets.get(templateId) || [];
     const files = [];
+    const failed = [];
 
     for (const asset of assets) {
       try {
@@ -139,9 +140,15 @@ class TemplateEngine {
           data: await response.arrayBuffer(),
           mimeType: response.headers.get('content-type') || '',
         });
-      } catch (err) {
-        console.warn(`[TemplateEngine] Failed to load template asset ${asset.path}:`, err);
+      } catch (_err) {
+        failed.push(asset.path);
       }
+    }
+
+    if (failed.length > 0) {
+      throw new Error(
+        `Asset template gagal dimuat, generate dibatalkan. File yang hilang: ${failed.join(', ')}`
+      );
     }
 
     return files;

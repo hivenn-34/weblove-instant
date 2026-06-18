@@ -327,6 +327,9 @@ async function handleImport(file) {
   const resultEl = document.getElementById('import-result');
   resultEl.innerHTML = '<div class="card"><p>⏳ Membaca package...</p></div>';
 
+  // stagingId stays set until saveProject() commits — catch block uses it to rollback
+  let stagingId = null;
+
   try {
     const pkg = await readPackage(file);
 
@@ -349,12 +352,50 @@ async function handleImport(file) {
       return;
     }
 
-    // Build project skeleton — no blob URLs yet (sanitizeForStorage strips them anyway)
-    const projectId = `studio-${pkg.project.orderId || Date.now()}`;
+    // Unique staging ID — old project assets are NEVER touched until all new assets are stored
+    stagingId = `studio-staging-${Date.now()}`;
+    const orderId = pkg.project.orderId || '';
+
+    // Phase 1: Store all assets to staging (old project completely unaffected)
+    const stagedImages = {};  // fieldKey → { [index]: { assetId, blobUrl, fileName, size, mimeType } }
+    const stagedAudio  = {};  // fieldKey → { assetId, blobUrl, fileName, size, mimeType }
+    const skippedAssets = [];
+
+    for (const asset of pkg.assets) {
+      const fieldKey = asset.fieldKey || '';
+      const index = Number.isFinite(Number(asset.index)) ? Number(asset.index) : 0;
+
+      if (!fieldKey) {
+        console.warn(`[Studio] Asset "${asset.fileName}" dilewati: fieldKey tidak ada.`);
+        skippedAssets.push(asset.fileName);
+        continue;
+      }
+
+      // Any throw here propagates to the catch block → rollback staging
+      const stored = await assetManager.storeFromBuffer(asset.data, {
+        projectId: stagingId, fieldKey, index,
+        fileName: asset.fileName, type: asset.type, mimeType: asset.mimeType, processed: true,
+      });
+
+      if (asset.type === 'image') {
+        if (!stagedImages[fieldKey]) stagedImages[fieldKey] = {};
+        stagedImages[fieldKey][index] = {
+          assetId: stored.id, blobUrl: stored.blobUrl,
+          fileName: stored.fileName, size: stored.size, mimeType: asset.mimeType,
+        };
+      } else if (asset.type === 'audio') {
+        stagedAudio[fieldKey] = {
+          assetId: stored.id, blobUrl: stored.blobUrl,
+          fileName: stored.fileName, size: stored.size, mimeType: asset.mimeType,
+        };
+      }
+    }
+
+    // Phase 2: Build project record (id = stagingId)
     const musicSettings = pkg.project.musicSettings || {};
     const project = {
-      id: projectId,
-      orderId: pkg.project.orderId || '',
+      id: stagingId,
+      orderId,
       templateId: pkg.project.templateId,
       templateVersion: pkg.project.templateVersion,
       formData: {
@@ -371,48 +412,43 @@ async function handleImport(file) {
       project.formData.musicTrigger = project.formData.musicSettings.trigger;
     }
 
-    // Atomic order:
-    //   1. Save project skeleton to localStorage first (never lose both old record + new record)
-    //   2. Remove old IndexedDB assets
-    //   3. Store new assets and reconnect blob URLs in memory
-    saveProject(project);
-    await assetManager.removeProjectAssets(projectId);
-
-    const skippedAssets = [];
-    for (const asset of pkg.assets) {
-      let fieldKey = asset.fieldKey || '';
-      const index = Number.isFinite(Number(asset.index)) ? Number(asset.index) : 0;
-
-      if (!fieldKey) {
-        // readPackage() should have rejected this package. Guard for legacy packages.
-        console.warn(`[Studio] Asset "${asset.fileName}" tidak mempunyai fieldKey valid — asset dilewati.`);
-        skippedAssets.push(asset.fileName);
-        continue;
-      }
-
-      const stored = await assetManager.storeFromBuffer(asset.data, {
-        projectId, fieldKey, index,
-        fileName: asset.fileName, type: asset.type, mimeType: asset.mimeType, processed: true,
-      });
-
-      // Reconnect fresh blob URLs into in-memory project (not persisted, rebuilt on demand)
-      if (asset.type === 'image') {
-        if (!Array.isArray(project.formData[fieldKey])) project.formData[fieldKey] = [];
-        project.formData[fieldKey][index] = stored.blobUrl;
-        if (!Array.isArray(project.formData[`__assets_${fieldKey}`])) project.formData[`__assets_${fieldKey}`] = [];
-        project.formData[`__assets_${fieldKey}`][index] = {
-          assetId: stored.id, blobUrl: stored.blobUrl,
-          fileName: stored.fileName, size: stored.size, mimeType: asset.mimeType,
-        };
-      } else if (asset.type === 'audio') {
-        project.formData[fieldKey] = stored.blobUrl;
-        project.formData[`__asset_${fieldKey}`] = {
-          assetId: stored.id, blobUrl: stored.blobUrl,
-          fileName: stored.fileName, size: stored.size, mimeType: asset.mimeType,
+    // Reconnect blob URLs into in-memory formData (sanitizeForStorage strips them before persist)
+    for (const [fieldKey, byIndex] of Object.entries(stagedImages)) {
+      if (!Array.isArray(project.formData[fieldKey])) project.formData[fieldKey] = [];
+      if (!Array.isArray(project.formData[`__assets_${fieldKey}`])) project.formData[`__assets_${fieldKey}`] = [];
+      for (const [idx, meta] of Object.entries(byIndex)) {
+        const i = Number(idx);
+        project.formData[fieldKey][i] = meta.blobUrl;
+        project.formData[`__assets_${fieldKey}`][i] = {
+          assetId: meta.assetId, blobUrl: meta.blobUrl,
+          fileName: meta.fileName, size: meta.size, mimeType: meta.mimeType,
         };
       }
     }
+    for (const [fieldKey, meta] of Object.entries(stagedAudio)) {
+      project.formData[fieldKey] = meta.blobUrl;
+      project.formData[`__asset_${fieldKey}`] = {
+        assetId: meta.assetId, blobUrl: meta.blobUrl,
+        fileName: meta.fileName, size: meta.size, mimeType: meta.mimeType,
+      };
+    }
 
+    // Phase 3: Find old projects for same orderId before committing new one
+    const oldProjects = orderId
+      ? getProjects().filter(p => p.orderId === orderId && p.id !== stagingId)
+      : [];
+
+    // Phase 4: Save new project to localStorage — assets are now "committed"
+    saveProject(project);
+    stagingId = null; // clear so catch block won't delete new project's assets
+
+    // Phase 5: Best-effort removal of old project assets and records
+    for (const old of oldProjects) {
+      await assetManager.removeProjectAssets(old.id).catch(() => {});
+      deleteProject(old.id);
+    }
+
+    // Phase 6: Show result UI
     const allWarnings = [
       ...(versionCheck.warning ? [versionCheck.warning] : []),
       ...pkg.warnings,
@@ -421,15 +457,16 @@ async function handleImport(file) {
     const warnings = allWarnings.length > 0
       ? `<div style="margin-top:8px;"><strong>Peringatan:</strong><ul>${allWarnings.map(w => `<li style="font-size:0.8125rem;color:var(--color-warning)">${escapeHtml(w)}</li>`).join('')}</ul></div>`
       : '';
+    const committedId = project.id;
 
     resultEl.innerHTML = `
       <div class="card">
         <p style="color:var(--color-success)">✅ Import berhasil!</p>
-        <p style="font-size:0.8125rem;margin-top:8px">Order: <strong>${escapeHtml(project.orderId)}</strong> · Template: <strong>${escapeHtml(project.templateId)}</strong> · ${pkg.assets.length - skippedAssets.length} asset</p>
+        <p style="font-size:0.8125rem;margin-top:8px">Order: <strong>${escapeHtml(orderId)}</strong> · Template: <strong>${escapeHtml(project.templateId)}</strong> · ${pkg.assets.length - skippedAssets.length} asset</p>
         ${warnings}
         <div style="margin-top:16px;display:flex;gap:8px;">
-          <button class="btn btn-secondary btn-preview-project" data-project="${projectId}">Preview</button>
-          <button class="btn btn-primary btn-generate-quick" data-project="${projectId}">⚡ Generate Website</button>
+          <button class="btn btn-secondary btn-preview-project" data-project="${committedId}">Preview</button>
+          <button class="btn btn-primary btn-generate-quick" data-project="${committedId}">⚡ Generate Website</button>
           <button class="btn btn-secondary" data-page="projects">📁 Lihat Projects</button>
         </div>
       </div>
@@ -449,6 +486,10 @@ async function handleImport(file) {
     showToast('success', 'Import berhasil!');
 
   } catch (err) {
+    // Rollback partial staging — only fires if saveProject() hasn't committed yet
+    if (stagingId) {
+      await assetManager.removeProjectAssets(stagingId).catch(() => {});
+    }
     resultEl.innerHTML = `<div class="card"><p style="color:var(--color-error)">❌ ${escapeHtml(err.message)}</p></div>`;
     showToast('error', err.message);
   }

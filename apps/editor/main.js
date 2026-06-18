@@ -29,6 +29,7 @@ let formData = {};
 let projectId = '';
 let autosaveTimer = null;
 let hasUnsavedChanges = false;
+let previewDebounceTimer = null;
 
 /**
  * Create (or re-create) the draft store isolated to the given orderId+templateId.
@@ -222,19 +223,117 @@ function render() {
   app.innerHTML = `
     <div class="editor-app">
       ${renderHeader()}
-      <div class="progress-bar-container">
-        <div class="progress-bar-fill" style="width: ${progress}%"></div>
+      <div class="editor-body">
+        <div class="editor-form-col">
+          <div class="progress-bar-container">
+            <div class="progress-bar-fill" style="width: ${progress}%"></div>
+          </div>
+          ${renderStepIndicator()}
+          <div class="editor-content" id="step-content">
+            ${renderCurrentStep(schema)}
+          </div>
+          <div class="mini-preview-container" id="mini-preview-container">
+            <button class="mini-preview-toggle" id="mini-preview-toggle"
+              aria-expanded="false" aria-controls="mini-preview-body">
+              <span>👁 Lihat Preview</span>
+              <span class="mini-preview-chevron" aria-hidden="true">▼</span>
+            </button>
+            <div id="mini-preview-body" hidden>
+              <div class="preview-error" id="preview-error-mini" hidden></div>
+              <iframe id="mini-preview-iframe" sandbox="allow-scripts"
+                title="Mini preview website" class="mini-preview-iframe"></iframe>
+            </div>
+          </div>
+          ${renderFooter(schema)}
+        </div>
+        <div class="editor-preview-col" id="editor-preview-col">
+          <div class="preview-side-panel">
+            <div class="preview-side-toolbar">
+              <span class="preview-side-title">Preview Langsung</span>
+              <div class="preview-side-controls">
+                <div class="preview-mode-toggle">
+                  <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">📱 HP</button>
+                  <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">🖥</button>
+                </div>
+                <button class="preview-side-fullscreen" id="btn-side-fullscreen" aria-label="Buka layar penuh">⛶</button>
+              </div>
+            </div>
+            <div class="preview-error" id="preview-error" hidden></div>
+            <div class="preview-side-iframe-wrap mode-mobile" id="preview-side-wrap">
+              <iframe id="preview-side-iframe" sandbox="allow-scripts"
+                title="Preview website"></iframe>
+            </div>
+          </div>
+        </div>
       </div>
-      ${renderStepIndicator()}
-      <div class="editor-content" id="step-content">
-        ${renderCurrentStep(schema)}
-      </div>
-      ${renderFooter(schema)}
     </div>
     <div class="toast-container" id="toast-container"></div>
   `;
 
   mountCurrentStep(schema);
+  initPreviewPanel();
+}
+
+// ============================================
+// Live Preview
+// ============================================
+function schedulePreviewUpdate() {
+  if (!selectedTemplate || !templateId) return;
+  const sideIframe = document.getElementById('preview-side-iframe');
+  const miniBody = document.getElementById('mini-preview-body');
+  const miniIframe = document.getElementById('mini-preview-iframe');
+
+  let targetIframe = sideIframe;
+  if (!targetIframe && miniIframe && miniBody && !miniBody.hidden) {
+    targetIframe = miniIframe;
+  }
+  if (!targetIframe) return;
+
+  previewEngine.bindIframe(targetIframe);
+  previewEngine.updatePreview(templateId, formData, 300);
+}
+
+function _showPreviewError(id, err) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = 'Preview gagal dimuat. ' + (err?.message || ''); el.hidden = false; }
+}
+
+function initPreviewPanel() {
+  if (!selectedTemplate || !templateId) return;
+
+  // Side panel mode toggle (desktop)
+  document.querySelectorAll('.preview-side-panel .preview-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preview-side-panel .preview-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const wrap = document.getElementById('preview-side-wrap');
+      if (wrap) wrap.className = `preview-side-iframe-wrap mode-${btn.dataset.mode}`;
+    });
+  });
+
+  // Fullscreen button from side panel
+  document.getElementById('btn-side-fullscreen')?.addEventListener('click', (e) => openPreview(e.currentTarget));
+
+  // Mobile mini preview toggle
+  const toggleBtn = document.getElementById('mini-preview-toggle');
+  const miniBody = document.getElementById('mini-preview-body');
+  if (toggleBtn && miniBody) {
+    toggleBtn.addEventListener('click', () => {
+      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      const nowOpen = !expanded;
+      toggleBtn.setAttribute('aria-expanded', String(nowOpen));
+      miniBody.hidden = !nowOpen;
+      if (nowOpen) schedulePreviewUpdate();
+    });
+  }
+
+  // Trigger initial update for side panel (visible on desktop)
+  const sideIframe = document.getElementById('preview-side-iframe');
+  if (sideIframe) {
+    previewEngine.setVisible(true);
+    previewEngine.bindIframe(sideIframe);
+    previewEngine.forceUpdate(templateId, formData).catch(err => _showPreviewError('preview-error', err));
+  }
 }
 
 function renderHeader() {
@@ -592,6 +691,7 @@ function mountCurrentStep(schema) {
         };
       }
       triggerAutosave();
+      schedulePreviewUpdate();
     });
   });
 
@@ -600,6 +700,7 @@ function mountCurrentStep(schema) {
     el.addEventListener('change', () => {
       formData[el.dataset.key] = el.checked;
       triggerAutosave();
+      schedulePreviewUpdate();
     });
   });
 
@@ -611,6 +712,7 @@ function mountCurrentStep(schema) {
       if (!Array.isArray(formData[key])) formData[key] = [];
       formData[key][idx] = el.value;
       triggerAutosave();
+      schedulePreviewUpdate();
     });
   });
 
@@ -661,8 +763,8 @@ function mountCurrentStep(schema) {
     btn.disabled = !isExportReady(schema);
     btn.addEventListener('click', handleExport);
   });
-  document.getElementById('btn-open-preview')?.addEventListener('click', openPreview);
-  document.getElementById('btn-preview-quick')?.addEventListener('click', openPreview);
+  document.getElementById('btn-open-preview')?.addEventListener('click', (e) => openPreview(e.currentTarget));
+  document.getElementById('btn-preview-quick')?.addEventListener('click', (e) => openPreview(e.currentTarget));
 }
 
 // ============================================
@@ -804,29 +906,38 @@ async function handleAudioRemove(fieldKey) {
 // ============================================
 function goToStep(step) {
   if (step < 1 || step > totalSteps) return;
+  clearTimeout(previewDebounceTimer);
+  previewDebounceTimer = null;
   currentStep = step;
   store.set('currentStep', currentStep);
   store.save();
   render();
+  // Scroll form column (desktop) or page (mobile) to top
+  const formCol = document.querySelector('.editor-form-col');
+  if (formCol && formCol.scrollTo) formCol.scrollTo({ top: 0, behavior: 'smooth' });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // ============================================
-// Preview
+// Preview (fullscreen overlay)
 // ============================================
-function openPreview() {
+function openPreview(triggerEl) {
   const app = document.getElementById('app');
+  const returnFocusEl = (triggerEl instanceof Element) ? triggerEl : document.activeElement;
 
   const overlay = document.createElement('div');
   overlay.className = 'preview-overlay';
   overlay.id = 'preview-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Preview website');
   overlay.innerHTML = `
     <div class="preview-toolbar">
-      <button class="btn btn-sm btn-secondary" id="preview-close">← Kembali ke editor</button>
+      <button class="btn btn-sm btn-secondary" id="preview-close" aria-label="Kembali ke editor">← Kembali ke editor</button>
       <div class="preview-toolbar-title">Preview</div>
       <div class="preview-mode-toggle">
-        <button class="preview-mode-btn active" data-mode="mobile">📱</button>
-        <button class="preview-mode-btn" data-mode="desktop">🖥</button>
+        <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">📱</button>
+        <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">🖥</button>
       </div>
     </div>
     <div class="preview-iframe-wrap mode-mobile" id="preview-wrap">
@@ -836,26 +947,58 @@ function openPreview() {
 
   app.appendChild(overlay);
 
-  // Load preview
   const iframe = document.getElementById('preview-iframe');
+  previewEngine.setVisible(true);
   previewEngine.bindIframe(iframe);
   previewEngine.forceUpdate(templateId, formData);
 
-  // Close
-  document.getElementById('preview-close').addEventListener('click', () => {
-    previewEngine.setVisible(false);
+  function closeOverlay() {
+    document.removeEventListener('keydown', handleKeyDown);
     overlay.remove();
-  });
+    returnFocusEl?.focus();
+    // Rebind side panel preview after closing overlay
+    const sideIframe = document.getElementById('preview-side-iframe');
+    if (sideIframe) {
+      previewEngine.setVisible(true);
+      previewEngine.bindIframe(sideIframe);
+      previewEngine.forceUpdate(templateId, formData);
+    }
+  }
 
-  // Mode toggle
+  function handleKeyDown(e) {
+    if (e.key === 'Escape') {
+      closeOverlay();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const focusable = Array.from(overlay.querySelectorAll(
+        'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      ));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
+      } else {
+        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }
+  }
+  document.addEventListener('keydown', handleKeyDown);
+
+  document.getElementById('preview-close').addEventListener('click', closeOverlay);
+
   overlay.querySelectorAll('.preview-mode-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       overlay.querySelectorAll('.preview-mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const wrap = document.getElementById('preview-wrap');
-      wrap.className = `preview-iframe-wrap mode-${btn.dataset.mode}`;
+      if (wrap) wrap.className = `preview-iframe-wrap mode-${btn.dataset.mode}`;
     });
   });
+
+  // Focus first interactive element
+  document.getElementById('preview-close')?.focus();
 }
 
 // ============================================

@@ -1,0 +1,100 @@
+// ============================================
+// LoveKu — Preview Engine (template-runtime)
+// ============================================
+// Manages iframe-based live preview with mobile/desktop toggle.
+
+import { injectConfig, buildPreviewConfig } from './config-injector.js';
+import { templateEngine } from '@core/template-engine.js';
+
+class PreviewEngine {
+  constructor() {
+    this.iframe = null;
+    this.currentTemplateId = null;
+    this.debounceTimer = null;
+    this.isVisible = true;
+    this.mode = 'mobile'; // 'mobile' | 'desktop'
+  }
+
+  bindIframe(iframe) {
+    this.iframe = iframe;
+    // Sandbox: allow scripts but NOT same-origin (security)
+    iframe.setAttribute('sandbox', 'allow-scripts');
+  }
+
+  /**
+   * Update preview with debounce.
+   */
+  updatePreview(templateId, formData, delay = 500) {
+    if (!this.isVisible) return; // Don't update when hidden
+
+    clearTimeout(this.debounceTimer);
+    this.debounceTimer = setTimeout(() => {
+      this.forceUpdate(templateId, formData);
+    }, delay);
+  }
+
+  /**
+   * Force immediate preview update.
+   */
+  async forceUpdate(templateId, formData) {
+    if (!this.iframe) return;
+
+    // Load template HTML if not cached
+    let html = templateEngine.getTemplateHtml(templateId);
+    if (!html) {
+      html = await templateEngine.loadTemplateHtml(templateId);
+    }
+    if (!html) {
+      this.iframe.srcdoc = '<html><body style="display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:sans-serif;color:#999"><p>Template tidak ditemukan</p></body></html>';
+      return;
+    }
+
+    // Build preview config (uses blob URLs directly)
+    const config = buildPreviewConfig(formData || {});
+
+    // Inject config into template
+    const injectedHtml = injectConfig(html, config, {
+      title: formData?.mainTitle || 'Preview',
+    });
+
+    // Write to iframe
+    this.iframe.srcdoc = injectedHtml;
+    this.currentTemplateId = templateId;
+  }
+
+  /**
+   * Set preview mode (mobile/desktop dimensions).
+   */
+  setMode(mode) {
+    this.mode = mode;
+    if (this.iframe) {
+      const container = this.iframe.parentElement;
+      if (container) {
+        container.classList.toggle('preview-desktop', mode === 'desktop');
+        container.classList.toggle('preview-mobile', mode === 'mobile');
+      }
+    }
+  }
+
+  /**
+   * Pause preview rendering when not visible.
+   */
+  setVisible(visible) {
+    this.isVisible = visible;
+    if (!visible && this.iframe) {
+      // Clear iframe to stop CPU/GPU usage
+      this.iframe.srcdoc = '';
+    }
+  }
+
+  destroy() {
+    clearTimeout(this.debounceTimer);
+    if (this.iframe) {
+      this.iframe.srcdoc = '';
+      this.iframe = null;
+    }
+    this.currentTemplateId = null;
+  }
+}
+
+export const previewEngine = new PreviewEngine();

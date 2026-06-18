@@ -1,0 +1,1004 @@
+// ============================================
+// LoveKu Editor — Main Entry Point
+// ============================================
+// Buyer-facing wizard for filling template data.
+
+import './styles/editor.css';
+import { createStore } from '@core/store.js';
+import { eventBus, Events } from '@core/event-bus.js';
+import { templateEngine } from '@core/template-engine.js';
+import { assetManager } from '@core/asset-manager.js';
+import { processImage, formatFileSize } from '@media/image-pipeline.js';
+import { createPackage, getPackageFileName, downloadBlob } from '@package-format/index.js';
+import { previewEngine } from '@template-runtime/preview-engine.js';
+import { schemaValidator } from '@core/schema-validator.js';
+import { escapeHtml } from '@core/sanitizer.js';
+
+// Store for editor state
+const store = createStore('loveku-editor');
+
+// ============================================
+// State
+// ============================================
+let currentStep = 1;
+let totalSteps = 7;
+let orderId = '';
+let templateId = '';
+let selectedTemplate = null;
+let formData = {};
+let projectId = '';
+let autosaveTimer = null;
+let hasUnsavedChanges = false;
+
+// ============================================
+// Init
+// ============================================
+async function init() {
+  // Parse URL params
+  const params = new URLSearchParams(window.location.search);
+  orderId = params.get('order') || store.get('orderId') || `WL-${Date.now().toString(36).toUpperCase()}`;
+  templateId = params.get('template') || store.get('templateId') || '';
+  projectId = `editor-${orderId}`;
+
+  // Init IndexedDB
+  try {
+    await assetManager.init('loveku-editor-assets');
+  } catch (e) {
+    console.warn('AssetManager init failed:', e);
+  }
+
+  // Load templates
+  await templateEngine.loadTemplates();
+
+  // Restore state
+  const savedStep = store.get('currentStep');
+  const savedFormData = store.get('formData');
+
+  if (savedFormData && templateId) {
+    formData = savedFormData;
+    currentStep = savedStep || 1;
+  }
+
+  if (templateId) {
+    selectedTemplate = templateEngine.getById(templateId);
+    if (selectedTemplate && !savedFormData) {
+      formData = templateEngine.getDefaultData(templateId);
+    }
+  }
+
+  if (selectedTemplate) {
+    await rebuildAssetBlobUrlsFromIndexedDB();
+  }
+
+  // Save state
+  store.set('orderId', orderId);
+  store.set('templateId', templateId);
+
+  // Beforeunload warning
+  window.addEventListener('beforeunload', (e) => {
+    if (hasUnsavedChanges) {
+      e.preventDefault();
+      e.returnValue = 'Ada perubahan yang belum disimpan.';
+    }
+  });
+
+  render();
+}
+
+// ============================================
+// Autosave
+// ============================================
+function triggerAutosave() {
+  hasUnsavedChanges = true;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    store.set('formData', formData);
+    store.set('currentStep', currentStep);
+    store.save();
+    hasUnsavedChanges = false;
+    updateSaveStatus('Tersimpan');
+  }, 1000);
+}
+
+function updateSaveStatus(text) {
+  const el = document.getElementById('save-status');
+  if (el) el.textContent = `✓ ${text}`;
+}
+
+async function rebuildAssetBlobUrlsFromIndexedDB() {
+  const schema = templateEngine.getSchema(templateId);
+  if (!schema || !projectId || !assetManager.db) return;
+
+  const projectAssets = await assetManager.getProjectAssets(projectId);
+
+  for (const field of schema.fields || []) {
+    if (field.type === 'image_array') {
+      const fieldAssets = projectAssets
+        .filter(asset => asset.fieldKey === field.key && asset.type === 'image')
+        .sort((a, b) => (a.index || 0) - (b.index || 0));
+
+      if (fieldAssets.length === 0) {
+        formData[field.key] = [];
+        formData[`__assets_${field.key}`] = [];
+        continue;
+      }
+
+      const refs = [];
+      const meta = [];
+      for (const asset of fieldAssets) {
+        const blobUrl = await assetManager.getBlobUrl(asset.id);
+        if (!blobUrl) continue;
+        const index = asset.index || 0;
+        refs[index] = blobUrl;
+        meta[index] = {
+          assetId: asset.id,
+          blobUrl,
+          fileName: asset.fileName,
+          size: asset.size,
+          processedSize: asset.size,
+        };
+      }
+      formData[field.key] = refs;
+      formData[`__assets_${field.key}`] = meta;
+    }
+
+    if (field.type === 'audio') {
+      const audioAsset = projectAssets
+        .filter(asset => asset.fieldKey === field.key && asset.type === 'audio')
+        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''))[0];
+
+      if (!audioAsset) {
+        formData[field.key] = '';
+        delete formData[`__asset_${field.key}`];
+        continue;
+      }
+
+      const blobUrl = await assetManager.getBlobUrl(audioAsset.id);
+      formData[field.key] = blobUrl || '';
+      formData[`__asset_${field.key}`] = {
+        assetId: audioAsset.id,
+        blobUrl,
+        fileName: audioAsset.fileName,
+        originalName: audioAsset.originalName,
+        size: audioAsset.size,
+        mimeType: audioAsset.mimeType,
+      };
+    }
+  }
+
+  store.set('formData', formData);
+  store.save();
+}
+
+// ============================================
+// Render
+// ============================================
+function render() {
+  const app = document.getElementById('app');
+
+  // No template selected → show template picker
+  if (!selectedTemplate) {
+    renderTemplatePicker(app);
+    return;
+  }
+
+  const schema = templateEngine.getSchema(templateId);
+  const progress = calculateProgress(schema);
+
+  app.innerHTML = `
+    <div class="editor-app">
+      ${renderHeader()}
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" style="width: ${progress}%"></div>
+      </div>
+      ${renderStepIndicator()}
+      <div class="editor-content" id="step-content">
+        ${renderCurrentStep(schema)}
+      </div>
+      ${renderFooter(schema)}
+    </div>
+    <div class="toast-container" id="toast-container"></div>
+  `;
+
+  mountCurrentStep(schema);
+}
+
+function renderHeader() {
+  const templateName = selectedTemplate ? escapeHtml(selectedTemplate.name) : '';
+  return `
+    <header class="editor-header">
+      <div class="editor-logo"><span class="editor-logo-heart">♥</span> LoveKu</div>
+      <div class="editor-meta">
+        <div class="editor-meta-template">${templateName}</div>
+        <div class="editor-meta-order">${escapeHtml(orderId)}</div>
+      </div>
+      <div class="editor-save-status" id="save-status">✓ Tersimpan</div>
+    </header>
+  `;
+}
+
+function renderStepIndicator() {
+  const steps = [];
+  for (let i = 1; i <= totalSteps; i++) {
+    const cls = i === currentStep ? 'active' : (i < currentStep ? 'completed' : '');
+    steps.push(`<div class="step-dot ${cls}">${i < currentStep ? '✓' : i}</div>`);
+    if (i < totalSteps) {
+      steps.push(`<div class="step-connector ${i < currentStep ? 'completed' : ''}"></div>`);
+    }
+  }
+  return `<div class="step-indicator">${steps.join('')}</div>`;
+}
+
+function renderFooter(schema) {
+  const isFirst = currentStep === 1;
+  const isLast = currentStep === totalSteps;
+  const isPreview = currentStep === 6;
+  const canExport = !isLast || isExportReady(schema);
+
+  return `
+    <footer class="editor-footer">
+      <div class="footer-left">
+        ${!isFirst ? '<button class="btn btn-secondary btn-sm" id="btn-prev">← Kembali</button>' : '<div></div>'}
+      </div>
+      <div class="footer-center">
+        <div class="footer-step-text">Langkah ${currentStep} dari ${totalSteps}</div>
+      </div>
+      <div class="footer-right">
+        ${isPreview ? '<button class="btn btn-primary btn-sm" id="btn-next">Lanjut →</button>' :
+          isLast ? '<button class="btn btn-primary btn-sm" id="btn-export">📦 Unduh Data</button>' :
+          '<button class="btn btn-primary btn-sm" id="btn-next">Lanjut →</button>'}
+        ${currentStep >= 2 && currentStep < 6 ? '<button class="btn-icon" id="btn-preview-quick" title="Lihat preview" aria-label="Lihat preview">👁</button>' : ''}
+      </div>
+    </footer>
+  `;
+}
+
+// ============================================
+// Step Rendering
+// ============================================
+function renderCurrentStep(schema) {
+  const wizardSteps = schema?.wizardSteps || [];
+  const stepInfo = wizardSteps.find(s => s.step === currentStep);
+  const title = stepInfo?.title || `Langkah ${currentStep}`;
+  const desc = stepInfo?.description || '';
+
+  switch (currentStep) {
+    case 1: return renderStep1(schema, title, desc);
+    case 2: return renderStep2(schema, title, desc);
+    case 3: return renderStep3(schema, title, desc);
+    case 4: return renderStep4(schema, title, desc);
+    case 5: return renderStep5(schema, title, desc);
+    case 6: return renderStep6(title, desc);
+    case 7: return renderStep7(schema, title, desc);
+    default: return '<p>Langkah tidak ditemukan</p>';
+  }
+}
+
+// Step 1: Data Pasangan & Intro
+function renderStep1(schema, title, desc) {
+  const groups = ['couple', 'intro'];
+  return renderFieldGroups(schema, groups, title, desc);
+}
+
+// Step 2: Pesan & Cerita
+function renderStep2(schema, title, desc) {
+  const groups = ['dates', 'scrapbook', 'messages'];
+  return renderFieldGroups(schema, groups, title, desc);
+}
+
+// Step 3: Foto
+function renderStep3(schema, title, desc) {
+  const groups = ['photos'];
+  return renderFieldGroups(schema, groups, title, desc);
+}
+
+// Step 4: Musik
+function renderStep4(schema, title, desc) {
+  const groups = ['audio'];
+  return renderFieldGroups(schema, groups, title, desc);
+}
+
+// Step 5: Fitur Interaktif
+function renderStep5(schema, title, desc) {
+  const groups = ['interactive'];
+  return renderFieldGroups(schema, groups, title, desc);
+}
+
+// Step 6: Preview
+function renderStep6(title, desc) {
+  return `
+    <h2 class="step-title">${escapeHtml(title)}</h2>
+    <p class="step-description">${escapeHtml(desc)}</p>
+    <div class="card">
+      <div style="text-align:center; padding: var(--space-md);">
+        <p class="text-sm text-muted mb-md">Lihat hasil websitemu sebelum mengunduh data.</p>
+        <button class="btn btn-primary" id="btn-open-preview">👁 Lihat Preview</button>
+      </div>
+    </div>
+  `;
+}
+
+// Step 7: Review & Export
+function renderStep7(schema, title, desc) {
+  const validation = schema ? schemaValidator.validate(formData, schema) : { valid: true, errors: [] };
+
+  const checks = [];
+  // Check required fields
+  const requiredFields = schema?.fields?.filter(f => f.required) || [];
+  for (const field of requiredFields) {
+    const value = formData[field.key];
+    const filled = isFieldFilled(field, value);
+    checks.push({
+      label: field.label,
+      status: filled ? 'ok' : 'error',
+      icon: filled ? '✓' : '✕'
+    });
+  }
+
+  return `
+    <h2 class="step-title">${escapeHtml(title)}</h2>
+    <p class="step-description">Pastikan semua data sudah benar sebelum mengunduh.</p>
+    <div class="export-summary">
+      <div class="export-icon">📦</div>
+      <div class="export-title">Data Website Siap Diunduh</div>
+      <div class="export-desc">
+        Setelah diunduh, kirim file <strong>.weblove</strong> ke admin LoveKu melalui WhatsApp.
+      </div>
+      <div class="export-checklist">
+        ${checks.map(c => `
+          <div class="export-check-item">
+            <div class="export-check-icon ${c.status}">${c.icon}</div>
+            <span>${escapeHtml(c.label)}</span>
+          </div>
+        `).join('')}
+      </div>
+      ${!validation.valid ? `
+        <p class="text-sm" style="color: var(--color-error); margin-bottom: var(--space-md);">
+          Masih ada ${validation.errors.length} data yang belum lengkap.
+        </p>
+      ` : ''}
+      <button class="btn btn-primary" id="btn-export" ${validation.valid ? '' : 'disabled'}>
+        📦 Unduh Data Website
+      </button>
+      <p class="text-xs text-muted mt-md">File akan disimpan sebagai .weblove</p>
+    </div>
+  `;
+}
+
+// ============================================
+// Field Rendering Helpers
+// ============================================
+function renderFieldGroups(schema, groupKeys, title, desc) {
+  if (!schema) return '<p>Schema tidak ditemukan</p>';
+
+  const groups = (schema.groups || [])
+    .filter(g => groupKeys.includes(g.key))
+    .sort((a, b) => a.order - b.order);
+
+  let html = `<h2 class="step-title">${escapeHtml(title)}</h2>`;
+  html += `<p class="step-description">${escapeHtml(desc)}</p>`;
+
+  for (const group of groups) {
+    const fields = schema.fields.filter(f => f.group === group.key);
+    for (const field of fields) {
+      html += renderField(field);
+    }
+  }
+  return html;
+}
+
+function renderField(field) {
+  const value = formData[field.key] ?? field.default ?? '';
+  const required = field.required ? '<span class="required">*</span>' : '';
+
+  switch (field.type) {
+    case 'text':
+      return `
+        <div class="form-group">
+          <label class="form-label" for="field-${field.key}">${escapeHtml(field.label)}${required}</label>
+          <input type="text" class="form-input" id="field-${field.key}" data-key="${field.key}"
+            value="${escapeHtml(String(value || ''))}"
+            placeholder="${escapeHtml(field.placeholder || field.label + '...')}">
+          ${field.hint ? `<div class="form-hint">${escapeHtml(field.hint)}</div>` : ''}
+        </div>`;
+
+    case 'textarea':
+      return `
+        <div class="form-group">
+          <label class="form-label" for="field-${field.key}">${escapeHtml(field.label)}${required}</label>
+          <textarea class="form-textarea" id="field-${field.key}" data-key="${field.key}"
+            placeholder="${escapeHtml(field.placeholder || field.label + '...')}">${escapeHtml(String(value || ''))}</textarea>
+        </div>`;
+
+    case 'number':
+      return `
+        <div class="form-group">
+          <label class="form-label" for="field-${field.key}">${escapeHtml(field.label)}</label>
+          <input type="number" class="form-input" id="field-${field.key}" data-key="${field.key}"
+            value="${value}" min="${field.min || 0}" max="${field.max || 99}">
+        </div>`;
+
+    case 'boolean':
+      return `
+        <div class="form-group">
+          <label class="form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="field-${field.key}" data-key="${field.key}" data-type="boolean"
+              ${value ? 'checked' : ''} style="width:18px;height:18px;">
+            ${escapeHtml(field.label)}
+          </label>
+        </div>`;
+
+    case 'select':
+      const options = (field.options || []).map(opt =>
+        `<option value="${escapeHtml(opt)}" ${value === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`
+      ).join('');
+      return `
+        <div class="form-group">
+          <label class="form-label" for="field-${field.key}">${escapeHtml(field.label)}</label>
+          <select class="form-select" id="field-${field.key}" data-key="${field.key}">${options}</select>
+        </div>`;
+
+    case 'date':
+      return `
+        <div class="form-group">
+          <label class="form-label" for="field-${field.key}">${escapeHtml(field.label)}</label>
+          <input type="date" class="form-input" id="field-${field.key}" data-key="${field.key}" value="${value || ''}">
+        </div>`;
+
+    case 'image_array':
+      return renderImageArray(field);
+
+    case 'audio':
+      return renderAudioField(field);
+
+    case 'text_array':
+      return renderTextArray(field);
+
+    default:
+      return `
+        <div class="form-group">
+          <label class="form-label">${escapeHtml(field.label)}</label>
+          <input type="text" class="form-input" data-key="${field.key}" value="${escapeHtml(String(value || ''))}">
+        </div>`;
+  }
+}
+
+function renderImageArray(field) {
+  const count = field.count || 2;
+  const currentAssets = formData[`__assets_${field.key}`] || [];
+  let slots = '';
+
+  for (let i = 0; i < count; i++) {
+    const asset = currentAssets[i];
+    const hasImg = !!asset;
+    slots += `
+      <div class="image-slot ${hasImg ? 'has-image' : ''}" data-field="${field.key}" data-index="${i}">
+        ${hasImg ? `<img src="${asset.blobUrl}" alt="Foto ${i + 1}">` : ''}
+        ${hasImg ? `<div class="image-slot-size">${formatFileSize(asset.processedSize || asset.size || 0)}</div>` : ''}
+        <button class="image-slot-remove" data-field="${field.key}" data-index="${i}" aria-label="Hapus foto">✕</button>
+        ${!hasImg ? `<div class="image-slot-icon">📸</div><div class="image-slot-label">Foto ${i + 1}</div>` : ''}
+        <input type="file" accept="${field.accept || 'image/*'}" style="position:absolute;inset:0;opacity:0;cursor:pointer;"
+          data-field="${field.key}" data-index="${i}" class="image-file-input" aria-label="Upload foto ${i + 1}">
+      </div>`;
+  }
+
+  return `
+    <div class="form-group">
+      <label class="form-label">${escapeHtml(field.label)} (${count} foto)${field.required ? '<span class="required">*</span>' : ''}</label>
+      <div class="image-grid">${slots}</div>
+      <div class="form-hint">Foto akan otomatis diperkecil dan dikonversi ke WebP.</div>
+    </div>`;
+}
+
+function renderAudioField(field) {
+  const audioAsset = formData[`__asset_${field.key}`];
+  const hasFile = !!audioAsset;
+
+  return `
+    <div class="form-group">
+      <label class="form-label">${escapeHtml(field.label)}</label>
+      <div class="audio-upload ${hasFile ? 'has-file' : ''}" id="audio-zone-${field.key}">
+        ${hasFile ? `
+          <div class="audio-info">
+            <div>🎵</div>
+            <div class="audio-info-name">${escapeHtml(audioAsset.originalName || 'Audio')}</div>
+            <div class="audio-info-duration">${formatFileSize(audioAsset.size || 0)}</div>
+            <button class="btn btn-sm btn-secondary" id="audio-remove-${field.key}">Ganti</button>
+          </div>
+        ` : `
+          <div class="audio-upload-icon">🎵</div>
+          <div class="audio-upload-text">Ketuk untuk memilih file musik</div>
+          <div class="audio-upload-hint">MP3, M4A, WAV, OGG</div>
+        `}
+        <input type="file" accept="${field.accept || 'audio/*'}" style="position:absolute;inset:0;opacity:0;cursor:pointer;${hasFile ? 'display:none' : ''}"
+          data-field="${field.key}" class="audio-file-input" aria-label="Upload musik">
+      </div>
+    </div>`;
+}
+
+function renderTextArray(field) {
+  const items = Array.isArray(formData[field.key]) ? formData[field.key] : (field.default || []);
+  const count = field.count || items.length || 3;
+  let inputs = '';
+
+  for (let i = 0; i < count; i++) {
+    inputs += `
+      <input type="text" class="form-input text-array-item" data-key="${field.key}" data-index="${i}"
+        value="${escapeHtml(String(items[i] || ''))}"
+        placeholder="Item ${i + 1}..." style="margin-bottom: 6px;">`;
+  }
+
+  return `
+    <div class="form-group">
+      <label class="form-label">${escapeHtml(field.label)}</label>
+      ${inputs}
+    </div>`;
+}
+
+// ============================================
+// Mount (Event Handlers)
+// ============================================
+function mountCurrentStep(schema) {
+  // Text/textarea inputs
+  document.querySelectorAll('.form-input[data-key], .form-textarea[data-key], .form-select[data-key]').forEach(el => {
+    el.addEventListener('input', (e) => {
+      const key = el.dataset.key;
+      const type = el.dataset.type;
+      if (type === 'boolean') {
+        formData[key] = el.checked;
+      } else if (el.type === 'number') {
+        formData[key] = Number(el.value);
+      } else {
+        formData[key] = el.value;
+      }
+      if (key === 'musicTrigger') {
+        formData.musicSettings = {
+          ...(formData.musicSettings || {}),
+          trigger: formData.musicTrigger || 'after-intro',
+        };
+      }
+      triggerAutosave();
+    });
+  });
+
+  // Checkboxes
+  document.querySelectorAll('input[type="checkbox"][data-key]').forEach(el => {
+    el.addEventListener('change', () => {
+      formData[el.dataset.key] = el.checked;
+      triggerAutosave();
+    });
+  });
+
+  // Text array inputs
+  document.querySelectorAll('.text-array-item').forEach(el => {
+    el.addEventListener('input', () => {
+      const key = el.dataset.key;
+      const idx = parseInt(el.dataset.index);
+      if (!Array.isArray(formData[key])) formData[key] = [];
+      formData[key][idx] = el.value;
+      triggerAutosave();
+    });
+  });
+
+  // Image uploads
+  document.querySelectorAll('.image-file-input').forEach(input => {
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fieldKey = input.dataset.field;
+      const index = parseInt(input.dataset.index);
+      await handleImageUpload(file, fieldKey, index);
+    });
+  });
+
+  // Image remove buttons
+  document.querySelectorAll('.image-slot-remove').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const fieldKey = btn.dataset.field;
+      const index = parseInt(btn.dataset.index);
+      await handleImageRemove(fieldKey, index);
+    });
+  });
+
+  // Audio uploads
+  document.querySelectorAll('.audio-file-input').forEach(input => {
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fieldKey = input.dataset.field;
+      await handleAudioUpload(file, fieldKey);
+    });
+  });
+
+  document.querySelectorAll('[id^="audio-remove-"]').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const fieldKey = btn.id.replace('audio-remove-', '');
+      await handleAudioRemove(fieldKey);
+    });
+  });
+
+  // Navigation buttons
+  document.getElementById('btn-prev')?.addEventListener('click', () => goToStep(currentStep - 1));
+  document.getElementById('btn-next')?.addEventListener('click', () => goToStep(currentStep + 1));
+  document.querySelectorAll('#btn-export, [data-action="export"]').forEach(btn => {
+    btn.disabled = !isExportReady(schema);
+    btn.addEventListener('click', handleExport);
+  });
+  document.getElementById('btn-open-preview')?.addEventListener('click', openPreview);
+  document.getElementById('btn-preview-quick')?.addEventListener('click', openPreview);
+}
+
+// ============================================
+// Image Upload Handler
+// ============================================
+async function handleImageUpload(file, fieldKey, index) {
+  const slot = document.querySelector(`.image-slot[data-field="${fieldKey}"][data-index="${index}"]`);
+  if (slot) {
+    slot.innerHTML = '<div class="image-slot-processing">⏳ Memproses...</div>';
+  }
+
+  try {
+    // Get template asset rules
+    const assetRules = selectedTemplate?.assetRules || {};
+    const field = templateEngine.getSchema(templateId)?.fields?.find(f => f.key === fieldKey);
+
+    // Process image (resize, WebP, EXIF fix)
+    const result = await processImage(file, {
+      maxDimension: assetRules.imageMaxDimension || 1600,
+      quality: assetRules.imageQuality || 0.82,
+    });
+
+    const processedFile = new File(
+      [result.blob],
+      `${fieldKey}-${String(index + 1).padStart(2, '0')}.webp`,
+      { type: 'image/webp' }
+    );
+
+    // Store in IndexedDB and remove any old asset at the same field/index.
+    const stored = await assetManager.replaceAsset(projectId, fieldKey, index, processedFile);
+
+    // Update formData
+    if (!formData[`__assets_${fieldKey}`]) formData[`__assets_${fieldKey}`] = [];
+    formData[`__assets_${fieldKey}`][index] = {
+      assetId: stored.id,
+      blobUrl: stored.blobUrl,
+      fileName: stored.fileName,
+      size: stored.size,
+      originalSize: result.originalSize,
+      processedSize: result.processedSize,
+    };
+
+    // Update the visible path array
+    if (!Array.isArray(formData[fieldKey])) formData[fieldKey] = [];
+    formData[fieldKey][index] = stored.blobUrl;
+
+    showToast('success', `Foto diperkecil dari ${formatFileSize(result.originalSize)} → ${formatFileSize(result.processedSize)}`);
+    triggerAutosave();
+    render();
+
+  } catch (err) {
+    showToast('error', err.message);
+    render();
+  }
+}
+
+async function handleImageRemove(fieldKey, index) {
+  const assets = formData[`__assets_${fieldKey}`] || [];
+  const asset = assets[index];
+  if (asset?.assetId) {
+    await assetManager.removeAsset(asset.assetId);
+  }
+  const fieldAssets = await assetManager.getFieldAssets(projectId, fieldKey);
+  for (const oldAsset of fieldAssets.filter(a => a.index === index)) {
+    if (oldAsset.id !== asset?.assetId) await assetManager.removeAsset(oldAsset.id);
+  }
+  assets[index] = null;
+  formData[`__assets_${fieldKey}`] = assets;
+  if (Array.isArray(formData[fieldKey])) formData[fieldKey][index] = '';
+  triggerAutosave();
+  render();
+}
+
+// ============================================
+// Audio Upload Handler
+// ============================================
+async function handleAudioUpload(file, fieldKey) {
+  const maxSize = 20 * 1024 * 1024; // 20MB
+  if (file.size > maxSize) {
+    showToast('error', 'Ukuran musik terlalu besar. Maksimal 20 MB.');
+    return;
+  }
+
+  const allowedTypes = ['audio/mpeg', 'audio/mp4', 'audio/wav', 'audio/ogg', 'audio/x-m4a'];
+  if (!allowedTypes.includes(file.type) && !file.name.match(/\.(mp3|m4a|wav|ogg)$/i)) {
+    showToast('error', 'Format musik tidak didukung. Gunakan MP3, M4A, WAV, atau OGG.');
+    return;
+  }
+
+  try {
+    const stored = await assetManager.replaceAsset(projectId, fieldKey, 0, file);
+
+    formData[`__asset_${fieldKey}`] = {
+      assetId: stored.id,
+      blobUrl: stored.blobUrl,
+      fileName: stored.fileName,
+      originalName: file.name,
+      size: stored.size,
+      mimeType: file.type,
+    };
+    formData[fieldKey] = stored.blobUrl;
+
+    // Store music settings
+    formData.musicSettings = {
+      startTime: 0,
+      endTime: 0,
+      fadeIn: 0,
+      fadeOut: 2,
+      loop: true,
+      ...(formData.musicSettings || {}),
+      trigger: formData.musicTrigger || 'after-intro',
+    };
+
+    showToast('success', `Musik berhasil dimuat (${formatFileSize(file.size)})`);
+    triggerAutosave();
+    render();
+  } catch (err) {
+    showToast('error', `Gagal memuat musik: ${err.message}`);
+  }
+}
+
+async function handleAudioRemove(fieldKey) {
+  const current = formData[`__asset_${fieldKey}`];
+  if (current?.assetId) {
+    await assetManager.removeAsset(current.assetId);
+  }
+  const fieldAssets = await assetManager.getFieldAssets(projectId, fieldKey);
+  for (const oldAsset of fieldAssets) {
+    if (oldAsset.id !== current?.assetId) await assetManager.removeAsset(oldAsset.id);
+  }
+  delete formData[`__asset_${fieldKey}`];
+  formData[fieldKey] = '';
+  triggerAutosave();
+  render();
+}
+
+// ============================================
+// Navigation
+// ============================================
+function goToStep(step) {
+  if (step < 1 || step > totalSteps) return;
+  currentStep = step;
+  store.set('currentStep', currentStep);
+  store.save();
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================
+// Preview
+// ============================================
+function openPreview() {
+  const app = document.getElementById('app');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'preview-overlay';
+  overlay.id = 'preview-overlay';
+  overlay.innerHTML = `
+    <div class="preview-toolbar">
+      <button class="btn btn-sm btn-secondary" id="preview-close">← Kembali ke editor</button>
+      <div class="preview-toolbar-title">Preview</div>
+      <div class="preview-mode-toggle">
+        <button class="preview-mode-btn active" data-mode="mobile">📱</button>
+        <button class="preview-mode-btn" data-mode="desktop">🖥</button>
+      </div>
+    </div>
+    <div class="preview-iframe-wrap mode-mobile" id="preview-wrap">
+      <iframe id="preview-iframe" sandbox="allow-scripts" title="Preview website"></iframe>
+    </div>
+  `;
+
+  app.appendChild(overlay);
+
+  // Load preview
+  const iframe = document.getElementById('preview-iframe');
+  previewEngine.bindIframe(iframe);
+  previewEngine.forceUpdate(templateId, formData);
+
+  // Close
+  document.getElementById('preview-close').addEventListener('click', () => {
+    previewEngine.setVisible(false);
+    overlay.remove();
+  });
+
+  // Mode toggle
+  overlay.querySelectorAll('.preview-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      overlay.querySelectorAll('.preview-mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const wrap = document.getElementById('preview-wrap');
+      wrap.className = `preview-iframe-wrap mode-${btn.dataset.mode}`;
+    });
+  });
+}
+
+// ============================================
+// Export
+// ============================================
+async function handleExport() {
+  const schema = templateEngine.getSchema(templateId);
+  const validation = schema ? schemaValidator.validate(formData, schema) : { valid: true, errors: [] };
+  if (!validation.valid) {
+    showToast('error', `Masih ada ${validation.errors.length} data wajib yang belum lengkap.`);
+    render();
+    return;
+  }
+
+  const exportButtons = document.querySelectorAll('#btn-export, [data-action="export"]');
+  const btn = exportButtons[0];
+  exportButtons.forEach(exportButton => { exportButton.disabled = true; });
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Memproses...'; }
+
+  try {
+    // Gather assets from IndexedDB
+    const allAssets = await assetManager.getProjectAssets(projectId);
+
+    // Validate actual binary data — blob URL strings in formData are not reliable
+    if (schema) {
+      const assetValidation = schemaValidator.validateAssets(formData, schema, allAssets);
+      if (!assetValidation.valid) {
+        throw new Error(
+          `Asset hilang dari penyimpanan: ${assetValidation.errors.map(e => e.message).join('; ')}`
+        );
+      }
+    }
+
+    const assetsForPackage = allAssets
+      .map(a => ({
+        fieldKey: a.fieldKey,
+        index: a.index,
+        fileName: a.fileName,
+        data: a.data,
+        mimeType: a.mimeType,
+        type: a.type,
+      }))
+      .sort((a, b) => String(a.fieldKey).localeCompare(String(b.fieldKey)) || (a.index || 0) - (b.index || 0));
+
+    // Build project data
+    const projectData = {
+      orderId,
+      templateId,
+      senderName: formData.senderName || '',
+      receiverName: formData.receiverName || '',
+      formData: { ...formData },
+      musicSettings: {
+        ...(formData.musicSettings || {}),
+        trigger: formData.musicTrigger || formData.musicSettings?.trigger || 'after-intro',
+      },
+    };
+
+    // Remove internal asset tracking keys from export
+    const exportFormData = {};
+    for (const [k, v] of Object.entries(formData)) {
+      if (!k.startsWith('__')) exportFormData[k] = v;
+    }
+    projectData.formData = exportFormData;
+
+    // Create .weblove package
+    const blob = await createPackage(projectData, assetsForPackage, selectedTemplate);
+    const fileName = getPackageFileName(orderId, templateId);
+    downloadBlob(blob, fileName);
+
+    showToast('success', 'Data website berhasil diunduh! Kirim file tersebut kepada admin LoveKu.');
+
+  } catch (err) {
+    showToast('error', `Gagal mengunduh: ${err.message}`);
+  } finally {
+    exportButtons.forEach(exportButton => { exportButton.disabled = false; });
+    if (btn) { btn.disabled = false; btn.textContent = '📦 Unduh Data Website'; }
+  }
+}
+
+// ============================================
+// Template Picker
+// ============================================
+function renderTemplatePicker(app) {
+  const templates = templateEngine.getAll();
+
+  app.innerHTML = `
+    <div class="editor-app">
+      <header class="editor-header">
+        <div class="editor-logo"><span class="editor-logo-heart">♥</span> LoveKu</div>
+      </header>
+      <div class="editor-content" style="padding-bottom: var(--space-2xl);">
+        <h2 class="step-title">Pilih Template</h2>
+        <p class="step-description">Pilih desain website yang kamu inginkan.</p>
+        <div class="template-grid">
+          ${templates.map(tpl => `
+            <div class="template-card" data-template="${tpl.id}">
+              <div class="template-card-preview">
+                <span style="font-size: 2.5rem;">💝</span>
+              </div>
+              <div class="template-card-info">
+                <div class="template-card-name">${escapeHtml(tpl.name)}</div>
+                <div class="template-card-desc">${escapeHtml(tpl.description || '')}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${templates.length === 0 ? '<p class="text-center text-muted mt-lg">Belum ada template tersedia.</p>' : ''}
+      </div>
+    </div>
+  `;
+
+  // Mount handlers
+  document.querySelectorAll('.template-card').forEach(card => {
+    card.addEventListener('click', () => {
+      templateId = card.dataset.template;
+      selectedTemplate = templateEngine.getById(templateId);
+      formData = templateEngine.getDefaultData(templateId);
+      currentStep = 1;
+      store.set('templateId', templateId);
+      store.set('formData', formData);
+      store.set('currentStep', 1);
+      store.save();
+      render();
+    });
+  });
+}
+
+// ============================================
+// Progress Calculation
+// ============================================
+function calculateProgress(schema) {
+  if (!schema) return 0;
+  const required = schema.fields.filter(f => f.required);
+  if (required.length === 0) return Math.round((currentStep / totalSteps) * 100);
+
+  let filled = 0;
+  for (const field of required) {
+    const v = formData[field.key];
+    if (isFieldFilled(field, v)) {
+      filled++;
+    }
+  }
+  return Math.round((filled / required.length) * 100);
+}
+
+function isExportReady(schema) {
+  if (!schema) return true;
+  return schemaValidator.validate(formData, schema).valid;
+}
+
+function isFieldFilled(field, value) {
+  if (field.type === 'image_array') {
+    if (!Array.isArray(value)) return false;
+    const filledCount = value.filter(item => typeof item === 'string' && item.trim() !== '').length;
+    return filledCount >= (field.count || 1);
+  }
+  if (Array.isArray(value)) return value.some(item => item !== undefined && item !== null && String(item).trim() !== '');
+  return value !== undefined && value !== null && String(value).trim() !== '';
+}
+
+// ============================================
+// Toast
+// ============================================
+function showToast(type, message) {
+  const container = document.getElementById('toast-container');
+  if (!container) return;
+
+  const icons = { success: '✓', error: '✕', warning: '⚠', info: 'ℹ' };
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${icons[type] || ''}</span> ${escapeHtml(message)}`;
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 4000);
+}
+
+// ============================================
+// Boot
+// ============================================
+document.addEventListener('DOMContentLoaded', init);

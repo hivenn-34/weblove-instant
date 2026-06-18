@@ -1,0 +1,14 @@
+node_modules/
+dist/
+output/
+outputs/
+build/
+coverage/
+*.weblove
+*.zip
+*.local
+.env
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json

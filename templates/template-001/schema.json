@@ -1,0 +1,56 @@
+{
+  "fields": [
+    { "key": "senderName", "label": "Nama Pengirim", "type": "text", "default": "", "placeholder": "Nama kamu", "required": true, "group": "couple" },
+    { "key": "receiverName", "label": "Nama Penerima", "type": "text", "default": "", "placeholder": "Nama dia", "required": true, "group": "couple" },
+    { "key": "mainTitle", "label": "Judul Utama", "type": "text", "default": "CINTA KITA", "required": true, "group": "intro" },
+    { "key": "subTitle", "label": "Sub Judul", "type": "text", "default": "Spesial buat kamu", "group": "intro" },
+    { "key": "btnText", "label": "Teks Tombol Buka", "type": "text", "default": "BUKA HADIAHNYA 🎁", "group": "intro" },
+
+    { "key": "pin", "label": "PIN (kosongkan jika tidak pakai)", "type": "text", "default": "", "group": "interactive" },
+    { "key": "pinMaxAttempts", "label": "Maksimal percobaan PIN", "type": "number", "default": 5, "group": "interactive" },
+    { "key": "pinHint", "label": "Petunjuk PIN (opsional)", "type": "text", "default": "", "group": "interactive" },
+    { "key": "pinWrongMessages", "label": "Pesan PIN Salah", "type": "text_array", "count": 3, "default": ["PIN salah, coba lagi ya 😊", "Hmm bukan itu...", "Satu kali lagi!"], "group": "interactive" },
+    { "key": "skipIntro", "label": "Tampilkan tombol skip intro", "type": "boolean", "default": false, "group": "interactive" },
+
+    { "key": "specialDate", "label": "Tanggal Spesial", "type": "date", "default": "", "group": "dates" },
+    { "key": "countdownEnabled", "label": "Tampilkan Countdown", "type": "boolean", "default": false, "group": "dates" },
+    { "key": "timeline", "label": "Timeline Hubungan", "type": "text_array", "count": 5, "default": [], "group": "dates" },
+
+    { "key": "page1Header", "label": "Header Halaman 1", "type": "text", "default": "Kenangan Kita", "group": "scrapbook" },
+    { "key": "page1Message", "label": "Pesan Halaman 1", "type": "textarea", "default": "Setiap detik sama kamu tuh berharga banget buat aku. 💖", "group": "scrapbook" },
+    { "key": "page2Header", "label": "Header Halaman 2", "type": "text", "default": "Selamanya Kita", "group": "scrapbook" },
+    { "key": "loveMessage", "label": "Pesan Cinta Utama", "type": "textarea", "default": "Kamu itu semesta kecilku yang paling indah. 💕", "group": "messages" },
+
+    { "key": "page1Photos", "label": "Foto Halaman 1", "type": "image_array", "count": 2, "accept": "image/*", "required": true, "group": "photos", "aspectRatio": 0.75 },
+    { "key": "page2Photos", "label": "Foto Halaman 2", "type": "image_array", "count": 3, "accept": "image/*", "required": true, "group": "photos", "aspectRatio": 0.75 },
+    { "key": "universePhotos", "label": "Foto Universe (opsional)", "type": "image_array", "count": 5, "accept": "image/*", "required": false, "group": "photos", "aspectRatio": 0.75 },
+
+    { "key": "musicFile", "label": "Musik Latar", "type": "audio", "count": 1, "accept": "audio/*", "group": "audio" },
+    { "key": "musicTrigger", "label": "Kapan musik mulai?", "type": "select", "options": ["after-intro", "after-pin", "manual"], "default": "after-intro", "group": "audio" },
+
+    { "key": "floatingWords", "label": "Kata-kata Melayang", "type": "text_array", "count": 7, "default": ["I Love You", "Sayangku", "Cintaku", "My Angel", "Love You", "Gemes", "Forever"], "group": "messages" },
+
+    { "key": "activityChoices", "label": "Pilihan Aktivitas / Pergi ke mana", "type": "text_array", "count": 4, "default": [], "group": "interactive" },
+    { "key": "whatsappNumber", "label": "Nomor WhatsApp untuk balasan", "type": "text", "default": "", "group": "interactive" },
+    { "key": "whatsappMessage", "label": "Template pesan WhatsApp", "type": "textarea", "default": "Haii, aku sudah lihat websitenya! 💕", "group": "interactive" }
+  ],
+  "groups": [
+    { "key": "couple", "label": "💑 Data Pasangan", "order": 1, "wizardStep": 1 },
+    { "key": "intro", "label": "🏠 Intro & Cover", "order": 2, "wizardStep": 1 },
+    { "key": "interactive", "label": "🔐 Fitur Interaktif", "order": 3, "wizardStep": 5 },
+    { "key": "dates", "label": "📅 Tanggal & Countdown", "order": 4, "wizardStep": 2 },
+    { "key": "scrapbook", "label": "📖 Pesan & Cerita", "order": 5, "wizardStep": 2 },
+    { "key": "messages", "label": "💌 Pesan Tambahan", "order": 6, "wizardStep": 2 },
+    { "key": "photos", "label": "📸 Foto", "order": 7, "wizardStep": 3 },
+    { "key": "audio", "label": "🎵 Musik", "order": 8, "wizardStep": 4 }
+  ],
+  "wizardSteps": [
+    { "step": 1, "title": "Data Pasangan", "description": "Isi nama dan judul website" },
+    { "step": 2, "title": "Pesan & Cerita", "description": "Tulis pesan dan cerita kalian" },
+    { "step": 3, "title": "Foto", "description": "Upload foto-foto kenangan" },
+    { "step": 4, "title": "Musik", "description": "Pilih musik latar" },
+    { "step": 5, "title": "Fitur Interaktif", "description": "PIN, countdown, dan fitur lainnya" },
+    { "step": 6, "title": "Preview", "description": "Lihat hasil website" },
+    { "step": 7, "title": "Kirim", "description": "Unduh dan kirim data ke admin" }
+  ]
+}

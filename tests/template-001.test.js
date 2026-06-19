@@ -287,22 +287,37 @@ test('validatePhotoCount: kurang dari 4 foto tidak valid', () => {
 // ════════════════════════════════════════════════════════════════
 // 17. Universe 3D Implementation Static Analysis
 // ════════════════════════════════════════════════════════════════
-test('T17: Universe Implementation Checks', () => {
+test('T17: Universe Implementation Checks (Midnight Love Galaxy)', () => {
   const htmlPath = resolve(root, 'templates/template-001/index.html');
   const htmlContent = readFileSync(htmlPath, 'utf8');
 
-  assert.ok(htmlContent.includes('.slice(0, 6)'), 'Universe harus menggunakan tepat 6 foto');
-  assert.ok(htmlContent.includes('i < 6'), 'Loop foto universe harus iterasi tepat 6 kali');
+  // Core galaxy structure
+  assert.ok(htmlContent.includes('PHOTO_ORBITS'), 'Harus ada PHOTO_ORBITS array deterministik');
+  assert.ok(htmlContent.includes('heartCore'), 'Harus ada heartCore (IcosahedronGeometry)');
+  assert.ok(htmlContent.includes('triggerFinale'), 'Harus ada fungsi triggerFinale');
+  assert.ok(htmlContent.includes('FINALE_POS'), 'Harus ada FINALE_POS untuk posisi akhir foto');
+  assert.ok(htmlContent.includes('mkRng'), 'Harus ada seeded PRNG mkRng');
+  assert.ok(htmlContent.includes('showFallback2D'), 'prefersReduced harus memicu showFallback2D');
+  assert.ok(htmlContent.includes('(D.timeline || []).slice(0, 3)'), 'Harus menggunakan 3 item timeline');
 
-  assert.ok(htmlContent.includes('Math.cos(angle) * orbitRadius'), 'Posisi foto harus deterministik');
-  
+  // No banned patterns
+  assert.ok(!htmlContent.includes('picsum.photos'), 'Tidak boleh menggunakan picsum.photos');
+  assert.ok(!htmlContent.includes('giantHearts'), 'giantHearts harus dihapus');
+  assert.ok(!htmlContent.includes('createTrail'), 'createTrail harus dihapus');
+  assert.ok(!htmlContent.includes('flashColors'), 'flashColors harus dihapus');
+
+  // Cleanup & lifecycle
   assert.ok(htmlContent.includes('function cleanupUniverse()'), 'Fungsi cleanupUniverse harus ada');
   assert.ok(htmlContent.includes('cleanupUniverse(); // ensure fresh state'), 'cleanup mencegah duplikasi');
   assert.ok(htmlContent.includes('renderer.dispose()'), 'Renderer harus di-dispose');
-  assert.ok(htmlContent.includes('removeEventListener'), 'Listener harus dibersihkan');
-
+  assert.ok(htmlContent.includes('clearTimeout'), 'Timer harus dibersihkan via clearTimeout');
   assert.ok(htmlContent.includes('(prefers-reduced-motion: reduce)'), 'Mendeteksi reduced-motion');
-  
-  assert.ok(htmlContent.includes('universe-fallback'), 'Fallback 2D harus ada');
+
+  // Event listeners via rListen
+  assert.ok(htmlContent.includes('rListen'), 'Harus menggunakan helper rListen');
+  assert.ok(htmlContent.includes("'touchend'"), 'Harus mendaftarkan touchend listener');
+
+  // Fallback 2D
+  assert.ok(htmlContent.includes('function showFallback2D'), 'Fungsi showFallback2D harus ada');
   assert.ok(htmlContent.includes('<img src="${esc(p)}"'), 'Fallback 2D harus menampilkan foto');
 });

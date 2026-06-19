@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 36">
+  <!-- Curved arrow body (S-curve from top-left to bottom-right) -->
+  <path d="M6 6 Q12 4 18 12 Q24 20 34 22 Q40 23 42 20" fill="none" stroke="#3A2830" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+  <!-- Arrowhead -->
+  <path d="M38 14 L42 20 L48 18" fill="none" stroke="#3A2830" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"/>
+</svg>

@@ -3,36 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>💝 Royal Valentine Journey</title>
-  <meta name="description" content="Perjalanan cinta kita yang tak terlupakan">
+  <title>💝 Sweet Love Scrapbook</title>
+  <meta name="description" content="Buku kenangan cinta kita yang paling indah">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Dancing+Script:wght@500;700&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <style>
     /* ═══════════════════════════════════════════
-       PALETTE — Royal Valentine Journey
+       PALETTE — Sweet Love Scrapbook
        ═══════════════════════════════════════════ */
     :root {
-      --burgundy:      #7B0D1E;
-      --burgundy-mid:  #A01428;
-      --burgundy-dark: #3D0610;
-      --burgundy-deep: #1A0008;
-      --blush:         #FFB7C5;
-      --blush-mid:     #E8738A;
-      --rose:          #C2185B;
-      --ivory:         #FFFAF5;
-      --ivory-warm:    #F5E8D8;
-      --ivory-deep:    #EDD9BC;
-      --gold:          #C9A84C;
-      --gold-light:    #E8C87A;
-      --gold-dark:     #9A7A2C;
-      --text-dark:     #2C1810;
-      --text-mid:      #5C3830;
+      --burgundy:      #4A2040;
+      --burgundy-mid:  #6B3055;
+      --burgundy-dark: #2C1A28;
+      --burgundy-deep: #1A0F1E;
+      --blush:         #FFD3E1;
+      --blush-mid:     #FF8FB3;
+      --rose:          #E84567;
+      --ivory:         #FFF8F2;
+      --ivory-warm:    #FFF0F5;
+      --ivory-deep:    #FFDDE8;
+      --gold:          #CDB7FF;
+      --gold-light:    #E0D0FF;
+      --gold-dark:     #9F7FE8;
+      --text-dark:     #3A2830;
+      --text-mid:      #7A4A5A;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Lato', sans-serif;
+      font-family: 'Nunito', sans-serif;
       background: var(--burgundy-deep);
       color: var(--ivory);
       overflow: hidden;
@@ -61,7 +61,7 @@
     }
     .loading-inner { text-align: center; }
     .loading-heart { font-size: 56px; animation: hb 1s ease-in-out infinite; }
-    .loading-text { font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: var(--gold); margin-top: 16px; opacity: 0.9; }
+    .loading-text { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--gold); margin-top: 16px; opacity: 0.9; }
     .loading-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
     .loading-dots span { width: 8px; height: 8px; background: var(--blush); border-radius: 50%; animation: db 1.2s ease-in-out infinite; }
     .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -74,21 +74,21 @@
        ═══════════════════════════════════════════ */
     #s-intro {
       background:
-        radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.12), transparent 50%),
-        radial-gradient(ellipse at 80% 80%, rgba(255,183,197,0.1), transparent 50%),
-        linear-gradient(160deg, #3D0610 0%, #1A0008 100%);
+        radial-gradient(ellipse at 20% 20%, rgba(205,183,255,0.22), transparent 55%),
+        radial-gradient(ellipse at 80% 80%, rgba(255,143,179,0.18), transparent 55%),
+        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 60%, #EFE4FF 100%);
       z-index: 100;
     }
     .intro-card {
-      background: rgba(61,6,16,0.55);
+      background: rgba(255,255,255,0.82);
       backdrop-filter: blur(18px);
-      border: 1px solid rgba(201,168,76,0.3);
-      border-radius: 20px;
+      border: 1px solid rgba(205,183,255,0.45);
+      border-radius: 24px;
       padding: 44px 40px 36px;
       text-align: center;
       max-width: 380px;
       width: 90%;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 0 24px rgba(201,168,76,0.04);
+      box-shadow: 0 20px 56px rgba(74,32,64,0.12), inset 0 0 24px rgba(205,183,255,0.06);
       animation: cardFloat 7s ease-in-out infinite;
       position: relative;
     }
@@ -96,17 +96,17 @@
     .intro-deco { position: absolute; font-size: 1.6rem; opacity: 0.4; pointer-events: none; }
     .intro-deco.tl { top: -12px; left: 16px; }
     .intro-deco.br { bottom: -12px; right: 16px; }
-    .intro-for { font-family: 'Dancing Script', cursive; font-size: 0.95rem; color: var(--blush); margin-bottom: 6px; }
-    .intro-title { font-family: 'Cinzel', serif; font-size: clamp(1.6rem,6vw,2.4rem); font-weight: 700; letter-spacing: 2px; color: var(--ivory); line-height: 1.2; margin-bottom: 10px; }
-    .intro-sub { font-family: 'Dancing Script', cursive; font-size: 1.2rem; color: var(--gold-light); margin-bottom: 6px; }
-    .intro-from { font-family: 'Lato', sans-serif; font-size: 0.78rem; color: rgba(255,255,255,0.35); margin-bottom: 28px; }
+    .intro-for { font-family: 'Caveat', cursive; font-size: 0.95rem; color: var(--blush-mid); margin-bottom: 6px; }
+    .intro-title { font-family: 'Pacifico', cursive; font-size: clamp(1.6rem,6vw,2.4rem); font-weight: 700; letter-spacing: 2px; color: var(--text-dark); line-height: 1.2; margin-bottom: 10px; }
+    .intro-sub { font-family: 'Caveat', cursive; font-size: 1.2rem; color: var(--gold-dark); margin-bottom: 6px; }
+    .intro-from { font-family: 'Nunito', sans-serif; font-size: 0.78rem; color: rgba(58,40,48,0.45); margin-bottom: 28px; }
     .btn-royal {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      border: none; padding: 14px 36px; color: var(--ivory); font-family: 'Cinzel', serif;
+      background: linear-gradient(135deg, var(--rose), #C0354A);
+      border: none; padding: 14px 36px; color: #fff; font-family: 'Pacifico', cursive;
       font-weight: 700; font-size: 0.9rem; cursor: pointer; border-radius: 50px;
-      box-shadow: 0 8px 24px rgba(201,168,76,0.35); transition: all 0.3s; letter-spacing: 0.5px;
+      box-shadow: 0 8px 24px rgba(232,69,103,0.35); transition: all 0.3s; letter-spacing: 0.5px;
     }
-    .btn-royal:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 12px 32px rgba(201,168,76,0.5); }
+    .btn-royal:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 12px 32px rgba(232,69,103,0.5); }
 
     /* ═══════════════════════════════════════════
        3. PIN OVERLAY (on top of intro)
@@ -117,8 +117,8 @@
       z-index: 150;
     }
     .pin-card {
-      background: rgba(61,6,16,0.6);
-      border: 1px solid rgba(201,168,76,0.25);
+      background: rgba(26,15,30,0.68);
+      border: 1px solid rgba(205,183,255,0.25);
       border-radius: 20px;
       padding: 40px 32px;
       max-width: 360px;
@@ -126,21 +126,21 @@
       text-align: center;
     }
     .pin-icon { font-size: 2.5rem; margin-bottom: 12px; }
-    .pin-title { font-family: 'Cinzel', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 6px; }
-    .pin-sub { font-family: 'Dancing Script', cursive; color: var(--blush); font-size: 1.05rem; margin-bottom: 24px; }
+    .pin-title { font-family: 'Pacifico', cursive; font-size: 1.3rem; color: var(--gold); margin-bottom: 6px; }
+    .pin-sub { font-family: 'Caveat', cursive; color: var(--blush); font-size: 1.05rem; margin-bottom: 24px; }
     .pin-input {
-      width: 100%; padding: 14px; border: 1px solid rgba(201,168,76,0.35);
+      width: 100%; padding: 14px; border: 1px solid rgba(205,183,255,0.35);
       border-radius: 12px; background: rgba(0,0,0,0.4); color: var(--ivory);
-      font-size: 1.8rem; text-align: center; letter-spacing: 10px; font-family: 'Cinzel', serif;
+      font-size: 1.8rem; text-align: center; letter-spacing: 10px; font-family: 'Pacifico', cursive;
       outline: none; margin-bottom: 10px;
     }
-    .pin-input:focus { border-color: var(--gold); box-shadow: 0 0 12px rgba(201,168,76,0.2); }
+    .pin-input:focus { border-color: var(--gold); box-shadow: 0 0 12px rgba(205,183,255,0.2); }
     .pin-input.shake { animation: pinShake 0.4s ease; }
     @keyframes pinShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
     .pin-error { color: var(--blush-mid); font-size: 0.82rem; min-height: 2.4em; line-height: 1.4; margin-bottom: 4px; }
     .pin-hint { color: rgba(255,255,255,0.35); font-size: 0.72rem; margin-bottom: 8px; }
     .pin-attempts { color: rgba(255,255,255,0.25); font-size: 0.68rem; margin-bottom: 16px; }
-    .pin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border: none; padding: 11px 36px; color: var(--ivory); font-family: 'Cinzel', serif; font-size: 0.85rem; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+    .pin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border: none; padding: 11px 36px; color: var(--ivory); font-family: 'Pacifico', cursive; font-size: 0.85rem; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
     .pin-btn:hover { transform: translateY(-2px); }
     .pin-cooldown { font-size: 0.8rem; color: var(--blush); margin-top: 10px; }
 
@@ -149,45 +149,46 @@
        ═══════════════════════════════════════════ */
     #s-countdown {
       background:
-        radial-gradient(ellipse at center, rgba(123,13,30,0.6), transparent 70%),
-        linear-gradient(160deg, #3D0610 0%, #1A0008 100%);
+        radial-gradient(ellipse at 30% 30%, rgba(255,143,179,0.22), transparent 55%),
+        radial-gradient(ellipse at 70% 70%, rgba(205,183,255,0.22), transparent 55%),
+        linear-gradient(135deg, #FFF0F5 0%, #FFD3E1 50%, #EFE4FF 100%);
       padding: 40px 20px;
       z-index: 50;
     }
     .countdown-inner { text-align: center; max-width: 420px; width: 100%; }
     .countdown-icon { font-size: 3rem; margin-bottom: 16px; animation: hb 2s ease-in-out infinite; }
-    .countdown-title { font-family: 'Cinzel', serif; font-size: clamp(1.2rem,5vw,1.7rem); color: var(--gold); margin-bottom: 8px; letter-spacing: 1px; }
-    .countdown-sub { font-family: 'Dancing Script', cursive; color: var(--blush); font-size: 1.1rem; margin-bottom: 28px; }
+    .countdown-title { font-family: 'Pacifico', cursive; font-size: clamp(1.2rem,5vw,1.7rem); color: var(--rose); margin-bottom: 8px; letter-spacing: 1px; }
+    .countdown-sub { font-family: 'Caveat', cursive; color: var(--text-mid); font-size: 1.1rem; margin-bottom: 28px; }
     .countdown-grid { display: flex; justify-content: center; gap: clamp(8px,3vw,20px); margin-bottom: 24px; }
-    .countdown-box { text-align: center; background: rgba(61,6,16,0.5); border: 1px solid rgba(201,168,76,0.2); border-radius: 12px; padding: 16px 14px 10px; min-width: clamp(56px,14vw,72px); }
-    .countdown-val { font-family: 'Cinzel', serif; font-size: clamp(1.6rem,6vw,2.4rem); color: var(--ivory); line-height: 1; }
-    .countdown-unit { font-size: 0.58rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
-    .countdown-label { font-family: 'Dancing Script', cursive; color: var(--blush); font-size: 1rem; margin-bottom: 28px; min-height: 1.5em; }
+    .countdown-box { text-align: center; background: rgba(255,255,255,0.72); border: 1px solid rgba(205,183,255,0.45); border-radius: 12px; padding: 16px 14px 10px; min-width: clamp(56px,14vw,72px); box-shadow: 0 4px 16px rgba(205,183,255,0.15); }
+    .countdown-val { font-family: 'Pacifico', cursive; font-size: clamp(1.6rem,6vw,2.4rem); color: var(--rose); line-height: 1; }
+    .countdown-unit { font-size: 0.58rem; color: var(--text-mid); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+    .countdown-label { font-family: 'Caveat', cursive; color: var(--text-mid); font-size: 1rem; margin-bottom: 28px; min-height: 1.5em; }
 
     /* ═══════════════════════════════════════════
        5. SCRAPBOOK PEMBUKA
        ═══════════════════════════════════════════ */
     #s-scrapbook-open {
       background:
-        radial-gradient(ellipse at 30% 40%, rgba(237,217,188,0.4), transparent 60%),
-        radial-gradient(ellipse at 70% 60%, rgba(255,183,197,0.3), transparent 60%),
-        linear-gradient(160deg, #F5E8D8 0%, #EDD9BC 100%);
+        radial-gradient(ellipse at 30% 40%, rgba(255,232,163,0.3), transparent 60%),
+        radial-gradient(ellipse at 70% 60%, rgba(255,143,179,0.18), transparent 60%),
+        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 100%);
       padding: 40px 20px;
       z-index: 50;
     }
     .scrap-open-inner { text-align: center; max-width: 360px; }
     .scrap-open-deco { font-size: 3rem; margin-bottom: 14px; }
-    .scrap-open-title { font-family: 'Cinzel', serif; font-size: clamp(1.5rem,5vw,2.2rem); color: var(--burgundy); margin-bottom: 10px; }
-    .scrap-open-names { font-family: 'Dancing Script', cursive; font-size: 1.4rem; color: var(--burgundy-mid); margin-bottom: 24px; }
+    .scrap-open-title { font-family: 'Pacifico', cursive; font-size: clamp(1.5rem,5vw,2.2rem); color: var(--burgundy); margin-bottom: 10px; }
+    .scrap-open-names { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--burgundy-mid); margin-bottom: 24px; }
 
     /* ═══════════════════════════════════════════
        6 & 7. SCRAPBOOK HALAMAN (Flip Book)
        ═══════════════════════════════════════════ */
     #s-scrapbook {
       background:
-        radial-gradient(ellipse at 20% 30%, rgba(255,183,197,0.25), transparent 50%),
-        radial-gradient(ellipse at 80% 70%, rgba(201,168,76,0.12), transparent 50%),
-        linear-gradient(160deg, #FFF8F0 0%, #F5E8D8 100%);
+        radial-gradient(ellipse at 20% 30%, rgba(255,143,179,0.12), transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(205,183,255,0.1), transparent 50%),
+        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 100%);
       z-index: 50;
     }
     .scrapbook-wrap { position: relative; width: clamp(280px,88vw,380px); height: clamp(440px,80vh,570px); perspective: 2000px; }
@@ -206,7 +207,7 @@
     .scrap-page.page1 { z-index: 2; }
     .scrap-page.page2 { z-index: 1; }
     .scrap-page.flipped { transform: rotateY(-180deg); }
-    .page-title { font-family: 'Dancing Script', cursive; font-size: clamp(1.3rem,5vw,1.8rem); color: var(--text-dark); text-align: center; margin-bottom: clamp(8px,2vw,14px); }
+    .page-title { font-family: 'Caveat', cursive; font-size: clamp(1.3rem,5vw,1.8rem); color: var(--text-dark); text-align: center; margin-bottom: clamp(8px,2vw,14px); }
     .photo-grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px,2vw,10px); flex: 1; }
     .polaroid {
       background: #fff; padding: 6px 6px 24px;
@@ -217,42 +218,42 @@
     .polaroid:hover { transform: scale(1.08) rotate(0deg) !important; z-index: 10; }
     .polaroid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
     .polaroid-placeholder { width: 100%; aspect-ratio: 3/4; background: linear-gradient(135deg, var(--ivory-warm), var(--ivory-deep)); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; opacity: 0.5; }
-    .page-caption { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(0.72rem,2.2vw,0.88rem); color: var(--text-mid); text-align: center; line-height: 1.5; margin-top: clamp(6px,1.5vw,10px); padding: 0 4px; }
-    .tape { position: absolute; background: rgba(255,215,0,0.35); border-radius: 2px; }
+    .page-caption { font-family: 'Nunito', sans-serif; font-style: italic; font-size: clamp(0.72rem,2.2vw,0.88rem); color: var(--text-mid); text-align: center; line-height: 1.5; margin-top: clamp(6px,1.5vw,10px); padding: 0 4px; }
+    .tape { position: absolute; background: rgba(205,183,255,0.45); border-radius: 2px; }
     .tape.h { height: 16px; width: 48px; }
     .tape.v { height: 48px; width: 16px; }
     .scrap-nav-btn {
       position: absolute; bottom: -52px; left: 50%; transform: translateX(-50%);
       background: linear-gradient(135deg, var(--burgundy), var(--burgundy-mid));
       color: var(--ivory); border: none; border-radius: 50%; width: 44px; height: 44px;
-      font-size: 1.2rem; cursor: pointer; box-shadow: 0 6px 16px rgba(123,13,30,0.4); transition: all 0.3s;
+      font-size: 1.2rem; cursor: pointer; box-shadow: 0 6px 16px rgba(74,32,64,0.35); transition: all 0.3s;
     }
     .scrap-nav-btn:hover { transform: translateX(-50%) scale(1.1); }
-    .scrap-hint { position: absolute; bottom: -88px; width: 100%; text-align: center; font-family: 'Dancing Script', cursive; color: var(--burgundy-mid); font-size: 0.95rem; opacity: 0.7; }
+    .scrap-hint { position: absolute; bottom: -88px; width: 100%; text-align: center; font-family: 'Caveat', cursive; color: var(--burgundy-mid); font-size: 0.95rem; opacity: 0.7; }
 
     /* ═══════════════════════════════════════════
        8. TIMELINE
        ═══════════════════════════════════════════ */
     #s-timeline {
       background:
-        radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.08), transparent 50%),
-        linear-gradient(160deg, #3D0610 0%, #1A0008 100%);
+        radial-gradient(ellipse at 20% 20%, rgba(205,183,255,0.09), transparent 50%),
+        linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
       padding: 50px 20px 110px;
       z-index: 50;
       align-items: flex-start;
     }
     .tl-header { text-align: center; margin-bottom: 32px; width: 100%; }
     .tl-header-icon { font-size: 2rem; margin-bottom: 8px; }
-    .tl-header-title { font-family: 'Cinzel', serif; font-size: clamp(1.2rem,4vw,1.6rem); color: var(--gold); margin-bottom: 6px; letter-spacing: 1px; }
-    .tl-header-sub { font-family: 'Dancing Script', cursive; color: var(--blush); font-size: 1rem; }
+    .tl-header-title { font-family: 'Pacifico', cursive; font-size: clamp(1.2rem,4vw,1.6rem); color: var(--gold); margin-bottom: 6px; letter-spacing: 1px; }
+    .tl-header-sub { font-family: 'Caveat', cursive; color: var(--blush); font-size: 1rem; }
     .timeline-list { width: 100%; max-width: 480px; margin: 0 auto; padding-left: 32px; position: relative; }
     .timeline-list::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--gold), var(--blush-mid), var(--gold)); opacity: 0.3; }
     .tl-item { display: flex; gap: 14px; margin-bottom: 28px; animation: tlIn 0.5s ease both; }
     @keyframes tlIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-    .tl-dot { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(201,168,76,0.6); position: relative; z-index: 1; left: -27px; top: 4px; margin-right: -12px; }
+    .tl-dot { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(205,183,255,0.6); position: relative; z-index: 1; left: -27px; top: 4px; margin-right: -12px; }
     .tl-content { flex: 1; min-width: 0; }
-    .tl-date { font-family: 'Cinzel', serif; font-size: 0.65rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px; }
-    .tl-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--ivory); font-weight: 600; margin-bottom: 4px; }
+    .tl-date { font-family: 'Pacifico', cursive; font-size: 0.65rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px; }
+    .tl-title { font-family: 'Nunito', sans-serif; font-size: 1rem; color: var(--ivory); font-weight: 600; margin-bottom: 4px; }
     .tl-story { font-size: 0.85rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
 
     /* ═══════════════════════════════════════════
@@ -260,54 +261,54 @@
        ═══════════════════════════════════════════ */
     #s-love-letter {
       background:
-        radial-gradient(ellipse at center, rgba(237,217,188,0.5), transparent 65%),
-        linear-gradient(160deg, #F5E8D8 0%, #EDD9BC 100%);
+        radial-gradient(ellipse at center, rgba(255,143,179,0.14), transparent 65%),
+        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 100%);
       padding: 50px 20px 110px;
       z-index: 50;
     }
     .letter-card {
-      background: linear-gradient(160deg, #FFFAF5, #FFF0E0);
-      border: 1px solid rgba(201,168,76,0.35);
+      background: linear-gradient(135deg, #FFFFFF, #FFF0F5);
+      border: 1px solid rgba(205,183,255,0.4);
       border-radius: 4px;
       padding: 36px 28px;
       max-width: 440px;
       width: 100%;
-      box-shadow: 0 12px 36px rgba(0,0,0,0.1), 0 0 0 6px rgba(255,255,255,0.5);
+      box-shadow: 0 12px 36px rgba(74,32,64,0.1), 0 0 0 6px rgba(255,255,255,0.6);
       position: relative;
       text-align: center;
     }
-    .letter-card::before { content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 60px; height: 16px; background: linear-gradient(135deg, rgba(201,168,76,0.4), rgba(232,200,122,0.4)); border-radius: 2px; }
+    .letter-card::before { content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 60px; height: 16px; background: rgba(205,183,255,0.45); border-radius: 2px; }
     .letter-icon { font-size: 2.4rem; margin-bottom: 12px; }
-    .letter-title { font-family: 'Dancing Script', cursive; font-size: clamp(1.3rem,4vw,1.7rem); color: var(--burgundy); margin-bottom: 20px; }
+    .letter-title { font-family: 'Caveat', cursive; font-size: clamp(1.3rem,4vw,1.7rem); color: var(--burgundy); margin-bottom: 20px; }
     .letter-divider { width: 48px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto 20px; }
-    .letter-body { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(0.9rem,2.8vw,1.05rem); color: var(--text-dark); line-height: 1.85; white-space: pre-wrap; word-break: break-word; text-align: left; }
-    .letter-from { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: var(--burgundy-mid); margin-top: 20px; text-align: right; }
+    .letter-body { font-family: 'Nunito', sans-serif; font-style: italic; font-size: clamp(0.9rem,2.8vw,1.05rem); color: var(--text-dark); line-height: 1.85; white-space: pre-wrap; word-break: break-word; text-align: left; }
+    .letter-from { font-family: 'Caveat', cursive; font-size: 1.1rem; color: var(--burgundy-mid); margin-top: 20px; text-align: right; }
 
     /* ═══════════════════════════════════════════
        10. PILIHAN AKTIVITAS
        ═══════════════════════════════════════════ */
     #s-activity {
       background:
-        radial-gradient(ellipse at 60% 40%, rgba(123,13,30,0.5), transparent 60%),
-        linear-gradient(160deg, #3D0610 0%, #1A0008 100%);
+        radial-gradient(ellipse at 60% 40%, rgba(74,32,64,0.45), transparent 60%),
+        linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
       padding: 40px 20px;
       z-index: 50;
     }
     .activity-inner { text-align: center; max-width: 420px; width: 100%; }
     .activity-icon { font-size: 2.8rem; margin-bottom: 12px; }
-    .activity-title { font-family: 'Cinzel', serif; font-size: clamp(1.1rem,4vw,1.5rem); color: var(--gold); margin-bottom: 6px; letter-spacing: 0.5px; }
-    .activity-sub { font-family: 'Dancing Script', cursive; color: var(--blush); font-size: 1rem; margin-bottom: 28px; }
+    .activity-title { font-family: 'Pacifico', cursive; font-size: clamp(1.1rem,4vw,1.5rem); color: var(--gold); margin-bottom: 6px; letter-spacing: 0.5px; }
+    .activity-sub { font-family: 'Caveat', cursive; color: var(--blush); font-size: 1rem; margin-bottom: 28px; }
     .activity-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
     .activity-btn {
-      background: rgba(123,13,30,0.4); border: 1px solid rgba(201,168,76,0.35);
-      border-radius: 50px; padding: 11px 20px; color: var(--gold); font-family: 'Cinzel', serif;
+      background: rgba(74,32,64,0.45); border: 1px solid rgba(205,183,255,0.35);
+      border-radius: 50px; padding: 11px 20px; color: var(--gold); font-family: 'Pacifico', cursive;
       font-size: 0.82rem; cursor: pointer; transition: all 0.3s; min-width: 110px;
     }
-    .activity-btn:hover, .activity-btn:focus { background: rgba(201,168,76,0.2); border-color: var(--gold); transform: scale(1.05); outline: none; }
-    .activity-response { font-family: 'Dancing Script', cursive; font-size: 1.5rem; color: var(--blush); text-align: center; min-height: 2rem; margin-bottom: 16px; }
+    .activity-btn:hover, .activity-btn:focus { background: rgba(205,183,255,0.2); border-color: var(--gold); transform: scale(1.05); outline: none; }
+    .activity-response { font-family: 'Caveat', cursive; font-size: 1.5rem; color: var(--blush); text-align: center; min-height: 2rem; margin-bottom: 16px; }
     .btn-continue {
       background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      border: none; padding: 12px 32px; color: var(--ivory); font-family: 'Cinzel', serif;
+      border: none; padding: 12px 32px; color: var(--ivory); font-family: 'Pacifico', cursive;
       font-size: 0.85rem; border-radius: 50px; cursor: pointer; transition: all 0.3s;
       box-shadow: 0 6px 18px rgba(201,168,76,0.3); display: none;
     }
@@ -322,44 +323,44 @@
     #u-canvas { width: 100%; height: 100%; display: block; }
     .universe-end-btn {
       position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
-      background: rgba(201,168,76,0.12); backdrop-filter: blur(10px);
-      border: 1px solid rgba(201,168,76,0.3); color: var(--gold);
-      padding: 10px 26px; border-radius: 50px; font-family: 'Cinzel', serif;
+      background: rgba(205,183,255,0.12); backdrop-filter: blur(10px);
+      border: 1px solid rgba(205,183,255,0.3); color: var(--gold);
+      padding: 10px 26px; border-radius: 50px; font-family: 'Pacifico', cursive;
       font-size: 0.8rem; cursor: pointer; z-index: 20; transition: all 0.3s; white-space: nowrap;
     }
-    .universe-end-btn:hover { background: rgba(201,168,76,0.25); }
+    .universe-end-btn:hover { background: rgba(205,183,255,0.25); }
     .universe-fallback {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center; padding: 40px;
-      background: linear-gradient(160deg, #3D0610 0%, #1A0008 100%);
+      background: linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
     }
     .universe-fallback-heart { font-size: 4rem; margin-bottom: 16px; animation: hb 1.5s ease-in-out infinite; }
-    .universe-fallback-title { font-family: 'Cinzel', serif; font-size: clamp(1.4rem,5vw,2rem); color: var(--gold); margin-bottom: 12px; }
-    .universe-fallback-msg { font-family: 'Playfair Display', serif; font-style: italic; color: rgba(255,255,255,0.85); font-size: 1rem; line-height: 1.7; max-width: 360px; margin-bottom: 28px; }
+    .universe-fallback-title { font-family: 'Pacifico', cursive; font-size: clamp(1.4rem,5vw,2rem); color: var(--gold); margin-bottom: 12px; }
+    .universe-fallback-msg { font-family: 'Nunito', sans-serif; font-style: italic; color: rgba(255,255,255,0.85); font-size: 1rem; line-height: 1.7; max-width: 360px; margin-bottom: 28px; }
 
     /* ═══════════════════════════════════════════
        12. ENDING
        ═══════════════════════════════════════════ */
     #s-ending {
       background:
-        radial-gradient(ellipse at 30% 30%, rgba(201,168,76,0.1), transparent 55%),
-        radial-gradient(ellipse at 70% 70%, rgba(255,183,197,0.1), transparent 55%),
-        linear-gradient(160deg, #3D0610 0%, #1A0008 100%);
+        radial-gradient(ellipse at 30% 30%, rgba(205,183,255,0.12), transparent 55%),
+        radial-gradient(ellipse at 70% 70%, rgba(255,143,179,0.12), transparent 55%),
+        linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
       padding: 40px 20px;
       z-index: 200;
     }
     .ending-card {
-      background: rgba(61,6,16,0.55); backdrop-filter: blur(16px);
-      border: 1px solid rgba(201,168,76,0.2); border-radius: 20px;
+      background: rgba(26,15,30,0.65); backdrop-filter: blur(16px);
+      border: 1px solid rgba(205,183,255,0.22); border-radius: 20px;
       padding: 44px 32px; max-width: 420px; width: 100%; text-align: center;
       animation: endingIn 0.8s cubic-bezier(0.4,0,0.2,1) both;
     }
     @keyframes endingIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
     .ending-icon { font-size: 2.8rem; margin-bottom: 16px; display: block; animation: hb 2s ease-in-out infinite; }
-    .ending-for { font-family: 'Dancing Script', cursive; font-size: 0.95rem; color: var(--blush); margin-bottom: 4px; }
-    .ending-name { font-family: 'Cinzel', serif; font-size: clamp(1.4rem,5vw,1.8rem); color: var(--gold); margin-bottom: 20px; letter-spacing: 1px; }
-    .ending-msg { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(0.88rem,2.8vw,1rem); color: rgba(255,255,255,0.88); line-height: 1.8; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 16px; }
-    .ending-from { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: rgba(255,255,255,0.45); margin-bottom: 28px; text-align: right; }
+    .ending-for { font-family: 'Caveat', cursive; font-size: 0.95rem; color: var(--blush); margin-bottom: 4px; }
+    .ending-name { font-family: 'Pacifico', cursive; font-size: clamp(1.4rem,5vw,1.8rem); color: var(--gold); margin-bottom: 20px; letter-spacing: 1px; }
+    .ending-msg { font-family: 'Nunito', sans-serif; font-style: italic; font-size: clamp(0.88rem,2.8vw,1rem); color: rgba(255,255,255,0.88); line-height: 1.8; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 16px; }
+    .ending-from { font-family: 'Caveat', cursive; font-size: 1.1rem; color: rgba(255,255,255,0.45); margin-bottom: 28px; text-align: right; }
     .ending-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
 
     /* ═══════════════════════════════════════════
@@ -368,7 +369,7 @@
     .wa-btn {
       display: inline-flex; align-items: center; gap: 8px;
       background: #25d366; color: #fff; text-decoration: none;
-      padding: 12px 26px; border-radius: 50px; font-family: 'Cinzel', serif;
+      padding: 12px 26px; border-radius: 50px; font-family: 'Pacifico', cursive;
       font-size: 0.8rem; box-shadow: 0 4px 12px rgba(37,211,102,0.3);
       transition: all 0.3s;
     }
@@ -376,7 +377,7 @@
     .replay-btn {
       background: transparent; border: 1px solid rgba(255,255,255,0.15);
       color: rgba(255,255,255,0.4); padding: 9px 22px; border-radius: 50px;
-      font-family: 'Lato', sans-serif; font-size: 0.78rem; cursor: pointer; transition: all 0.3s;
+      font-family: 'Nunito', sans-serif; font-size: 0.78rem; cursor: pointer; transition: all 0.3s;
     }
     .replay-btn:hover { border-color: rgba(255,255,255,0.35); color: rgba(255,255,255,0.75); }
 
@@ -409,7 +410,7 @@
       display: grid; place-items: center;
     }
     #overlay.active { opacity: 1; pointer-events: auto; }
-    .overlay-text { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold-light); letter-spacing: 3px; animation: pulseText 2s infinite; text-align: center; padding: 0 20px; }
+    .overlay-text { font-family: 'Pacifico', cursive; font-size: 1.1rem; color: var(--gold-light); letter-spacing: 3px; animation: pulseText 2s infinite; text-align: center; padding: 0 20px; }
     @keyframes pulseText { 0%,100% { opacity: 0.7; } 50% { opacity: 1; text-shadow: 0 0 20px rgba(201,168,76,0.8); } }
 
     /* ═══════════════════════════════════════════
@@ -446,7 +447,10 @@
 <div id="overlay"><div class="overlay-text" id="overlay-text">MENUJU KENANGAN...</div></div>
 
 <!-- MUTE BUTTON -->
-<button id="mute-btn" aria-label="Mute/Unmute">🔊</button>
+<button id="mute-btn" aria-label="Mute/Unmute">
+  <svg id="icon-music" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  <svg id="icon-music-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="display:none"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+</button>
 
 <!-- AUDIO -->
 <audio id="bg-music" loop></audio>
@@ -476,7 +480,7 @@
 <!-- ── SECTION 3: PIN ────────────────────────────── -->
 <div id="s-pin" class="section">
   <div class="pin-card">
-    <div class="pin-icon">🔐</div>
+    <div class="pin-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40" style="color:var(--gold)"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg></div>
     <div class="pin-title">Masukkan PIN</div>
     <div class="pin-sub" id="pin-sub">Khusus untuk kamu</div>
     <input type="password" id="pin-input" class="pin-input" maxlength="10" placeholder="····" autocomplete="off" inputmode="numeric" aria-label="PIN">
@@ -553,7 +557,7 @@
 <!-- ── SECTION 9: SURAT CINTA ────────────────────── -->
 <div id="s-love-letter" class="section">
   <div class="letter-card">
-    <div class="letter-icon">💌</div>
+    <div class="letter-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="38" height="38" style="color:var(--rose)"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div>
     <div class="letter-title" id="letter-title">Untuk Kamu</div>
     <div class="letter-divider"></div>
     <div class="letter-body" id="letter-body"></div>
@@ -604,7 +608,7 @@
 
 <script>
 // ═════════════════════════════════════════════════════
-// LoveKu — Royal Valentine Journey — Template #1 v1.3
+// LoveKu — Sweet Love Scrapbook — Template #1 v1.4
 // Fixed 13-section structure. All sections always render.
 // ═════════════════════════════════════════════════════
 
@@ -783,10 +787,13 @@ function initMute() {
   const btn = document.getElementById('mute-btn');
   const audio = document.getElementById('bg-music');
   if (!btn) return;
+  const iconOn  = document.getElementById('icon-music');
+  const iconOff = document.getElementById('icon-music-off');
   btn.addEventListener('click', () => {
     isMuted = !isMuted;
     if (audio) audio.muted = isMuted;
-    btn.textContent = isMuted ? '🔇' : '🔊';
+    if (iconOn)  iconOn.style.display  = isMuted ? 'none' : '';
+    if (iconOff) iconOff.style.display = isMuted ? ''     : 'none';
   });
 }
 
@@ -1057,7 +1064,7 @@ function enterUniverse() {
   }, 800);
 }
 
-// ── THREE.JS UNIVERSE (Royal Valentine palette) ──────
+// ── THREE.JS UNIVERSE (Sweet Love Scrapbook palette) ──────
 function initUniverse() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isLowPerf = (navigator.hardwareConcurrency || 4) <= 2;
@@ -1065,7 +1072,7 @@ function initUniverse() {
 
   const canvas   = document.getElementById('u-canvas');
   const scene    = new THREE.Scene();
-  scene.fog      = new THREE.FogExp2(0x1A0008, 0.0008);
+  scene.fog      = new THREE.FogExp2(0x1A0F1E, 0.0008);
 
   const camera   = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 4000);
   camera.position.set(0, 20, 90);
@@ -1073,7 +1080,7 @@ function initUniverse() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isLowPerf });
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x1A0008);
+  renderer.setClearColor(0x1A0F1E);
 
   const controls = new THREE.OrbitControls(camera, canvas);
   controls.enableDamping   = true;
@@ -1103,14 +1110,14 @@ function initUniverse() {
     return new THREE.CanvasTexture(c);
   }
 
-  const blushTex  = mkTex('dot','rgba(255,183,197,0.9)');
-  const goldTex   = mkTex('dot','rgba(201,168,76,0.85)');
-  const ivoryTex  = mkTex('dot','rgba(255,250,245,0.95)');
+  const blushTex  = mkTex('dot','rgba(255,143,179,0.9)');
+  const goldTex   = mkTex('dot','rgba(205,183,255,0.85)');
+  const ivoryTex  = mkTex('dot','rgba(255,248,242,0.95)');
 
-  // ── 1. Burgundy-dark icosahedron wireframe ──
+  // ── 1. Dark-mauve icosahedron wireframe ──
   const wframe = new THREE.Mesh(
     new THREE.IcosahedronGeometry(400,3),
-    new THREE.MeshBasicMaterial({ color:0x3D0610, wireframe:true, transparent:true, opacity:0.12, side:THREE.BackSide })
+    new THREE.MeshBasicMaterial({ color:0x2C1A28, wireframe:true, transparent:true, opacity:0.14, side:THREE.BackSide })
   );
   scene.add(wframe);
 
@@ -1144,7 +1151,7 @@ function initUniverse() {
   const loader = new THREE.TextureLoader();
   loader.crossOrigin = 'anonymous';
   const photos = (D.universePhotos || []).filter(Boolean);
-  const goldMat = new THREE.MeshStandardMaterial({ color:0xC9A84C, metalness:0.8, roughness:0.2 });
+  const goldMat = new THREE.MeshStandardMaterial({ color:0xCDB7FF, metalness:0.6, roughness:0.3 });
   const photoGroup = new THREE.Group();
   const photoCount = reduced ? 8 : 20;
   for (let i=0; i<photoCount; i++) {
@@ -1166,11 +1173,11 @@ function initUniverse() {
   }
   scene.add(photoGroup);
 
-  // ── 6. Floating gold words ──
+  // ── 6. Floating lavender words ──
   const WORDS = ['I Love You','Sayangku','Cintaku','My Angel','Forever','Darlingku','Always'];
   const textGroup = new THREE.Group();
   WORDS.forEach(w => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:mkTex('word','#C9A84C',w), transparent:true, opacity:0.7 }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:mkTex('word','#CDB7FF',w), transparent:true, opacity:0.7 }));
     const angle = Math.random()*Math.PI*2;
     const r = 60+Math.random()*30;
     sp.position.set(Math.cos(angle)*r,(Math.random()-0.5)*80,Math.sin(angle)*r);
@@ -1179,7 +1186,7 @@ function initUniverse() {
   });
   scene.add(textGroup);
 
-  // ── 7. Burgundy constellation lines ──
+  // ── 7. Lavender constellation lines ──
   const linePos = [];
   for (let i=0; i<50; i++) {
     const x=(Math.random()-0.5)*500, y=(Math.random()-0.5)*500, z=(Math.random()-0.5)*500;
@@ -1187,17 +1194,17 @@ function initUniverse() {
   }
   const lineGeo = new THREE.BufferGeometry();
   lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos,3));
-  scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color:0xC9A84C, transparent:true, opacity:0.06 })));
+  scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color:0xCDB7FF, transparent:true, opacity:0.07 })));
 
   // ── Lights ──
-  scene.add(new THREE.AmbientLight(0xffe0e0, 0.6));
-  const sunL = new THREE.DirectionalLight(0xffd700, 1.2);
+  scene.add(new THREE.AmbientLight(0xFFE8F0, 0.6));
+  const sunL = new THREE.DirectionalLight(0xFFD3E1, 1.2);
   sunL.position.set(50,50,50);
   scene.add(sunL);
-  scene.add(new THREE.PointLight(0xC9A84C, 1.5, 300));
-  scene.add(new THREE.PointLight(0xFFB7C5, 1.0, 200));
+  scene.add(new THREE.PointLight(0xCDB7FF, 1.5, 300));
+  scene.add(new THREE.PointLight(0xFF8FB3, 1.0, 200));
 
-  // ── Touch trail (Royal Valentine colors) ──
+  // ── Touch trail (Sweet Love Scrapbook colors) ──
   if (!reduced) {
     const trail = (e) => {
       const x = e.touches ? e.touches[0].clientX : e.clientX;

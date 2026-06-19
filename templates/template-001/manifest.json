@@ -1,9 +1,9 @@
 {
   "id": "template-001",
-  "name": "Royal Valentine Journey",
-  "version": "1.3.0",
+  "name": "Sweet Love Scrapbook",
+  "version": "1.4.0",
   "category": "Valentine",
-  "description": "Template romantis premium dengan struktur 13 section tetap: loading, intro, PIN, countdown, scrapbook dua halaman, timeline 3 momen, surat cinta, pilihan aktivitas, universe 3D Three.js, dan ending dengan tombol balas WhatsApp.",
+  "description": "Template romantis Gen Z dengan estetika scrapbook imut: 13 section tetap — loading, intro, PIN, countdown, scrapbook dua halaman, timeline 3 momen, surat cinta, pilihan aktivitas, universe 3D Three.js, dan ending dengan tombol balas WhatsApp.",
   "author": "LoveKu",
   "entryFile": "index.html",
   "preview": "preview.webp",
@@ -61,10 +61,13 @@
     "hasWhatsApp": true
   },
   "colorPalette": {
-    "burgundy":     "#7B0D1E",
-    "blush":        "#FFB7C5",
-    "ivory":        "#FFFAF5",
-    "gold":         "#C9A84C"
+    "softPink":     "#FF8FB3",
+    "babyPink":     "#FFD3E1",
+    "cream":        "#FFF8F2",
+    "cherryRed":    "#E84567",
+    "lavender":     "#CDB7FF",
+    "butterYellow": "#FFE8A3",
+    "darkText":     "#3A2830"
   },
   "assetRules": {
     "imageMaxDimension": 1600,

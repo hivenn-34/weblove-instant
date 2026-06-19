@@ -1,0 +1,210 @@
+{
+  "template": "template-001",
+  "templateName": "Sweet Love Scrapbook",
+  "version": "1.4.0",
+  "generatedAt": "2026-06-19",
+  "assets": [
+    {
+      "file": "icons/lock.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/lock.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/mail.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/mail.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/music.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/music.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/music-off.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/volume-x.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/replay.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/rotate-ccw.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/calendar-heart.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/calendar-heart.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/coffee.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/coffee.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/ticket.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/ticket.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/gift.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/gift.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/sparkles.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/sparkles.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/map-pin.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/map-pin.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/heart.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/heart.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "icons/camera.svg",
+      "source": "Lucide Icons",
+      "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/camera.svg",
+      "license": "ISC",
+      "licenseFile": "licenses/LUCIDE-LICENSE",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "third-party"
+    },
+    {
+      "file": "decorations/cherry-pair.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/daisy.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/butterfly.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/bow.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/paper-clip.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/doodle-arrow.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/confetti.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/heart-divider.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    },
+    {
+      "file": "decorations/small-heart.svg",
+      "source": "LoveKu Original",
+      "license": "Proprietary",
+      "commercialUse": true,
+      "attributionRequired": false,
+      "origin": "handmade"
+    }
+  ]
+}

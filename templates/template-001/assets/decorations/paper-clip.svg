@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 36">
+  <!-- Outer loop of paper clip -->
+  <path d="M12 32 Q15 32 15 26 L15 8 Q15 2 8 2 Q1 2 1 9 L1 28 Q1 34 8 34 Q11 34 13 32" fill="none" stroke="#CDB7FF" stroke-width="3" stroke-linecap="round"/>
+  <!-- Inner loop -->
+  <path d="M10 28 Q13 28 13 22 L13 9 Q13 5 8 5 Q4 5 4 9 L4 26" fill="none" stroke="#CDB7FF" stroke-width="3" stroke-linecap="round"/>
+</svg>

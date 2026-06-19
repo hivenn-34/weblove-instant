@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 28">
+  <!-- Left loop -->
+  <path d="M22 14 Q12 2 4 5 Q-1 9 6 15 Q14 18 22 14 Z" fill="#CDB7FF"/>
+  <path d="M22 14 Q12 2 4 5 Q-1 9 6 15 Q14 18 22 14 Z" fill="none" stroke="#A090E0" stroke-width="0.8"/>
+  <!-- Right loop -->
+  <path d="M22 14 Q32 2 40 5 Q45 9 38 15 Q30 18 22 14 Z" fill="#CDB7FF"/>
+  <path d="M22 14 Q32 2 40 5 Q45 9 38 15 Q30 18 22 14 Z" fill="none" stroke="#A090E0" stroke-width="0.8"/>
+  <!-- Left highlight -->
+  <path d="M22 14 Q14 5 8 7 Q5 10 9 13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Right highlight -->
+  <path d="M22 14 Q30 5 36 7 Q39 10 35 13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Left tail -->
+  <path d="M22 14 Q17 21 13 27" fill="none" stroke="#CDB7FF" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Right tail -->
+  <path d="M22 14 Q27 21 31 27" fill="none" stroke="#CDB7FF" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Center knot -->
+  <circle cx="22" cy="14" r="4.5" fill="#A090E0"/>
+  <circle cx="22" cy="14" r="2.5" fill="#CDB7FF"/>
+</svg>

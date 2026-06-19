@@ -169,7 +169,7 @@ test('T11: demo-data memiliki semua field required dari schema', () => {
 // ════════════════════════════════════════════════════════════════
 test('T12: manifest.json valid dengan versi dan struktur yang benar', () => {
   assert.equal(manifest.id, 'template-001', 'manifest id harus template-001');
-  assert.equal(manifest.version, '1.3.0', 'manifest version harus 1.3.0');
+  assert.equal(manifest.version, '1.4.0', 'manifest version harus 1.4.0');
   assert.equal(manifest.features.sections, 13, 'manifest harus 13 sections');
   assert.equal(manifest.features.photosTotal, 14, 'total foto harus 14');
   assert.equal(manifest.features.pinRequired, true, 'pinRequired harus true');

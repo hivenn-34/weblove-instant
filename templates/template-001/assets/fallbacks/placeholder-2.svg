@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">
   <defs>
     <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#A01428"/>
-      <stop offset="100%" style="stop-color:#C2185B"/>
+      <stop offset="0%" style="stop-color:#FFF8F2"/>
+      <stop offset="100%" style="stop-color:#FFD3E1"/>
     </linearGradient>
   </defs>
   <rect width="300" height="400" fill="url(#g2)"/>
-  <text x="150" y="185" text-anchor="middle" font-family="serif" font-size="60" fill="rgba(255,183,197,0.5)">💕</text>
-  <text x="150" y="230" text-anchor="middle" font-family="serif" font-size="13" fill="rgba(255,250,245,0.4)" letter-spacing="1">FOTO KENANGAN 2</text>
+  <rect x="85" y="148" width="130" height="95" rx="10" fill="none" stroke="#E84567" stroke-width="3" opacity="0.5"/>
+  <rect x="112" y="138" width="32" height="15" rx="4" fill="none" stroke="#E84567" stroke-width="3" opacity="0.5"/>
+  <circle cx="185" cy="161" r="5" fill="#E84567" opacity="0.35"/>
+  <circle cx="150" cy="193" r="30" fill="none" stroke="#E84567" stroke-width="3" opacity="0.5"/>
+  <circle cx="150" cy="193" r="18" fill="none" stroke="#E84567" stroke-width="2" opacity="0.3"/>
+  <text x="150" y="280" text-anchor="middle" font-family="sans-serif" font-size="11" fill="rgba(58,40,48,0.4)" letter-spacing="2">FOTO KENANGAN 2</text>
 </svg>

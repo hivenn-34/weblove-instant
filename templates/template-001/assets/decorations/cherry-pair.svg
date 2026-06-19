@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34">
+  <!-- Left cherry -->
+  <circle cx="10" cy="25" r="8" fill="#E84567"/>
+  <circle cx="7.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/>
+  <!-- Right cherry -->
+  <circle cx="26" cy="25" r="8" fill="#E84567"/>
+  <circle cx="23.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/>
+  <!-- Y-shaped stems -->
+  <path d="M10 17 Q10 9 18 5 Q26 9 26 17" fill="none" stroke="#4A8A3A" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Leaf -->
+  <ellipse cx="18" cy="6.5" rx="5.5" ry="3" fill="#5BAA44" transform="rotate(-15 18 6.5)"/>
+  <ellipse cx="18" cy="6.5" rx="4" ry="1.5" fill="none" stroke="#3A7A30" stroke-width="0.6" transform="rotate(-15 18 6.5)"/>
+</svg>

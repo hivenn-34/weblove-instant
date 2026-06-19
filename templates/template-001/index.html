@@ -1512,8 +1512,14 @@ function initUniverse() {
     uRegistry.listeners.push({ el, type, fn });
   };
 
-  const canvas = document.getElementById('u-canvas');
   const uv = document.getElementById('s-universe');
+  let canvas = document.getElementById('u-canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'u-canvas';
+    canvas.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:block;';
+    if (uv) uv.insertBefore(canvas, uv.firstChild);
+  }
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 2000);

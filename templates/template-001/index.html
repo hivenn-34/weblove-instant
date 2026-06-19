@@ -1402,6 +1402,32 @@ document.getElementById('btn-to-universe')?.addEventListener('click', () => {
 });
 
 // ── UNIVERSE ─────────────────────────────────────────
+let uRegistry = { anim: null, dispose: [], listeners: [], renderer: null };
+
+function cleanupUniverse() {
+  if (uRegistry.anim) cancelAnimationFrame(uRegistry.anim);
+  uRegistry.listeners.forEach(({el, type, fn}) => {
+    if (el) el.removeEventListener(type, fn);
+  });
+  if (uRegistry.renderer) {
+    uRegistry.renderer.dispose();
+    const canvas = uRegistry.renderer.domElement;
+    if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+  }
+  uRegistry.dispose.forEach(d => {
+    if (d && typeof d.dispose === 'function') d.dispose();
+  });
+  uRegistry = { anim: null, dispose: [], listeners: [], renderer: null };
+  const uv = document.getElementById('s-universe');
+  if (uv) {
+    const endBtn = document.getElementById('universe-end-btn');
+    if (endBtn) { endBtn.style.display = ''; endBtn.classList.remove('active'); }
+    const nameOverlay = document.getElementById('u-name-overlay');
+    if (nameOverlay) nameOverlay.remove();
+    uv.style.background = '';
+  }
+}
+
 function enterUniverse() {
   appPage = 'universe';
   const overlay = document.getElementById('overlay');
@@ -1415,17 +1441,31 @@ function enterUniverse() {
     if (uv) uv.style.display = 'block';
 
     try {
+      if (!window.THREE) throw new Error('Three.js not loaded');
       initUniverse();
     } catch (_) {
       const uv2 = document.getElementById('s-universe');
-      if (uv2) uv2.innerHTML = `
-        <div class="universe-fallback">
-          <div class="universe-fallback-heart"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
-          <div class="universe-fallback-title title-font">${esc(D.mainTitle)}</div>
-          <div class="universe-fallback-msg">${esc(D.loveMessage)}</div>
-          <button class="btn-primary" id="fallback-end">💌 Pesan Penutup</button>
+      if (uv2) {
+        const photos = (D.universePhotos || []).filter(Boolean).slice(0, 6);
+        let phHtml = '';
+        if(photos.length > 0) {
+          phHtml = '<div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:24px;">' + 
+            photos.map(p => `<img src="${esc(p)}" style="width:60px; height:80px; object-fit:cover; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">`).join('') + '</div>';
+        }
+        uv2.style.background = 'linear-gradient(135deg, var(--pink-soft), #CDB7FF)';
+        uv2.innerHTML = `
+        <div class="universe-fallback" style="height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px; overflow-y:auto;">
+          <div class="universe-fallback-heart" style="width: 80px; margin-bottom: 20px; animation: heartPulse 1.5s infinite;"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+          ${phHtml}
+          <div class="universe-fallback-title title-font" style="color:#fff; font-size:clamp(2rem,6vw,2.8rem); margin-bottom:12px;">${esc(D.receiverName || D.mainTitle)}</div>
+          <div class="universe-fallback-msg" style="color:#fff; margin-bottom: 32px; font-size:1.1rem; line-height:1.6; max-width:400px;">${esc(D.loveMessage)}</div>
+          <button class="btn-primary" id="fallback-end" style="background:#fff; color:var(--pink-primary); box-shadow:0 4px 15px rgba(255,255,255,0.4);">💌 Buka Pesan Terakhir</button>
         </div>`;
-      document.getElementById('fallback-end')?.addEventListener('click', showEnding);
+        document.getElementById('fallback-end')?.addEventListener('click', () => {
+          uv2.style.display = 'none';
+          showEnding();
+        });
+      }
     }
 
     setTimeout(() => overlay.classList.remove('active'), 800);
@@ -1434,197 +1474,375 @@ function enterUniverse() {
 
 // ── THREE.JS UNIVERSE ─────────────────────────────────
 function initUniverse() {
+  cleanupUniverse(); // ensure fresh state
+
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isLowPerf = (navigator.hardwareConcurrency || 4) <= 2;
-  const reduced = prefersReduced || isLowPerf;
+  const hWC = navigator.hardwareConcurrency || 4;
+  const isLowPerf = hWC <= 2;
+  const isHighPerf = hWC >= 8 && !prefersReduced;
+  
+  let tier = 'medium';
+  if (prefersReduced || isLowPerf) tier = 'low';
+  else if (isHighPerf) tier = 'high';
 
-  const canvas   = document.getElementById('u-canvas');
-  const scene    = new THREE.Scene();
-  scene.fog      = new THREE.FogExp2(0x4b3d60, 0.0015);
+  const cfg = {
+    low: { pCount: 250, dpr: 1 },
+    medium: { pCount: 600, dpr: 1.5 },
+    high: { pCount: 1200, dpr: 2 }
+  }[tier];
 
-  const camera   = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 4000);
-  camera.position.set(0, 20, 90);
+  let uv = document.getElementById('s-universe');
+  let canvas = document.getElementById('u-canvas');
+  if (!canvas) {
+    canvas = document.createElement('canvas');
+    canvas.id = 'u-canvas';
+    uv.insertBefore(canvas, uv.firstChild);
+  }
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isLowPerf });
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0xFFE4E1, 0.0012);
+
+  const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 2000);
+  camera.position.set(0, 20, 250);
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier !== 'low', alpha: true });
   renderer.setSize(innerWidth, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x4b3d60); // dark lavender sky
+  renderer.setPixelRatio(Math.min(devicePixelRatio, cfg.dpr));
+  uv.style.background = 'radial-gradient(circle at center, #FFB6C1 0%, #E6E6FA 100%)';
+  uRegistry.renderer = renderer;
 
-  const controls = new THREE.OrbitControls(camera, canvas);
-  controls.enableDamping   = true;
-  controls.autoRotate      = true;
-  controls.autoRotateSpeed = 0.6;
-  controls.maxDistance     = 600;
-  controls.enablePan       = false;
+  const d = (obj) => { if(obj) uRegistry.dispose.push(obj); return obj; };
 
-  // ── Canvas texture helper ──
-  function mkTex(type, color, text) {
-    const c = document.createElement('canvas');
-    const ctx = c.getContext('2d');
-    if (type === 'dot') {
-      c.width = c.height = 64;
-      const g = ctx.createRadialGradient(32,32,0,32,32,32);
-      g.addColorStop(0, color); g.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
-    } else if (type === 'word') {
-      c.width = 512; c.height = 192;
-      ctx.font = 'bold 72px "Pacifico", cursive, serif';
-      ctx.fillStyle = color;
-      ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(255,255,255,0.4)';
-      ctx.shadowBlur = 12;
-      ctx.fillText(text||'', 256, 128);
-    }
-    return new THREE.CanvasTexture(c);
-  }
+  // 1. Heart Core
+  const heartShape = new THREE.Shape();
+  const x = 0, y = 0;
+  heartShape.moveTo( x + 5, y + 5 );
+  heartShape.bezierCurveTo( x + 5, y + 5, x + 4, y, x, y );
+  heartShape.bezierCurveTo( x - 6, y, x - 6, y + 7,x - 6, y + 7 );
+  heartShape.bezierCurveTo( x - 6, y + 11, x - 3, y + 15.4, x + 5, y + 19 );
+  heartShape.bezierCurveTo( x + 12, y + 15.4, x + 16, y + 11, x + 16, y + 7 );
+  heartShape.bezierCurveTo( x + 16, y + 7, x + 16, y, x + 10, y );
+  heartShape.bezierCurveTo( x + 7, y, x + 5, y + 5, x + 5, y + 5 );
 
-  const blushTex  = mkTex('dot','rgba(255,214,227,0.9)'); // pink-soft
-  const goldTex   = mkTex('dot','rgba(255,231,163,0.85)'); // butter
-  const ivoryTex  = mkTex('dot','rgba(255,255,255,0.95)'); // white
+  const extrudeSettings = { depth: 2, bevelEnabled: true, bevelSegments: 2, steps: 2, bevelSize: 1, bevelThickness: 1 };
+  const heartGeo = d(new THREE.ExtrudeGeometry( heartShape, extrudeSettings ));
+  heartGeo.center();
+  heartGeo.rotateZ(Math.PI);
+  const heartMat = d(new THREE.MeshPhysicalMaterial({
+    color: 0xFF6F9F, emissive: 0xFF1493, emissiveIntensity: 0.2,
+    roughness: 0.1, metalness: 0.1, clearcoat: 1.0, clearcoatRoughness: 0.1
+  }));
+  const heartMesh = new THREE.Mesh( heartGeo, heartMat );
+  heartMesh.scale.set(0.8, 0.8, 0.8);
+  scene.add( heartMesh );
 
-  // 1. Dark-mauve icosahedron wireframe
-  const wframe = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(400,3),
-    new THREE.MeshBasicMaterial({ color:0xFF6F9F, wireframe:true, transparent:true, opacity:0.1, side:THREE.BackSide })
-  );
-  scene.add(wframe);
+  // Thin ring around core
+  const ringGeo = d(new THREE.TorusGeometry( 20, 0.15, 16, 100 ));
+  const ringMat = d(new THREE.MeshBasicMaterial({ color: 0xFFFFF0, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+  const ringMesh = new THREE.Mesh( ringGeo, ringMat );
+  ringMesh.rotation.x = Math.PI / 2;
+  scene.add( ringMesh );
 
-  // 2. Rose-gold star field
-  const starPos = [];
-  const starCount = reduced ? 600 : 2000;
-  for (let i=0; i<starCount; i++) starPos.push((Math.random()-0.5)*800,(Math.random()-0.5)*800,(Math.random()-0.5)*800);
-  const starGeo = new THREE.BufferGeometry();
-  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos,3));
-  scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ map:goldTex, size:1.4, transparent:true, opacity:0.8, depthWrite:false, blending:THREE.AdditiveBlending })));
-
-  // 3. Blush particle cloud
-  const partPos = [];
-  const partCount = reduced ? 500 : 5000;
-  for (let i=0; i<partCount; i++) partPos.push((Math.random()-0.5)*400,(Math.random()-0.5)*400,(Math.random()-0.5)*400);
-  const partGeo = new THREE.BufferGeometry();
-  partGeo.setAttribute('position', new THREE.Float32BufferAttribute(partPos,3));
-  const particles = new THREE.Points(partGeo, new THREE.PointsMaterial({ map:blushTex, size:2, transparent:true, opacity:0.65, depthWrite:false, blending:THREE.AdditiveBlending }));
-  scene.add(particles);
-
-  // 4. Ivory glow spots
-  if (!reduced) {
-    const glowPos = [];
-    for (let i=0; i<300; i++) glowPos.push((Math.random()-0.5)*300,(Math.random()-0.5)*300,(Math.random()-0.5)*300);
-    const glowGeo = new THREE.BufferGeometry();
-    glowGeo.setAttribute('position', new THREE.Float32BufferAttribute(glowPos,3));
-    scene.add(new THREE.Points(glowGeo, new THREE.PointsMaterial({ map:ivoryTex, size:3.5, transparent:true, opacity:0.35, depthWrite:false, blending:THREE.AdditiveBlending })));
-  }
-
-  // 5. Photo cards (polaroid frames)
+  // 2. Photos (Exactly 6)
+  const photos = (D.universePhotos || []).filter(Boolean).slice(0, 6);
+  const photoGroup = new THREE.Group();
   const loader = new THREE.TextureLoader();
   loader.crossOrigin = 'anonymous';
-  const photos = (D.universePhotos || []).filter(Boolean);
-  const goldMat = new THREE.MeshStandardMaterial({ color:0xFF6F9F, metalness:0.2, roughness:0.8 });
-  const photoGroup = new THREE.Group();
-  const photoCount = reduced ? 8 : 20;
-  for (let i=0; i<photoCount; i++) {
-    const url = photos[i % Math.max(photos.length,1)];
-    const card = new THREE.Group();
-    // Ivory frame
-    card.add(new THREE.Mesh(new THREE.BoxGeometry(4.4,5.8,0.15), new THREE.MeshStandardMaterial({ color:0xFFF9F3 })));
-    // Gold border
-    card.add(new THREE.Mesh(new THREE.BoxGeometry(4.6,6,0.1), goldMat));
-    // Photo
-    const ph = new THREE.Mesh(new THREE.PlaneGeometry(3.8,4.8), new THREE.MeshBasicMaterial({ map:loader.load(url||''), side:THREE.DoubleSide }));
-    ph.position.z = 0.1;
-    card.add(ph);
-    const phi = Math.acos(-1+(2*i)/photoCount);
-    const theta = Math.sqrt(photoCount*Math.PI)*phi;
-    card.position.setFromSphericalCoords(40+Math.random()*15, phi, theta);
-    card.lookAt(card.position.x*2, card.position.y*2, card.position.z*2);
-    photoGroup.add(card);
+  const frameGeo = d(new THREE.PlaneGeometry(8, 10.4));
+  const picGeo = d(new THREE.PlaneGeometry(7.2, 9.6));
+  const frameMat = d(new THREE.MeshBasicMaterial({ color: 0xFFF9F3 }));
+  
+  const photoMeshes = [];
+  for (let i = 0; i < 6; i++) {
+    const url = photos[i] || photos[0];
+    const tex = d(loader.load(url));
+    const picMat = d(new THREE.MeshBasicMaterial({ map: tex }));
+    const pGroup = new THREE.Group();
+    const frame = new THREE.Mesh(frameGeo, frameMat);
+    const pic = new THREE.Mesh(picGeo, picMat);
+    pic.position.z = 0.1;
+    pGroup.add(frame);
+    pGroup.add(pic);
+    
+    const orbitRadius = i % 2 === 0 ? 35 : 55;
+    const angle = (i * Math.PI * 2) / 6;
+    pGroup.position.set(Math.cos(angle) * orbitRadius, (Math.sin(angle) * 15), Math.sin(angle) * orbitRadius);
+    pGroup.lookAt(0,0,0);
+    pGroup.userData = { originalPos: pGroup.position.clone(), isClicked: false };
+    photoGroup.add(pGroup);
+    photoMeshes.push(pGroup);
   }
   scene.add(photoGroup);
 
-  // 6. Floating words
-  const WORDS = ['I Love You','Sayangku','Cintaku','My Angel','Forever','Darlingku','Always'];
-  const textGroup = new THREE.Group();
-  WORDS.forEach(w => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:mkTex('word','#FFD6E3',w), transparent:true, opacity:0.8 }));
-    const angle = Math.random()*Math.PI*2;
-    const r = 60+Math.random()*30;
-    sp.position.set(Math.cos(angle)*r,(Math.random()-0.5)*80,Math.sin(angle)*r);
-    sp.scale.set(22,9,1);
-    textGroup.add(sp);
-  });
-  scene.add(textGroup);
+  // 3. Timeline Constellation
+  const tlGroup = new THREE.Group();
+  const tlItems = Array.isArray(D.timeline) ? D.timeline.slice(0,3) : [];
+  const nodeGeo = d(new THREE.SphereGeometry(1.5, 16, 16));
+  const nodeMat = d(new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
+  const tlNodes = [];
 
-  // 7. Constellation lines
-  const linePos = [];
-  for (let i=0; i<50; i++) {
-    const x=(Math.random()-0.5)*500, y=(Math.random()-0.5)*500, z=(Math.random()-0.5)*500;
-    linePos.push(x,y,z, x+(Math.random()-0.5)*60, y+(Math.random()-0.5)*60, z+(Math.random()-0.5)*60);
+  function mkText(text, size=48) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.font = `bold ${size}px sans-serif`;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(255,105,180,0.8)';
+    ctx.shadowBlur = 10;
+    ctx.fillText(text, 256, 80);
+    return d(new THREE.CanvasTexture(c));
   }
-  const lineGeo = new THREE.BufferGeometry();
-  lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos,3));
-  scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color:0xFFD6E3, transparent:true, opacity:0.1 })));
+
+  tlItems.forEach((item, i) => {
+    const angle = (i * Math.PI * 2) / 3;
+    const r = 80;
+    const x = Math.cos(angle) * r;
+    const z = Math.sin(angle) * r;
+    const node = new THREE.Mesh(nodeGeo, nodeMat);
+    node.position.set(x, -30, z);
+    tlNodes.push(node.position);
+    tlGroup.add(node);
+
+    const titleSprite = new THREE.Sprite(d(new THREE.SpriteMaterial({ map: mkText(item.title) })));
+    titleSprite.position.set(x, -22, z);
+    titleSprite.scale.set(40, 10, 1);
+    tlGroup.add(titleSprite);
+
+    const dateSprite = new THREE.Sprite(d(new THREE.SpriteMaterial({ map: mkText(item.date, 32) })));
+    dateSprite.position.set(x, -38, z);
+    dateSprite.scale.set(40, 10, 1);
+    tlGroup.add(dateSprite);
+  });
+
+  if (tlNodes.length > 1) {
+    const lineGeo = d(new THREE.BufferGeometry().setFromPoints([...tlNodes, tlNodes[0]]));
+    const lineMat = d(new THREE.LineBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.4 }));
+    const lines = new THREE.Line(lineGeo, lineMat);
+    tlGroup.add(lines);
+  }
+  scene.add(tlGroup);
+
+  // 4. Particles
+  const partGeo = d(new THREE.BufferGeometry());
+  const partPos = [];
+  for(let i=0; i<cfg.pCount; i++) partPos.push((Math.random()-0.5)*400, (Math.random()-0.5)*400, (Math.random()-0.5)*400);
+  partGeo.setAttribute('position', new THREE.Float32BufferAttribute(partPos, 3));
+  
+  const pCanvas = document.createElement('canvas');
+  pCanvas.width = 16; pCanvas.height = 16;
+  const pCtx = pCanvas.getContext('2d');
+  pCtx.beginPath(); pCtx.arc(8, 8, 8, 0, Math.PI * 2); pCtx.fillStyle = '#FFFFFF'; pCtx.fill();
+  const pTex = d(new THREE.CanvasTexture(pCanvas));
+
+  const partMat = d(new THREE.PointsMaterial({ size: tier==='low'?2:3, map: pTex, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const particles = new THREE.Points(partGeo, partMat);
+  scene.add(particles);
 
   // Lights
-  scene.add(new THREE.AmbientLight(0xFFE8F0, 0.6));
-  const sunL = new THREE.DirectionalLight(0xFFD6E3, 1.2);
-  sunL.position.set(50,50,50);
-  scene.add(sunL);
-  scene.add(new THREE.PointLight(0xCDB7FF, 1.5, 300));
-  scene.add(new THREE.PointLight(0xFF6F9F, 1.0, 200));
+  scene.add(new THREE.AmbientLight(0xFFFFFF, 0.9));
+  const dirLight = new THREE.DirectionalLight(0xFFFFFF, 0.6);
+  dirLight.position.set(10, 20, 10);
+  scene.add(dirLight);
 
-  // Touch trail
-  if (!reduced) {
-    const trail = (e) => {
-      const x = e.touches ? e.touches[0].clientX : e.clientX;
-      const y = e.touches ? e.touches[0].clientY : e.clientY;
-      const t = document.createElement('div');
-      t.className = 'sparkle-deco';
-      t.innerHTML = '<svg width="20" height="20" fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg>';
-      t.style.cssText = `position:fixed; z-index:9998; left:${x}px; top:${y}px; pointer-events:none; opacity:0.6; transition: all 1s; transform: scale(0.5);`;
-      document.body.appendChild(t);
-      setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(-30px) scale(0.2)'; }, 50);
-      setTimeout(() => t.remove(), 1050);
-    };
-    document.addEventListener('mousemove', trail, { passive:true });
-    document.addEventListener('touchmove', trail, { passive:true });
+  // Interactions
+  const raycaster = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  let interactionsCount = 0;
+  let isFinale = false;
+  let orbitSpeed = 0.04;
+
+  const onPointerDown = (e) => {
+    if (isFinale) return;
+    const x = e.clientX || (e.touches && e.touches[0].clientX);
+    const y = e.clientY || (e.touches && e.touches[0].clientY);
+    if(x===undefined) return;
+
+    mouse.x = (x / innerWidth) * 2 - 1;
+    mouse.y = -(y / innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse, camera);
+
+    const intersects = raycaster.intersectObjects([heartMesh, ...photoMeshes.map(p => p.children[0])]);
+    if (intersects.length > 0) {
+      const obj = intersects[0].object;
+      if (obj === heartMesh) {
+        if (typeof TWEEN !== 'undefined') {
+          new TWEEN.Tween(heartMesh.scale).to({x:1.1, y:1.1, z:1.1}, 150).yoyo(true).repeat(1).start();
+        }
+      } else {
+        const pGroup = obj.parent;
+        pGroup.userData.isClicked = !pGroup.userData.isClicked;
+        if (pGroup.userData.isClicked) {
+          orbitSpeed = 0.005;
+          if (typeof TWEEN !== 'undefined') {
+             const targetPos = camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(35));
+             new TWEEN.Tween(pGroup.position).to(targetPos, 600).easing(TWEEN.Easing.Quadratic.Out).start();
+          }
+        } else {
+          orbitSpeed = 0.04;
+          if (typeof TWEEN !== 'undefined') {
+             new TWEEN.Tween(pGroup.position).to(pGroup.userData.originalPos, 600).easing(TWEEN.Easing.Quadratic.Out).start();
+          }
+        }
+      }
+    } else {
+      if (tier !== 'low') createSparkle(x, y);
+    }
+
+    interactionsCount++;
+    if (interactionsCount === 4 && !isFinale) triggerHeartBurst();
+  };
+
+  const createSparkle = (x, y) => {
+    const el = document.createElement('div');
+    el.innerHTML = '✨';
+    el.style.cssText = \`position:fixed; left:\${x}px; top:\${y}px; font-size:24px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition: all 1s ease-out;\`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.style.transform = 'translate(-50%,-100px) scale(0)'; el.style.opacity = '0'; }, 50);
+    setTimeout(() => el.remove(), 1050);
+  };
+
+  const triggerHeartBurst = () => {
+    const el = document.createElement('div');
+    el.innerHTML = '💖';
+    el.style.cssText = \`position:fixed; left:50%; top:50%; font-size:80px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%) scale(0); transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);\`;
+    document.body.appendChild(el);
+    setTimeout(() => el.style.transform = 'translate(-50%,-50%) scale(1.5)', 50);
+    setTimeout(() => { el.style.opacity = '0'; }, 800);
+    setTimeout(() => el.remove(), 1200);
+  };
+
+  uRegistry.listeners.push({el: document, type: 'mousedown', fn: onPointerDown});
+  uRegistry.listeners.push({el: document, type: 'touchstart', fn: onPointerDown});
+  document.addEventListener('mousedown', onPointerDown);
+  document.addEventListener('touchstart', onPointerDown, {passive:true});
+
+  let isDragging = false, prevX = 0, targetAngle = 0;
+  const onMove = (e) => {
+    if (!isDragging || isFinale) return;
+    const x = e.clientX || (e.touches && e.touches[0].clientX);
+    targetAngle += (x - prevX) * 0.005;
+    prevX = x;
+  };
+  const onUp = () => isDragging = false;
+  const onDown = (e) => { isDragging = true; prevX = e.clientX || (e.touches && e.touches[0].clientX); };
+  
+  uRegistry.listeners.push({el: document, type: 'mousemove', fn: onMove});
+  uRegistry.listeners.push({el: document, type: 'touchmove', fn: onMove});
+  uRegistry.listeners.push({el: document, type: 'mouseup', fn: onUp});
+  uRegistry.listeners.push({el: document, type: 'touchend', fn: onUp});
+  uRegistry.listeners.push({el: document, type: 'mousedown', fn: onDown});
+  uRegistry.listeners.push({el: document, type: 'touchstart', fn: onDown});
+  
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('touchmove', onMove, {passive:true});
+  document.addEventListener('mouseup', onUp);
+  document.addEventListener('touchend', onUp);
+  document.addEventListener('mousedown', onDown);
+  document.addEventListener('touchstart', onDown, {passive:true});
+
+  const onResize = () => {
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  };
+  uRegistry.listeners.push({el: window, type: 'resize', fn: onResize});
+  window.addEventListener('resize', onResize);
+
+  if (typeof TWEEN !== 'undefined') {
+    new TWEEN.Tween(camera.position).to({z: 110, y: 10}, 2000).easing(TWEEN.Easing.Cubic.Out).start();
   }
 
-  // Animation loop
+  const fTimer = setTimeout(() => { if (!isFinale) startFinale(); }, 12000);
+  uRegistry.dispose.push({ dispose: () => clearTimeout(fTimer) });
+
+  function startFinale() {
+    isFinale = true;
+    orbitSpeed = 0;
+    
+    photoMeshes.forEach((pGroup, i) => {
+      const angle = (i * Math.PI * 2) / 6;
+      const targetPos = new THREE.Vector3(Math.cos(angle) * 45, 0, Math.sin(angle) * 45);
+      if (typeof TWEEN !== 'undefined') {
+        new TWEEN.Tween(pGroup.position).to(targetPos, 2500).easing(TWEEN.Easing.Quadratic.InOut).start();
+        new TWEEN.Tween(pGroup.rotation).to({x:0, y:0, z:0}, 2500).start();
+      } else {
+        pGroup.position.copy(targetPos);
+      }
+    });
+
+    if (typeof TWEEN !== 'undefined') {
+      new TWEEN.Tween(heartMat).to({emissiveIntensity: 0.9}, 2500).start();
+      new TWEEN.Tween(camera.position).to({z: 140}, 2500).easing(TWEEN.Easing.Quadratic.InOut).start();
+    }
+
+    setTimeout(() => {
+      createSparkle(innerWidth/2, innerHeight/2);
+      createSparkle(innerWidth/2 - 60, innerHeight/2 - 60);
+      createSparkle(innerWidth/2 + 60, innerHeight/2 + 60);
+
+      const nameEl = document.createElement('div');
+      nameEl.id = 'u-name-overlay';
+      nameEl.className = 'title-font';
+      nameEl.textContent = D.receiverName || 'Sayang';
+      nameEl.style.cssText = \`position:fixed; top:25%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:clamp(3rem,8vw,5rem); text-shadow: 0 0 20px #FF6F9F, 0 0 40px #CDB7FF; opacity:0; transition:opacity 2s; z-index:10; pointer-events:none;\`;
+      document.body.appendChild(nameEl);
+      requestAnimationFrame(() => nameEl.style.opacity = '1');
+
+      const endBtn = document.getElementById('universe-end-btn');
+      if (endBtn) {
+        endBtn.innerHTML = '💌 Buka Pesan Terakhir';
+        endBtn.style.display = 'block';
+        endBtn.style.opacity = '0';
+        endBtn.style.transition = 'opacity 1.5s';
+        requestAnimationFrame(() => endBtn.style.opacity = '1');
+      }
+    }, 2500);
+  }
+
   const clock = new THREE.Clock();
+  let sceneAngle = 0;
   function animate() {
-    universeAnimId = requestAnimationFrame(animate);
+    uRegistry.anim = requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
-    particles.rotation.y   = t * 0.025;
-    photoGroup.rotation.y  = t * 0.08;
-    textGroup.rotation.y   = t * 0.06;
-    if (!reduced) textGroup.children.forEach(s => { s.position.y += Math.sin(t*1.5+s.position.x)*0.008; });
-    controls.update();
+
+    sceneAngle += (targetAngle - sceneAngle) * 0.05;
+    scene.rotation.y = sceneAngle;
+
+    if (!isFinale) {
+      photoGroup.rotation.y += orbitSpeed;
+      tlGroup.rotation.y -= orbitSpeed * 0.5;
+    } else {
+      photoGroup.position.y = Math.sin(t * 1.5) * 2;
+    }
+
+    heartMesh.rotation.y = t * 0.8;
+    ringMesh.rotation.z = -t * 0.4;
+    particles.rotation.y = t * 0.015;
+
+    if (!isFinale) {
+      photoMeshes.forEach(p => {
+        if (!p.userData.isClicked) p.lookAt(camera.position);
+      });
+    } else {
+      photoMeshes.forEach(p => p.lookAt(camera.position));
+    }
+
     if (typeof TWEEN !== 'undefined') TWEEN.update();
     renderer.render(scene, camera);
   }
   animate();
 
-  if (typeof TWEEN !== 'undefined') {
-    new TWEEN.Tween(camera.position).to({z:75,y:10},3000).easing(TWEEN.Easing.Cubic.Out).start();
+  const endBtn = document.getElementById('universe-end-btn');
+  if (endBtn) {
+    const onEnd = () => {
+      cleanupUniverse();
+      document.getElementById('s-universe').style.display = 'none';
+      showEnding();
+    };
+    uRegistry.listeners.push({el: endBtn, type: 'click', fn: onEnd});
+    endBtn.addEventListener('click', onEnd);
   }
-
-  // Resize
-  let rTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(rTimer);
-    rTimer = setTimeout(() => {
-      camera.aspect = innerWidth/innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(innerWidth, innerHeight);
-    }, 150);
-  });
-
-  // End button
-  document.getElementById('universe-end-btn')?.addEventListener('click', () => {
-    if (universeAnimId) { cancelAnimationFrame(universeAnimId); universeAnimId = null; }
-    document.getElementById('s-universe').style.display = 'none';
-    showEnding();
-  });
 }
 
 // ── ENDING ───────────────────────────────────────────

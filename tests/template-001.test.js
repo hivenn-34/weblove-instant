@@ -283,3 +283,26 @@ test('validatePhotoCount: 4 foto valid', () => {
 test('validatePhotoCount: kurang dari 4 foto tidak valid', () => {
   assert.equal(validatePhotoCount(['a.webp', 'b.webp'], 4), false);
 });
+
+// ════════════════════════════════════════════════════════════════
+// 17. Universe 3D Implementation Static Analysis
+// ════════════════════════════════════════════════════════════════
+test('T17: Universe Implementation Checks', () => {
+  const htmlPath = resolve(root, 'templates/template-001/index.html');
+  const htmlContent = readFileSync(htmlPath, 'utf8');
+
+  assert.ok(htmlContent.includes('.slice(0, 6)'), 'Universe harus menggunakan tepat 6 foto');
+  assert.ok(htmlContent.includes('i < 6'), 'Loop foto universe harus iterasi tepat 6 kali');
+
+  assert.ok(htmlContent.includes('Math.cos(angle) * orbitRadius'), 'Posisi foto harus deterministik');
+  
+  assert.ok(htmlContent.includes('function cleanupUniverse()'), 'Fungsi cleanupUniverse harus ada');
+  assert.ok(htmlContent.includes('cleanupUniverse(); // ensure fresh state'), 'cleanup mencegah duplikasi');
+  assert.ok(htmlContent.includes('renderer.dispose()'), 'Renderer harus di-dispose');
+  assert.ok(htmlContent.includes('removeEventListener'), 'Listener harus dibersihkan');
+
+  assert.ok(htmlContent.includes('(prefers-reduced-motion: reduce)'), 'Mendeteksi reduced-motion');
+  
+  assert.ok(htmlContent.includes('universe-fallback'), 'Fallback 2D harus ada');
+  assert.ok(htmlContent.includes('<img src="${esc(p)}"'), 'Fallback 2D harus menampilkan foto');
+});

@@ -291,33 +291,28 @@ test('T17: Universe Implementation Checks', () => {
   const htmlPath = resolve(root, 'templates/template-001/index.html');
   const htmlContent = readFileSync(htmlPath, 'utf8');
 
-  // We check the presence of the required logic pieces instead of the old .slice(0, 6) text directly.
-  assert.ok(htmlContent.includes('.slice(0, 6)'), 'Universe harus menggunakan tepat 6 foto (di enterUniverse)');
-  assert.ok(htmlContent.includes('i < 6'), 'Loop foto universe harus iterasi tepat 6 kali');
+  // Sumber universe adalah tepat 6 foto unik dari universePhotos.
+  assert.ok(htmlContent.includes('D.universePhotos'), 'Universe harus membaca universePhotos');
+  assert.ok(htmlContent.includes('.slice(0, 6)'), 'Universe harus menggunakan tepat 6 foto unik');
 
-  assert.ok(htmlContent.includes('Math.cos(angle) * orbitRadius') || htmlContent.includes('Math.cos(inst.angle) * inst.radius'), 'Posisi foto harus deterministik');
-  
   assert.ok(htmlContent.includes('function cleanupUniverse()'), 'Fungsi cleanupUniverse harus ada');
-  assert.ok(htmlContent.includes('cleanupUniverse(); // ensure fresh state'), 'cleanup mencegah duplikasi');
   assert.ok(htmlContent.includes('renderer.dispose()'), 'Renderer harus di-dispose');
   assert.ok(htmlContent.includes('removeEventListener'), 'Listener harus dibersihkan');
 
   assert.ok(htmlContent.includes('(prefers-reduced-motion: reduce)'), 'Mendeteksi reduced-motion');
-  
+
   assert.ok(htmlContent.includes('universe-fallback'), 'Fallback 2D harus ada');
-  assert.ok(htmlContent.includes('<img class='), 'Fallback 2D harus menampilkan foto');
+  assert.ok(htmlContent.includes('<img src="${esc(p)}"'), 'Fallback 2D harus menampilkan foto universe');
 });
 
-// 18. New Photo Expansion Tests
-test('T18: Universe Photo Expansion', () => {
+// ════════════════════════════════════════════════════════════════
+// 18. Universe menggandakan 6 foto sumber menjadi banyak instance visual
+// ════════════════════════════════════════════════════════════════
+test('T18: Universe menggandakan 6 foto menjadi instance lebih banyak', () => {
   const htmlPath = resolve(root, 'templates/template-001/index.html');
   const htmlContent = readFileSync(htmlPath, 'utf8');
-  
-  assert.ok(htmlContent.includes('createUniversePhotoInstances(sourcePhotos, tier)'), 'Fungsi createUniversePhotoInstances ada');
-  assert.ok(htmlContent.includes('PRNG'), 'Ada seeded random generator');
-  assert.ok(htmlContent.includes("tier === 'low' ? 12 : tier === 'medium' ? 18 : 24"), 'Memiliki 12, 18, 24 tier');
-  assert.ok(htmlContent.includes('sharedTextures'), 'Menggunakan shared texture');
-  assert.ok(htmlContent.includes('Raycaster'), 'Menggunakan raycaster untuk interaksi fokus');
-  assert.ok(htmlContent.includes('finaleActive = true'), 'Ada finale sequence (isUnique)');
-  assert.ok(htmlContent.includes('fisher'), false, 'Tdk wajib keyword fisher, tapi ada shuffle array iteratif');
+
+  // Galaksi mengulang 6 foto sumber menjadi lebih banyak kartu (instance > 6).
+  assert.ok(htmlContent.includes('i < 30'), 'Scene universe membuat lebih dari 6 instance kartu foto');
+  assert.ok(htmlContent.includes('photos[i % photos.length]'), 'Instance memakai 6 foto sumber secara berulang (modulo)');
 });

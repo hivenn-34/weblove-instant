@@ -121,22 +121,86 @@
        2. INTRO
        ═══════════════════════════════════════════ */
     #s-intro {
-      background: linear-gradient(135deg, var(--cream) 0%, var(--pink-light) 100%);
+      background: linear-gradient(160deg, var(--cream) 0%, var(--pink-light) 60%, #ffe0ec 100%);
       z-index: 100;
     }
     .intro-canvas {
       position: relative;
       width: 100%; max-width: 420px;
-      display: flex; justify-content: center;
+      display: flex; justify-content: center; align-items: center;
+      padding: 40px 0 28px;
     }
+    /* Stacked paper layers behind main card */
+    .intro-paper {
+      position: absolute;
+      border-radius: 22px;
+      left: 50%;
+      width: calc(90% - 8px);
+      top: 52px; bottom: 0;
+    }
+    .intro-paper-1 {
+      background: #fff0f7;
+      box-shadow: 0 8px 24px rgba(116,94,104,0.06);
+      transform: translateX(-50%) rotate(3.5deg);
+      z-index: 0;
+    }
+    .intro-paper-2 {
+      background: #fff8fb;
+      box-shadow: 0 8px 20px rgba(116,94,104,0.04);
+      transform: translateX(-50%) rotate(-2deg);
+      z-index: 1;
+    }
+    /* Polaroid peeking from top-right */
+    .intro-polaroid-peek {
+      position: absolute;
+      top: 24px; right: calc(5% + 2px);
+      width: 68px;
+      background: var(--white);
+      padding: 5px 5px 20px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.13);
+      transform: rotate(9deg);
+      z-index: 2;
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .intro-polaroid-peek .peek-img {
+      width: 100%; aspect-ratio: 3/4;
+      background: linear-gradient(135deg, var(--pink-soft) 0%, var(--lavender-light) 100%);
+      border-radius: 1px;
+    }
+    /* Cherry decoration */
+    .intro-cherry {
+      position: absolute;
+      bottom: -4px; left: calc(5% + 2px);
+      width: 50px; z-index: 4;
+      filter: drop-shadow(0 4px 8px rgba(232,69,103,0.22));
+      animation: cherrySwing 4s ease-in-out infinite alternate;
+    }
+    @keyframes cherrySwing { 0% { transform: rotate(-7deg); } 100% { transform: rotate(5deg); } }
+    /* Small hearts */
+    .intro-heart-deco {
+      position: absolute; z-index: 4;
+      color: var(--pink-primary); opacity: 0.65;
+    }
+    .intro-heart-deco svg { display: block; }
+    .intro-heart-deco.h1 {
+      top: 36px; left: calc(5% - 6px);
+      width: 16px; height: 16px;
+      animation: hFloat1 3s ease-in-out infinite;
+    }
+    .intro-heart-deco.h2 {
+      top: 64px; right: calc(5% + 64px);
+      width: 12px; height: 12px; opacity: 0.45;
+      animation: hFloat1 3.8s ease-in-out infinite reverse;
+    }
+    @keyframes hFloat1 { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.12); } }
     .scrapbook-cover {
       background: var(--white);
       border-radius: 24px;
-      padding: 48px 32px;
+      padding: 40px 28px 36px;
       text-align: center;
       width: 90%;
       box-shadow: 0 20px 50px rgba(116, 94, 104, 0.1), inset 0 0 0 4px var(--pink-soft);
-      position: relative;
+      position: relative; z-index: 3;
       animation: cardFloat 6s ease-in-out infinite;
     }
     @keyframes cardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
@@ -150,17 +214,27 @@
     .sticker { position: absolute; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
     .sticker.tl { top: -20px; left: -10px; width: 60px; height: 60px; transform: rotate(-15deg); }
     .sticker.br { bottom: -15px; right: -10px; width: 50px; height: 50px; transform: rotate(10deg); }
-    
     .intro-for { font-size: 1.4rem; color: var(--text-soft); margin-bottom: 8px; }
-    .intro-title { font-size: clamp(2rem, 8vw, 2.8rem); color: var(--cherry); line-height: 1.2; margin-bottom: 12px; }
+    .intro-title { font-size: clamp(1.9rem, 7.5vw, 2.8rem); color: var(--cherry); line-height: 1.2; margin-bottom: 12px; }
     .intro-sub { font-size: 1.2rem; color: var(--pink-primary); margin-bottom: 16px; }
-    .intro-from { font-size: 0.95rem; color: var(--text-soft); margin-bottom: 32px; }
+    .intro-from { font-size: 0.95rem; color: var(--text-soft); margin-bottom: 28px; }
+    /* Premium CTA */
+    #btn-enter {
+      background: linear-gradient(135deg, var(--cherry) 0%, var(--pink-primary) 100%);
+      box-shadow: 0 8px 28px rgba(232,69,103,0.38), 0 2px 6px rgba(232,69,103,0.18);
+      animation: ctaPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes ctaPulse {
+      0%,100% { box-shadow: 0 8px 28px rgba(232,69,103,0.38), 0 2px 6px rgba(232,69,103,0.18); }
+      50% { box-shadow: 0 12px 36px rgba(232,69,103,0.55), 0 4px 12px rgba(232,69,103,0.25); transform: translateY(-2px) scale(1.02); }
+    }
+    #btn-enter:active { animation: none; transform: translateY(2px) scale(0.97); }
 
     /* ═══════════════════════════════════════════
        3. PIN SECTION
        ═══════════════════════════════════════════ */
     #s-pin {
-      background: rgba(255, 249, 243, 0.85);
+      background: rgba(255, 249, 243, 0.88);
       backdrop-filter: blur(12px);
       z-index: 150;
     }
@@ -168,8 +242,8 @@
       background: var(--white);
       border: 3px solid var(--pink-soft);
       border-radius: 28px;
-      padding: 40px 32px;
-      max-width: 380px; width: 90%;
+      padding: 32px 20px 24px;
+      max-width: 340px; width: 92%;
       text-align: center;
       box-shadow: 0 16px 40px rgba(255, 111, 159, 0.15);
       position: relative;
@@ -181,26 +255,71 @@
     .pin-icon-wrap {
       width: 64px; height: 64px; background: var(--white); border-radius: 50%;
       display: flex; justify-content: center; align-items: center;
-      margin: -70px auto 16px; border: 3px solid var(--pink-soft);
+      margin: -70px auto 14px; border: 3px solid var(--pink-soft);
       box-shadow: 0 8px 16px rgba(0,0,0,0.05);
     }
-    .pin-title { font-size: 1.8rem; color: var(--cherry); margin-bottom: 6px; }
-    .pin-sub { font-size: 1.2rem; color: var(--text-soft); margin-bottom: 24px; }
-    .pin-input {
-      width: 100%; padding: 16px; border: 2px solid var(--pink-soft);
-      border-radius: 16px; background: var(--pink-light); color: var(--cherry);
-      font-size: 2rem; text-align: center; letter-spacing: 12px; font-family: 'Pacifico', cursive;
-      outline: none; margin-bottom: 12px; transition: border-color 0.2s;
+    .pin-title { font-size: 1.8rem; color: var(--cherry); margin-bottom: 4px; }
+    .pin-sub { font-size: 1.1rem; color: var(--text-soft); margin-bottom: 18px; }
+    /* Dot indicator row */
+    .pin-dots {
+      display: flex; justify-content: center; gap: 12px;
+      margin-bottom: 6px; min-height: 26px;
     }
-    .pin-input:focus { border-color: var(--pink-primary); background: var(--white); }
-    .pin-input.shake { animation: pinShake 0.4s ease; }
-    @keyframes pinShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
-    .pin-error { color: var(--cherry); font-size: 0.9rem; min-height: 2em; line-height: 1.4; margin-bottom: 4px; font-weight: 600; }
-    .pin-hint { color: var(--text-soft); font-size: 0.85rem; margin-bottom: 8px; }
-    .pin-attempts { color: var(--text-soft); font-size: 0.8rem; margin-bottom: 20px; opacity: 0.7; }
-    .pin-btn { background: var(--butter); color: var(--cherry); box-shadow: 0 4px 16px rgba(255, 231, 163, 0.6); }
-    .pin-btn:hover { background: #ffe082; }
-    .pin-cooldown { font-size: 0.9rem; color: var(--cherry); margin-top: 12px; font-weight: bold; }
+    .pin-dot {
+      width: 15px; height: 15px; border-radius: 50%;
+      border: 2.5px solid var(--pink-primary);
+      background: transparent;
+      transition: background 0.15s, transform 0.15s;
+    }
+    .pin-dot.filled { background: var(--pink-primary); transform: scale(1.18); }
+    .pin-dot.error  { border-color: var(--cherry); background: var(--cherry); }
+    /* Hidden real input — kept for JS logic */
+    .pin-input {
+      position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px;
+    }
+    .pin-error { color: var(--cherry); font-size: 0.88rem; min-height: 1.6em; line-height: 1.4; margin: 6px 0 2px; font-weight: 600; }
+    .pin-hint { color: var(--text-soft); font-size: 0.82rem; margin-bottom: 3px; }
+    .pin-attempts { color: var(--text-soft); font-size: 0.78rem; margin-bottom: 14px; opacity: 0.7; min-height: 1em; }
+    /* Tactile numpad */
+    .pin-numpad {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 9px; margin-bottom: 0;
+    }
+    .pin-key {
+      background: var(--pink-light);
+      border: 2px solid var(--pink-soft);
+      border-radius: 14px;
+      height: 54px; min-width: 0;
+      font-family: 'Pacifico', cursive;
+      font-size: 1.45rem;
+      color: var(--cherry);
+      cursor: pointer;
+      box-shadow: 0 5px 0 var(--pink-soft);
+      transition: transform 0.08s, box-shadow 0.08s, background 0.08s;
+      display: flex; align-items: center; justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; touch-action: manipulation;
+    }
+    .pin-key:active, .pin-key.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 var(--pink-soft);
+      background: var(--pink-soft);
+    }
+    .pin-key.key-del {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.05rem; color: var(--text-soft);
+    }
+    .pin-key.key-ok {
+      background: var(--butter);
+      border-color: #ffe082;
+      box-shadow: 0 5px 0 #e6cc6e;
+      color: var(--cherry);
+    }
+    .pin-key.key-ok:active { box-shadow: 0 1px 0 #e6cc6e; transform: translateY(4px); background: #ffe082; }
+    .pin-key.key-empty { background: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
+    @keyframes pinShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px) translateY(3px); } 40%,80% { transform: translateX(8px) translateY(3px); } }
+    .pin-numpad.shake .pin-key { animation: pinShake 0.4s ease; }
+    .pin-cooldown { font-size: 0.88rem; color: var(--cherry); margin-top: 10px; font-weight: bold; }
 
     /* ═══════════════════════════════════════════
        4. COUNTDOWN
@@ -410,24 +529,22 @@
     .activity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
     .activity-btn {
       background: var(--white); border: 2px solid var(--lavender);
-      border-radius: 20px; padding: 24px 12px; color: var(--text-main);
-      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem;
-      cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border-radius: 20px; padding: 20px 10px 16px; color: var(--text-main);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem;
+      cursor: pointer; transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
       box-shadow: 0 6px 0 var(--lavender);
-      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
-    .activity-btn::before {
-      content: ''; display: block; width: 48px; height: 48px;
-      background-size: contain; background-repeat: no-repeat; background-position: center;
+    .activity-icon-svg {
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; pointer-events: none;
     }
-    /* Provide generic cute SVG icons for up to 4 choices */
-    .activity-btn:nth-child(1)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF6F9F'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E"); }
-    .activity-btn:nth-child(2)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23CDB7FF'%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E"); }
-    .activity-btn:nth-child(3)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E84567'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z'/%3E%3C/svg%3E"); }
-    .activity-btn:nth-child(4)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FFD6E3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E"); }
-    
+    .activity-icon-svg svg { width: 36px; height: 36px; }
     .activity-btn:hover { transform: translateY(-4px); box-shadow: 0 10px 0 var(--pink-primary); border-color: var(--pink-primary); }
-    .activity-btn:active, .activity-btn.selected { transform: translateY(6px); box-shadow: 0 0 0 var(--pink-primary); background: var(--pink-light); }
+    .activity-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--pink-primary); background: var(--pink-light); }
+    .activity-btn.selected { transform: translateY(5px); box-shadow: 0 1px 0 var(--pink-primary); background: var(--pink-light); border-color: var(--pink-primary); }
     
     .activity-response { font-size: 1.8rem; color: var(--cherry); text-align: center; min-height: 2.5rem; margin-bottom: 24px; }
     .btn-continue { display: inline-flex; margin: 0 auto; opacity: 0.5; pointer-events: none; transition: opacity 0.3s; }
@@ -608,11 +725,23 @@
 <!-- ── SECTION 2: INTRO ──────────────────────────── -->
 <div id="s-intro" class="section">
   <div class="intro-canvas">
+    <!-- Paper layers behind -->
+    <div class="intro-paper intro-paper-1"></div>
+    <div class="intro-paper intro-paper-2"></div>
+    <!-- Polaroid peek top-right -->
+    <div class="intro-polaroid-peek" aria-hidden="true">
+      <div class="peek-img"></div>
+    </div>
+    <!-- Cherry decoration bottom-left -->
+    <div class="intro-cherry" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34"><circle cx="10" cy="25" r="8" fill="#E84567"/><circle cx="7.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><circle cx="26" cy="25" r="8" fill="#E84567"/><circle cx="23.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><path d="M10 17 Q10 9 18 5 Q26 9 26 17" fill="none" stroke="#4A8A3A" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="18" cy="6.5" rx="5.5" ry="3" fill="#5BAA44" transform="rotate(-15 18 6.5)"/></svg></div>
+    <!-- Small heart floats -->
+    <div class="intro-heart-deco h1" aria-hidden="true"><svg viewBox="0 0 20 18" xmlns="http://www.w3.org/2000/svg"><path d="M10 16.5 Q5 11 2.5 8 Q0 5 0 3.5 Q0 0 3.5 0 Q6 0 10 4.5 Q14 0 16.5 0 Q20 0 20 3.5 Q20 5 17.5 8 Q15 11 10 16.5Z" fill="currentColor"/></svg></div>
+    <div class="intro-heart-deco h2" aria-hidden="true"><svg viewBox="0 0 20 18" xmlns="http://www.w3.org/2000/svg"><path d="M10 16.5 Q5 11 2.5 8 Q0 5 0 3.5 Q0 0 3.5 0 Q6 0 10 4.5 Q14 0 16.5 0 Q20 0 20 3.5 Q20 5 17.5 8 Q15 11 10 16.5Z" fill="currentColor"/></svg></div>
+    <!-- Main card -->
     <div class="scrapbook-cover">
       <div class="tape-deco top"></div>
       <div class="sparkle-deco sticker tl"><svg fill="var(--butter)" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg></div>
       <div class="sticker br"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
-      
       <div class="intro-for accent-font" id="intro-for"></div>
       <h1 class="intro-title title-font" id="intro-title">CINTA KITA</h1>
       <p class="intro-sub accent-font" id="intro-sub">Spesial buat kamu</p>
@@ -625,14 +754,38 @@
 <!-- ── SECTION 3: PIN ────────────────────────────── -->
 <div id="s-pin" class="section bg-pattern-notebook">
   <div class="pin-modal">
-    <div class="pin-icon-wrap"><svg fill="var(--pink-primary)" width="32" height="32"><use href="#icon-lock"></use></svg></div>
+    <div class="pin-icon-wrap">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="30" height="30">
+        <circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/>
+        <path d="M7 10V7a5 5 0 0 1 10 0v3"/>
+        <!-- heart overlay -->
+        <path d="M12 13.5c0 0-2-1.5-2-3a2 2 0 0 1 4 0c0 1.5-2 3-2 3z" fill="var(--pink-primary)" stroke="none"/>
+      </svg>
+    </div>
     <h2 class="pin-title title-font">Masukkan PIN</h2>
     <p class="pin-sub accent-font" id="pin-sub">Khusus untuk kamu</p>
-    <input type="password" id="pin-input" class="pin-input" maxlength="10" placeholder="····" autocomplete="off" inputmode="numeric" aria-label="PIN">
+    <!-- Hidden input — logic preserved -->
+    <input type="password" id="pin-input" class="pin-input" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="PIN" tabindex="-1">
+    <!-- Dot display -->
+    <div class="pin-dots" id="pin-dots" aria-hidden="true"></div>
     <div class="pin-error" id="pin-error" role="alert" aria-live="polite"></div>
     <div class="pin-hint accent-font" id="pin-hint-text"></div>
     <div class="pin-attempts accent-font" id="pin-attempts-text"></div>
-    <button class="btn-primary pin-btn" id="pin-submit">Buka 💝</button>
+    <!-- Tactile numpad -->
+    <div class="pin-numpad" id="pin-numpad" role="group" aria-label="Numpad PIN">
+      <button class="pin-key" data-key="1" type="button">1</button>
+      <button class="pin-key" data-key="2" type="button">2</button>
+      <button class="pin-key" data-key="3" type="button">3</button>
+      <button class="pin-key" data-key="4" type="button">4</button>
+      <button class="pin-key" data-key="5" type="button">5</button>
+      <button class="pin-key" data-key="6" type="button">6</button>
+      <button class="pin-key" data-key="7" type="button">7</button>
+      <button class="pin-key" data-key="8" type="button">8</button>
+      <button class="pin-key" data-key="9" type="button">9</button>
+      <button class="pin-key key-del" data-key="del" type="button" aria-label="Hapus">⌫</button>
+      <button class="pin-key" data-key="0" type="button">0</button>
+      <button class="pin-key key-ok" id="pin-submit" data-key="ok" type="button" aria-label="Konfirmasi PIN">💝</button>
+    </div>
     <div class="pin-cooldown accent-font" id="pin-cooldown" style="display:none"></div>
   </div>
 </div>
@@ -900,15 +1053,23 @@ function applyConfig() {
   const audio = el('bg-music');
   if (audio && D.musicFile) audio.src = D.musicFile;
 
-  // Activity choices
+  // Activity choices — stable icon mapping by index (no nth-child)
+  const ACTIVITY_ICONS = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FF6F9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#E84567" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#CDB7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FF6F9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></svg>`,
+  ];
   const grid = el('activity-grid');
   if (grid) {
     const choices = (D.activityChoices || []).filter(c => String(c||'').trim());
     grid.innerHTML = choices.slice(0,4).map((c,i) =>
-      `<button class="activity-btn" data-idx="${i}">${esc(c)}</button>`
+      `<button class="activity-btn" data-idx="${i}" data-choice="${esc(c)}">` +
+      `<span class="activity-icon-svg" aria-hidden="true">${ACTIVITY_ICONS[i] || ''}</span>` +
+      `<span>${esc(c)}</span></button>`
     ).join('');
     grid.querySelectorAll('.activity-btn').forEach(btn => {
-      btn.addEventListener('click', () => onActivitySelect(btn.textContent));
+      btn.addEventListener('click', () => onActivitySelect(btn.dataset.choice || btn.querySelector('span:last-child')?.textContent || ''));
     });
   }
 
@@ -961,18 +1122,40 @@ function initPIN() {
   const errorEl = document.getElementById('pin-error');
   const hintEl  = document.getElementById('pin-hint-text');
   const attEl   = document.getElementById('pin-attempts-text');
-  const submit  = document.getElementById('pin-submit');
   const coolEl  = document.getElementById('pin-cooldown');
+  const dotsEl  = document.getElementById('pin-dots');
+  const numpad  = document.getElementById('pin-numpad');
 
   if (D.pinHint && hintEl) hintEl.textContent = 'Petunjuk: ' + D.pinHint;
 
+  // Determine dot count from PIN length (4–8)
+  const pinLen = Math.max(4, Math.min(String(D.pin || '').length, 8));
+
+  function renderDots(errorFlash) {
+    if (!dotsEl || !input) return;
+    const filled = input.value.length;
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < pinLen; i++) {
+      const d = document.createElement('span');
+      d.className = 'pin-dot' + (i < filled ? (errorFlash ? ' error' : ' filled') : '');
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function setNumpadDisabled(disabled) {
+    if (!numpad) return;
+    numpad.style.pointerEvents = disabled ? 'none' : '';
+    numpad.style.opacity       = disabled ? '0.4' : '';
+  }
+
+  renderDots();
+
   const check = () => {
-    if (input.disabled) return;
-    const val = input.value.trim();
+    if (input && input.disabled) return;
+    const val = input ? input.value.trim() : '';
     if (val === String(D.pin)) {
       if(errorEl) errorEl.textContent = '';
-      if(attEl) attEl.textContent   = '';
-      // PIN correct → go to countdown
+      if(attEl)   attEl.textContent   = '';
       transition(() => {
         showSection('s-countdown');
         appPage = 'countdown';
@@ -981,9 +1164,12 @@ function initPIN() {
       }, 'MEMBUKA...');
     } else {
       pinAttempts++;
-      input.value = '';
-      input.classList.add('shake');
-      setTimeout(() => input.classList.remove('shake'), 400);
+      if (input) input.value = '';
+      // Flash dots red then clear
+      renderDots(true);
+      setTimeout(() => renderDots(), 420);
+      // Shake numpad row
+      if (numpad) { numpad.classList.add('shake'); setTimeout(() => numpad.classList.remove('shake'), 420); }
 
       const remaining = PIN_MAX_ATTEMPTS - pinAttempts;
       const msgs = Array.isArray(D.pinWrongMessages) ? D.pinWrongMessages : [];
@@ -991,9 +1177,8 @@ function initPIN() {
       if(errorEl) errorEl.textContent = msgs.length > 0 ? msgs[msgIdx] : 'PIN salah.';
 
       if (remaining <= 0) {
-        // Cooldown instead of permanent lock
-        input.disabled   = true;
-        if(submit) submit.disabled  = true;
+        if (input) input.disabled = true;
+        setNumpadDisabled(true);
         let secs = PIN_COOLDOWN_SEC;
         if (coolEl) { coolEl.textContent = `Tunggu ${secs}s lalu coba lagi`; coolEl.style.display = 'block'; }
         const interval = setInterval(() => {
@@ -1001,12 +1186,13 @@ function initPIN() {
           if (coolEl) coolEl.textContent = `Tunggu ${secs}s lalu coba lagi`;
           if (secs <= 0) {
             clearInterval(interval);
-            pinAttempts      = 0;
-            input.disabled   = false;
-            if(submit) submit.disabled  = false;
+            pinAttempts = 0;
+            if (input) { input.disabled = false; input.value = ''; }
+            setNumpadDisabled(false);
             if(errorEl) errorEl.textContent = '';
-            if(attEl) attEl.textContent   = '';
+            if(attEl)   attEl.textContent   = '';
             if (coolEl) coolEl.style.display = 'none';
+            renderDots();
           }
         }, 1000);
       } else {
@@ -1015,8 +1201,31 @@ function initPIN() {
     }
   };
 
-  if(submit) submit.addEventListener('click', check);
-  if(input) input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  // Wire numpad keys (digits, DEL, OK)
+  if (numpad) {
+    numpad.addEventListener('click', e => {
+      const key = e.target.closest('[data-key]');
+      if (!key || (input && input.disabled)) return;
+      const k = key.dataset.key;
+      if (k === 'ok') {
+        check();
+      } else if (k === 'del') {
+        if (input) input.value = input.value.slice(0, -1);
+        if (errorEl) errorEl.textContent = '';
+        renderDots();
+      } else if (/^\d$/.test(k)) {
+        if (input && input.value.length < pinLen) {
+          input.value += k;
+          renderDots();
+          if (errorEl) errorEl.textContent = '';
+          if (input.value.length === pinLen) setTimeout(check, 150);
+        }
+      }
+    });
+  }
+
+  // Keyboard fallback (physical keyboard)
+  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
 }
 
 // ── NAVIGATION FLOW ──────────────────────────────────
@@ -1173,14 +1382,14 @@ function onActivitySelect(choice) {
   const grid     = document.getElementById('activity-grid');
   const response = document.getElementById('activity-response');
   const cont     = document.getElementById('btn-to-universe');
-  
+
   if (grid) {
     grid.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('selected'));
-    const btnArr = Array.from(grid.querySelectorAll('.activity-btn'));
-    const selectedBtn = btnArr.find(b => b.textContent === choice);
-    if(selectedBtn) selectedBtn.classList.add('selected');
+    const selectedBtn = Array.from(grid.querySelectorAll('.activity-btn'))
+      .find(b => b.dataset.choice === choice);
+    if (selectedBtn) selectedBtn.classList.add('selected');
   }
-  
+
   if (response) {
     const prefix = D.receiverName ? D.receiverName + ' memilih' : 'Kamu memilih';
     response.textContent = prefix + ': ' + choice + ' 💕';

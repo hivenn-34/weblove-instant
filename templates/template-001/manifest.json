@@ -1,24 +1,28 @@
 {
   "id": "template-001",
   "name": "Royal Valentine Love",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "category": "Valentine",
-  "description": "Premium valentine scrapbook dengan 3D universe, photo gallery, floating words, dan particle effects. Dilengkapi fitur interaktif Three.js.",
+  "description": "Premium valentine scrapbook dengan 3D universe, photo gallery, floating words, timeline hubungan, activity choices, dan ending romantis. Dilengkapi fitur interaktif Three.js.",
   "author": "LoveKu",
   "entryFile": "index.html",
   "preview": "preview.webp",
   "compatibilityVersion": "1.0.0",
   "features": {
-    "sections": 3,
+    "sections": 7,
     "photos": 10,
     "music": 1,
     "video": 0,
     "pages": 3,
-    "animations": ["scrapbook-flip", "universe-3d", "particle-explosion", "floating-hearts"],
+    "animations": ["scrapbook-flip", "universe-3d", "particle-explosion", "floating-hearts", "timeline-fade", "ending-reveal"],
     "requiresWebGL": true,
+    "hasWebGLFallback": true,
     "hasReducedMotion": true,
     "hasPinProtection": true,
-    "hasCountdown": true
+    "hasCountdown": true,
+    "hasTimeline": true,
+    "hasActivityChoices": true,
+    "hasEnding": true
   },
   "assetRules": {
     "imageMaxDimension": 1600,
@@ -29,7 +33,7 @@
   },
   "performanceMode": {
     "particleCountFull": 5000,
-    "particleCountLow": 1000,
+    "particleCountLow": 500,
     "photoCloudCountFull": 30,
     "photoCloudCountLow": 10
   }

@@ -2039,21 +2039,15 @@ function initUniverse() {
     }, 4500);
   }
 
-  let isDragging = false, prevX = 0, prevY = 0, targetRotY = 0, targetRotX = 0;
+  let isDragging = false, prevX = 0, targetAngle = 0;
   const onMove = (e) => {
-    if (!isDragging) return;
+    if (!isDragging || finaleActive) return;
     const x = e.clientX || (e.touches && e.touches[0].clientX);
-    const y = e.clientY || (e.touches && e.touches[0].clientY);
-    targetRotY += (x - prevX) * 0.005;
-    targetRotX += (y - prevY) * 0.005;
-    prevX = x; prevY = y;
+    targetAngle += (x - prevX) * 0.005;
+    prevX = x;
   };
   const onUp = () => isDragging = false;
-  const onDown = (e) => { 
-    isDragging = true; 
-    prevX = e.clientX || (e.touches && e.touches[0].clientX); 
-    prevY = e.clientY || (e.touches && e.touches[0].clientY); 
-  };
+  const onDown = (e) => { isDragging = true; prevX = e.clientX || (e.touches && e.touches[0].clientX); };
   
   uRegistry.listeners.push({el: document, type: 'mousemove', fn: onMove});
   uRegistry.listeners.push({el: document, type: 'touchmove', fn: onMove});
@@ -2065,71 +2059,29 @@ function initUniverse() {
   document.addEventListener('mousemove', onMove);
   document.addEventListener('touchmove', onMove, {passive:true});
   document.addEventListener('mouseup', onUp);
-  document.addEventListener('touchend', onUp);
+  document.addEventListener('touchmove', onUp);
   document.addEventListener('mousedown', onDown);
   document.addEventListener('touchstart', onDown, {passive:true});
 
   const clock = new THREE.Clock();
-  let sceneRotY = 0, sceneRotX = 0;
-  let targetScenePosX = 0, targetScenePosY = 0;
-
+  let sceneAngle = 0;
   function animate() {
     uRegistry.anim = requestAnimationFrame(animate);
     const t = clock.getElapsedTime();
 
-    sceneRotY += (targetRotY - sceneRotY) * 0.05;
-    sceneRotX += (targetRotX - sceneRotX) * 0.05;
-    scene.rotation.y = sceneRotY;
-    scene.rotation.x = sceneRotX;
+    sceneAngle += (targetAngle - sceneAngle) * 0.05;
+    scene.rotation.y = sceneAngle;
 
-    // Cosmic Parallax (smoothly follow mouse hover)
-    if (!isDragging) {
-      targetScenePosX = mouseX * 10;
-      targetScenePosY = mouseY * 10;
-    } else {
-      targetScenePosX = 0;
-      targetScenePosY = 0;
-    }
-    scene.position.x += (targetScenePosX - scene.position.x) * 0.05;
-    scene.position.y += (targetScenePosY - scene.position.y) * 0.05;
-
-    // Stardust pointer update
-    if (pointerSprite.material.opacity > 0) {
-      const vec = new THREE.Vector3(mouseX, mouseY, 0.5);
-      vec.unproject(camera);
-      vec.sub(camera.position).normalize();
-      const distance = (0 - camera.position.z) / (vec.z || 0.001);
-      const pos = camera.position.clone().add(vec.multiplyScalar(distance));
-      
-      pointerSprite.position.lerp(pos, 0.2);
-      pointerSprite.material.opacity -= 0.015; 
-    }
-
-    // Shooting Star animation
-    if (ssActive) {
-      ssProgress += 0.05;
-      ssPos[3] = ssStart.x + (ssEnd.x - ssStart.x) * ssProgress;
-      ssPos[4] = ssStart.y + (ssEnd.y - ssStart.y) * ssProgress;
-      ssPos[5] = ssStart.z + (ssEnd.z - ssStart.z) * ssProgress;
-      
-      if (ssProgress > 0.2) {
-         const tail = ssProgress - 0.2;
-         ssPos[0] = ssStart.x + (ssEnd.x - ssStart.x) * tail;
-         ssPos[1] = ssStart.y + (ssEnd.y - ssStart.y) * tail;
-         ssPos[2] = ssStart.z + (ssEnd.z - ssStart.z) * tail;
-      }
-      shootingStar.geometry.attributes.position.needsUpdate = true;
-      if (ssProgress >= 1.2) ssActive = false;
-    }
-
-    // Heartbeat Pulse
-    centerHeart.scale.setScalar(1 + Math.sin(t * 6) * 0.03);
+    heartMesh.rotation.y = t * 0.8;
+    ringMesh.rotation.z = -t * 0.4;
+    particles.rotation.y = t * 0.015;
 
     let targetSpeed = focusedCard ? 0.05 : 1;
     if (typeof uRegistry.universeSpeed === 'undefined') uRegistry.universeSpeed = 1;
     uRegistry.universeSpeed += (targetSpeed - uRegistry.universeSpeed) * 0.1;
 
-    if(!finaleActive) {
+    if (!finaleActive) {
+      tlGroup.rotation.y -= 0.02 * uRegistry.universeSpeed;
       photoGroup.rotation.y = t * 0.1 * uRegistry.universeSpeed;
       photoGroup.children.forEach(c => {
         if(focusedCard === c) {
@@ -2161,62 +2113,13 @@ function initUniverse() {
       });
     }
 
-    giantHearts.rotation.y = -t * 0.05 * uRegistry.universeSpeed;
-    giantHearts.children.forEach(h => h.rotation.z = Math.sin(t + h.position.x) * 0.2 * uRegistry.universeSpeed);
-    textGroup.rotation.y = t * 0.08 * uRegistry.universeSpeed;
-    textGroup.children.forEach(s => s.position.y += Math.sin(t * 2 + s.position.x) * 0.01);
-    
-    centerHeart.children[1].rotation.x += 0.005 * uRegistry.universeSpeed; // ring1
-    centerHeart.children[1].rotation.y += 0.002 * uRegistry.universeSpeed;
-    centerHeart.children[2].rotation.x -= 0.003 * uRegistry.universeSpeed; // ring2
-    centerHeart.children[2].rotation.y -= 0.004 * uRegistry.universeSpeed;
-    if (centerHeart.children[3]) {
-      centerHeart.children[3].rotation.y += 0.005 * uRegistry.universeSpeed;
-      centerHeart.children[3].children.forEach(a => {
-        a.rotation.x += a.userData.rotSpeed * uRegistry.universeSpeed;
-        a.rotation.y += a.userData.rotSpeed * uRegistry.universeSpeed;
-      });
-    }
-    centerHeart.position.y = Math.sin(t * 1.5) * 1.5;
-    centerHeart.rotation.y = t * 0.1 * uRegistry.universeSpeed;
-
-    orbs.children.forEach(o => {
-      o.position.x += o.userData.speedX * uRegistry.universeSpeed;
-      o.position.y += Math.sin(t*2 + o.position.x)*0.05 * uRegistry.universeSpeed;
-      o.position.z += o.userData.speedZ * uRegistry.universeSpeed;
-    });
-    orbs.rotation.y = t * 0.02 * uRegistry.universeSpeed;
-
-    giftGroup.rotation.y = -t * 0.05 * uRegistry.universeSpeed;
-    giftGroup.children.forEach(g => {
-      g.rotation.x += g.userData.rotSpeed * uRegistry.universeSpeed; 
-      g.rotation.y += g.userData.rotSpeed * uRegistry.universeSpeed;
-    });
-    cloudGroup.children.forEach(c => c.rotation.z += c.userData.rotSpeed * uRegistry.universeSpeed);
-    starMat1.opacity = 0.5 + Math.sin(t * 1.5) * 0.4;
-    starMat2.opacity = 0.5 + Math.cos(t * 2.1) * 0.4;
-    
-    coreAura.material.opacity = 0.4 + Math.sin(t * 3) * 0.15;
-    if (typeof pinkL !== 'undefined') pinkL.intensity = 2 + Math.sin(t * 4) * 0.5;
-
-    if (heartRain.userData.imploding || heartRain.userData.exploding) {
-      const p = heartRain.geometry.attributes.position.array;
-      const v = heartRain.userData.vel;
-      for (let i = 0; i < p.length; i++) {
-        p[i] += v[i];
-      }
-      heartRain.geometry.attributes.position.needsUpdate = true;
-    } else {
-      heartRain.rotation.y = t * 0.03 * uRegistry.universeSpeed;
-    }
-
     if (typeof TWEEN !== 'undefined') TWEEN.update();
     renderer.render(scene, camera);
   }
   animate();
 
   if (typeof TWEEN !== 'undefined') {
-    new TWEEN.Tween(camera.position).to({ z: 80, y: 15 }, 3000).easing(TWEEN.Easing.Cubic.Out).start();
+    new TWEEN.Tween(camera.position).to({z: 110, y: 10}, 2000).easing(TWEEN.Easing.Cubic.Out).start();
   }
 
   const onResize = () => {
@@ -2231,28 +2134,42 @@ function initUniverse() {
   const fTimer = setTimeout(() => {
     finaleActive = true;
     focusedCard = null; // Drop focus if any
+    
+    if (typeof TWEEN !== 'undefined') {
+      new TWEEN.Tween(heartMesh.material).to({emissiveIntensity: 0.9}, 2500).start();
+      new TWEEN.Tween(camera.position).to({z: 140}, 2500).easing(TWEEN.Easing.Quadratic.InOut).start();
+    }
+
     setTimeout(() => {
+      const nameEl = document.createElement('div');
+      nameEl.id = 'u-name-overlay';
+      nameEl.className = 'title-font';
+      nameEl.textContent = D.receiverName || 'Sayang';
+      nameEl.style.cssText = `position:fixed; top:25%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:clamp(3rem,8vw,5rem); text-shadow: 0 0 20px #FF6F9F, 0 0 40px #CDB7FF; opacity:0; transition:opacity 2s; z-index:10; pointer-events:none;`;
+      document.body.appendChild(nameEl);
+      requestAnimationFrame(() => nameEl.style.opacity = '1');
+
       const endBtn = document.getElementById('universe-end-btn');
       if (endBtn) {
         endBtn.innerHTML = '💌 Buka Pesan Terakhir';
         endBtn.style.display = 'block';
-        endBtn.style.opacity = '1';
-        endBtn.style.transition = 'opacity 2s';
-        endBtn.style.background = 'linear-gradient(135deg, #d4af37, #fdd835)';
-        endBtn.style.color = '#fff';
-        endBtn.style.border = '1px solid #fff';
+        endBtn.style.opacity = '0';
+        endBtn.style.transition = 'opacity 1.5s';
+        requestAnimationFrame(() => endBtn.style.opacity = '1');
       }
-    }, 4000); // 4s for heart shape to form
-  }, 10000);
+    }, 2500);
+  }, 12000);
   uRegistry.dispose.push({ dispose: () => clearTimeout(fTimer) });
 
-  const endBtn2 = document.getElementById('universe-end-btn');
-  if (endBtn2) {
+  const endBtn = document.getElementById('universe-end-btn');
+  if (endBtn) {
     const onEnd = () => {
+      cleanupUniverse();
+      document.getElementById('s-universe').style.display = 'none';
       showEnding();
     };
-    uRegistry.listeners.push({el: endBtn2, type: 'click', fn: onEnd});
-    endBtn2.addEventListener('click', onEnd);
+    uRegistry.listeners.push({el: endBtn, type: 'click', fn: onEnd});
+    endBtn.addEventListener('click', onEnd);
   }
 }
 

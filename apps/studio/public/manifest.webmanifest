@@ -1,0 +1,14 @@
+{
+  "name": "LoveKu Studio",
+  "short_name": "LoveKu Studio",
+  "description": "Tool internal LoveKu: import .weblove lalu generate website statis siap deploy.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1233",
+  "theme_color": "#7c4dff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

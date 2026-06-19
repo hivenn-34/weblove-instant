@@ -5,7 +5,7 @@ const root = resolve(__dirname, '../..');
 
 export default defineConfig({
   root: resolve(__dirname),
-  publicDir: resolve(root, 'public'),
+  publicDir: resolve(__dirname, 'public'),
   resolve: {
     alias: {
       '@core': resolve(root, 'packages/core'),

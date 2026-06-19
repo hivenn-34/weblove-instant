@@ -7,6 +7,12 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#7c4dff">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 27.5S4.5 20 4.5 11.8C4.5 7.6 7.8 4.6 11.4 4.6c2.4 0 4 1.4 4.6 2.8 .6-1.4 2.2-2.8 4.6-2.8 3.6 0 6.9 3 6.9 7.2C27.5 20 16 27.5 16 27.5Z' fill='%237c4dff'/></svg>">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LoveKu Studio">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script type="module" src="./main.js"></script>
@@ -17,5 +23,14 @@
       Memuat LoveKu Studio...
     </div>
   </div>
+  <script>
+    // Register service worker for offline use (PWA). Owner buka sekali online,
+    // setelah itu Studio bisa dipakai offline dari HP/laptop.
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

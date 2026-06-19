@@ -1696,7 +1696,7 @@ function initUniverse() {
   const createSparkle = (x, y) => {
     const el = document.createElement('div');
     el.innerHTML = '✨';
-    el.style.cssText = \`position:fixed; left:\${x}px; top:\${y}px; font-size:24px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition: all 1s ease-out;\`;
+    el.style.cssText = `position:fixed; left:${x}px; top:${y}px; font-size:24px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition: all 1s ease-out;`;
     document.body.appendChild(el);
     setTimeout(() => { el.style.transform = 'translate(-50%,-100px) scale(0)'; el.style.opacity = '0'; }, 50);
     setTimeout(() => el.remove(), 1050);
@@ -1705,7 +1705,7 @@ function initUniverse() {
   const triggerHeartBurst = () => {
     const el = document.createElement('div');
     el.innerHTML = '💖';
-    el.style.cssText = \`position:fixed; left:50%; top:50%; font-size:80px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%) scale(0); transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);\`;
+    el.style.cssText = `position:fixed; left:50%; top:50%; font-size:80px; pointer-events:none; z-index:9999; transform:translate(-50%,-50%) scale(0); transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);`;
     document.body.appendChild(el);
     setTimeout(() => el.style.transform = 'translate(-50%,-50%) scale(1.5)', 50);
     setTimeout(() => { el.style.opacity = '0'; }, 800);
@@ -1785,7 +1785,7 @@ function initUniverse() {
       nameEl.id = 'u-name-overlay';
       nameEl.className = 'title-font';
       nameEl.textContent = D.receiverName || 'Sayang';
-      nameEl.style.cssText = \`position:fixed; top:25%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:clamp(3rem,8vw,5rem); text-shadow: 0 0 20px #FF6F9F, 0 0 40px #CDB7FF; opacity:0; transition:opacity 2s; z-index:10; pointer-events:none;\`;
+      nameEl.style.cssText = `position:fixed; top:25%; left:50%; transform:translate(-50%,-50%); color:#fff; font-size:clamp(3rem,8vw,5rem); text-shadow: 0 0 20px #FF6F9F, 0 0 40px #CDB7FF; opacity:0; transition:opacity 2s; z-index:10; pointer-events:none;`;
       document.body.appendChild(nameEl);
       requestAnimationFrame(() => nameEl.style.opacity = '1');
 

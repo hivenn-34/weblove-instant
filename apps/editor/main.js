@@ -27,7 +27,7 @@ let store = null;
 // State
 // ============================================
 let currentStep = 1;
-let totalSteps = 7;
+let totalSteps = 9;
 let orderId = '';
 let templateId = '';
 let selectedTemplate = null;
@@ -363,8 +363,8 @@ function renderStepIndicator() {
 
 function renderFooter(schema) {
   const isFirst = currentStep === 1;
-  const isLast = currentStep === totalSteps;
-  const isPreview = currentStep === 6;
+  const isLast = currentStep === totalSteps; // step 9
+  const isPreview = currentStep === (totalSteps - 1); // step 8 triggers preview mode
   const canExport = !isLast || isExportReady(schema);
 
   return `
@@ -379,7 +379,7 @@ function renderFooter(schema) {
         ${isPreview ? '<button class="btn btn-primary btn-sm" id="btn-next">Lanjut →</button>' :
           isLast ? '<button class="btn btn-primary btn-sm" id="btn-export">📦 Unduh Data</button>' :
           '<button class="btn btn-primary btn-sm" id="btn-next">Lanjut →</button>'}
-        ${currentStep >= 2 && currentStep < 6 ? '<button class="btn-icon" id="btn-preview-quick" title="Lihat preview" aria-label="Lihat preview">👁</button>' : ''}
+        ${currentStep >= 2 && currentStep < totalSteps - 1 ? '<button class="btn-icon" id="btn-preview-quick" title="Lihat preview" aria-label="Lihat preview">👁</button>' : ''}
       </div>
     </footer>
   `;
@@ -400,58 +400,56 @@ function renderCurrentStep(schema) {
     case 3: return renderStep3(schema, title, desc);
     case 4: return renderStep4(schema, title, desc);
     case 5: return renderStep5(schema, title, desc);
-    case 6: return renderStep6(title, desc);
+    case 6: return renderStep6(schema, title, desc);
     case 7: return renderStep7(schema, title, desc);
+    case 8: return renderStep8(schema, title, desc);
+    case 9: return renderStep9(schema, title, desc);
     default: return '<p>Langkah tidak ditemukan</p>';
   }
 }
 
-// Step 1: Data Pasangan & Intro
+// Step 1: Nama & Pembuka
 function renderStep1(schema, title, desc) {
-  const groups = ['couple', 'intro'];
-  return renderFieldGroups(schema, groups, title, desc);
+  return renderFieldGroups(schema, ['identity'], title, desc);
 }
 
-// Step 2: Pesan & Cerita
+// Step 2: PIN & Tanggal Spesial
 function renderStep2(schema, title, desc) {
-  const groups = ['dates', 'scrapbook', 'messages'];
-  return renderFieldGroups(schema, groups, title, desc);
+  return renderFieldGroups(schema, ['secret'], title, desc);
 }
 
-// Step 3: Foto
+// Step 3: Foto Kenangan Pertama
 function renderStep3(schema, title, desc) {
-  const groups = ['photos'];
-  return renderFieldGroups(schema, groups, title, desc);
+  return renderFieldGroups(schema, ['page1'], title, desc);
 }
 
-// Step 4: Musik
+// Step 4: Foto Kenangan Kedua
 function renderStep4(schema, title, desc) {
-  const groups = ['audio'];
-  return renderFieldGroups(schema, groups, title, desc);
+  return renderFieldGroups(schema, ['page2'], title, desc);
 }
 
-// Step 5: Fitur Interaktif
+// Step 5: Foto Universe
 function renderStep5(schema, title, desc) {
-  const groups = ['interactive'];
-  return renderFieldGroups(schema, groups, title, desc);
+  return renderFieldGroups(schema, ['universe-photos'], title, desc);
 }
 
-// Step 6: Preview
-function renderStep6(title, desc) {
-  return `
-    <h2 class="step-title">${escapeHtml(title)}</h2>
-    <p class="step-description">${escapeHtml(desc)}</p>
-    <div class="card">
-      <div style="text-align:center; padding: var(--space-md);">
-        <p class="text-sm text-muted mb-md">Lihat hasil websitemu sebelum mengunduh data.</p>
-        <button class="btn btn-primary" id="btn-open-preview">👁 Lihat Preview</button>
-      </div>
-    </div>
-  `;
+// Step 6: Timeline
+function renderStep6(schema, title, desc) {
+  return renderFieldGroups(schema, ['timeline'], title, desc);
 }
 
-// Step 7: Review & Export
+// Step 7: Surat Cinta
 function renderStep7(schema, title, desc) {
+  return renderFieldGroups(schema, ['loveletter'], title, desc);
+}
+
+// Step 8: Kegiatan + Musik + WhatsApp
+function renderStep8(schema, title, desc) {
+  return renderFieldGroups(schema, ['activity', 'music', 'whatsapp'], title, desc);
+}
+
+// Step 9: Preview & Export
+function renderStep9(schema, title, desc) {
   const validation = schema ? schemaValidator.validate(formData, schema) : { valid: true, errors: [] };
 
   const checks = [];
@@ -488,11 +486,14 @@ function renderStep7(schema, title, desc) {
         <p class="text-sm" style="color: var(--color-error); margin-bottom: var(--space-md);">
           Masih ada ${validation.errors.length} data yang belum lengkap.
         </p>
-      ` : ''}
-      <button class="btn btn-primary" id="btn-export" ${validation.valid ? '' : 'disabled'}>
-        📦 Unduh Data Website
-      </button>
-      <p class="text-xs text-muted mt-md">File akan disimpan sebagai .weblove</p>
+      ` : '<p class="text-sm" style="color:var(--color-success);margin-bottom:var(--space-md);">✓ Semua data lengkap — siap diunduh!</p>'}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;">
+        <button class="btn btn-secondary" id="btn-open-preview">👁 Preview Dulu</button>
+        <button class="btn btn-primary" id="btn-export" ${validation.valid ? '' : 'disabled'}>
+          📦 Unduh Data Website
+        </button>
+      </div>
+      <p class="text-xs text-muted">File .weblove → kirim ke admin LoveKu via WhatsApp</p>
     </div>
   `;
 }
@@ -586,6 +587,9 @@ function renderField(field) {
     case 'text_array':
       return renderTextArray(field);
 
+    case 'repeater':
+      return renderRepeater(field);
+
     default:
       return `
         <div class="form-group">
@@ -598,25 +602,28 @@ function renderField(field) {
 function renderImageArray(field) {
   const count = field.count || 2;
   const currentAssets = formData[`__assets_${field.key}`] || [];
+  const hints = Array.isArray(field.hints) ? field.hints : [];
   let slots = '';
 
   for (let i = 0; i < count; i++) {
     const asset = currentAssets[i];
     const hasImg = !!asset;
+    const slotLabel = hints[i] || `Foto ${i + 1}`;
     slots += `
       <div class="image-slot ${hasImg ? 'has-image' : ''}" data-field="${field.key}" data-index="${i}">
-        ${hasImg ? `<img src="${asset.blobUrl}" alt="Foto ${i + 1}">` : ''}
+        ${hasImg ? `<img src="${asset.blobUrl}" alt="${escapeHtml(slotLabel)}">` : ''}
         ${hasImg ? `<div class="image-slot-size">${formatFileSize(asset.processedSize || asset.size || 0)}</div>` : ''}
-        <button class="image-slot-remove" data-field="${field.key}" data-index="${i}" aria-label="Hapus foto">✕</button>
-        ${!hasImg ? `<div class="image-slot-icon">📸</div><div class="image-slot-label">Foto ${i + 1}</div>` : ''}
+        <button class="image-slot-remove" data-field="${field.key}" data-index="${i}" aria-label="Hapus ${escapeHtml(slotLabel)}">✕</button>
+        ${!hasImg ? `<div class="image-slot-icon">📸</div><div class="image-slot-label" style="font-size:0.7rem;text-align:center;padding:0 4px;">${escapeHtml(slotLabel)}</div>` : ''}
         <input type="file" accept="${field.accept || 'image/*'}" style="position:absolute;inset:0;opacity:0;cursor:pointer;"
-          data-field="${field.key}" data-index="${i}" class="image-file-input" aria-label="Upload foto ${i + 1}">
+          data-field="${field.key}" data-index="${i}" class="image-file-input" aria-label="Upload ${escapeHtml(slotLabel)}">
       </div>`;
   }
 
   return `
     <div class="form-group">
-      <label class="form-label">${escapeHtml(field.label)} (${count} foto)${field.required ? '<span class="required">*</span>' : ''}</label>
+      <label class="form-label">${escapeHtml(field.label)}${field.required ? '<span class="required">*</span>' : ''}</label>
+      ${field.hint ? `<div class="form-hint">${escapeHtml(field.hint)}</div>` : ''}
       <div class="image-grid">${slots}</div>
       <div class="form-hint">Foto akan otomatis diperkecil dan dikonversi ke WebP.</div>
     </div>`;
@@ -651,20 +658,74 @@ function renderAudioField(field) {
 function renderTextArray(field) {
   const items = Array.isArray(formData[field.key]) ? formData[field.key] : (field.default || []);
   const count = field.count || items.length || 3;
+  const hints = Array.isArray(field.hints) ? field.hints : [];
   let inputs = '';
 
   for (let i = 0; i < count; i++) {
+    const hintText = hints[i] ? ` placeholder="${escapeHtml(hints[i])}"` : ` placeholder="Item ${i + 1}..."`;
     inputs += `
       <input type="text" class="form-input text-array-item" data-key="${field.key}" data-index="${i}"
-        value="${escapeHtml(String(items[i] || ''))}"
-        placeholder="Item ${i + 1}..." style="margin-bottom: 6px;">`;
+        value="${escapeHtml(String(items[i] || ''))}"${hintText} style="margin-bottom: 6px;">`;
   }
 
   return `
     <div class="form-group">
-      <label class="form-label">${escapeHtml(field.label)}</label>
+      <label class="form-label">${escapeHtml(field.label)}${field.required ? '<span class="required">*</span>' : ''}</label>
+      ${field.hint ? `<div class="form-hint">${escapeHtml(field.hint)}</div>` : ''}
       ${inputs}
     </div>`;
+}
+
+function renderRepeater(field) {
+  const count = field.count || 1;
+  const items = Array.isArray(formData[field.key]) ? formData[field.key] : [];
+  const subFields = field.fields || [];
+  const itemLabel = field.itemLabel || 'Item';
+  const required = field.required ? '<span class="required">*</span>' : '';
+
+  let html = `
+    <div class="form-group repeater-group">
+      <label class="form-label">${escapeHtml(field.label)}${required}</label>
+      ${field.hint ? `<div class="form-hint">${escapeHtml(field.hint)}</div>` : ''}`;
+
+  for (let i = 0; i < count; i++) {
+    const item = items[i] || {};
+    html += `
+      <div class="repeater-item" style="border:1px solid var(--color-border);border-radius:8px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:0.75rem;font-weight:600;color:var(--color-primary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">
+          ${escapeHtml(itemLabel)} ${i + 1}
+        </div>`;
+
+    for (const sf of subFields) {
+      const sfValue = item[sf.key] || '';
+      const sfRequired = sf.required ? '<span class="required">*</span>' : '';
+      const sfPlaceholder = sf.placeholder || sf.label + '...';
+
+      if (sf.type === 'textarea') {
+        html += `
+          <div style="margin-bottom:8px;">
+            <label class="form-label" style="font-size:0.8rem;">${escapeHtml(sf.label)}${sfRequired}</label>
+            <textarea class="form-textarea repeater-input" rows="2" style="min-height:60px;"
+              data-key="${field.key}" data-idx="${i}" data-subkey="${sf.key}"
+              placeholder="${escapeHtml(sfPlaceholder)}">${escapeHtml(sfValue)}</textarea>
+            ${sf.maxLength ? `<div class="form-hint" style="text-align:right;font-size:0.7rem;">${sfValue.length}/${sf.maxLength}</div>` : ''}
+          </div>`;
+      } else {
+        html += `
+          <div style="margin-bottom:8px;">
+            <label class="form-label" style="font-size:0.8rem;">${escapeHtml(sf.label)}${sfRequired}</label>
+            <input type="text" class="form-input repeater-input"
+              data-key="${field.key}" data-idx="${i}" data-subkey="${sf.key}"
+              value="${escapeHtml(sfValue)}" placeholder="${escapeHtml(sfPlaceholder)}">
+          </div>`;
+      }
+    }
+
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  return html;
 }
 
 // ============================================
@@ -682,12 +743,6 @@ function mountCurrentStep(schema) {
         formData[key] = Number(el.value);
       } else {
         formData[key] = el.value;
-      }
-      if (key === 'musicTrigger') {
-        formData.musicSettings = {
-          ...(formData.musicSettings || {}),
-          trigger: formData.musicTrigger || 'after-intro',
-        };
       }
       triggerAutosave();
       schedulePreviewUpdate();
@@ -710,6 +765,20 @@ function mountCurrentStep(schema) {
       const idx = parseInt(el.dataset.index);
       if (!Array.isArray(formData[key])) formData[key] = [];
       formData[key][idx] = el.value;
+      triggerAutosave();
+      schedulePreviewUpdate();
+    });
+  });
+
+  // Repeater inputs
+  document.querySelectorAll('.repeater-input').forEach(el => {
+    el.addEventListener('input', () => {
+      const key    = el.dataset.key;
+      const idx    = parseInt(el.dataset.idx);
+      const subkey = el.dataset.subkey;
+      if (!Array.isArray(formData[key])) formData[key] = [];
+      if (!formData[key][idx] || typeof formData[key][idx] !== 'object') formData[key][idx] = {};
+      formData[key][idx][subkey] = el.value;
       triggerAutosave();
       schedulePreviewUpdate();
     });
@@ -866,15 +935,14 @@ async function handleAudioUpload(file, fieldKey) {
     };
     formData[fieldKey] = stored.blobUrl;
 
-    // Store music settings
+    // Store music settings (trigger: always after-pin for Template #1)
     formData.musicSettings = {
       startTime: 0,
       endTime: 0,
       fadeIn: 0,
       fadeOut: 2,
       loop: true,
-      ...(formData.musicSettings || {}),
-      trigger: formData.musicTrigger || 'after-intro',
+      trigger: 'after-pin',
     };
 
     showToast('success', `Musik berhasil dimuat (${formatFileSize(file.size)})`);
@@ -1033,8 +1101,9 @@ async function handleExport() {
       receiverName: formData.receiverName || '',
       formData: { ...formData },
       musicSettings: {
+        loop: true,
+        trigger: 'after-pin',
         ...(formData.musicSettings || {}),
-        trigger: formData.musicTrigger || formData.musicSettings?.trigger || 'after-intro',
       },
     };
 
@@ -1140,6 +1209,21 @@ function isFieldFilled(field, value) {
     if (!Array.isArray(value)) return false;
     const filledCount = value.filter(item => typeof item === 'string' && item.trim() !== '').length;
     return filledCount >= (field.count || 1);
+  }
+  if (field.type === 'repeater') {
+    if (!Array.isArray(value)) return false;
+    const requiredCount = field.count || 1;
+    const subFields = field.fields || [];
+    const filledItems = value.filter(item =>
+      item && typeof item === 'object' &&
+      subFields.some(sf => String(item[sf.key] || '').trim() !== '')
+    );
+    return filledItems.length >= requiredCount;
+  }
+  if (field.type === 'text_array' && field.count) {
+    if (!Array.isArray(value)) return false;
+    const filled = value.filter(item => String(item || '').trim() !== '').length;
+    return filled >= field.count;
   }
   if (Array.isArray(value)) return value.some(item => item !== undefined && item !== null && String(item).trim() !== '');
   return value !== undefined && value !== null && String(value).trim() !== '';

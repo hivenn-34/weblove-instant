@@ -1,0 +1,68 @@
+{
+  "senderName": "Kak Reza",
+  "receiverName": "Sayang Ayu",
+  "mainTitle": "CINTA KITA",
+  "subTitle": "Spesial buat Ayu 💕",
+  "btnText": "BUKA HADIAHNYA 🎁",
+  "pin": "1402",
+  "pinHint": "Tanggal pertama kita ketemu",
+  "pinWrongMessages": [
+    "Hmm bukan itu sayang 😊",
+    "Coba ingat lagi ya, pasti bisa!",
+    "Satu petunjuk: angka yang berarti buat kita 💕"
+  ],
+  "specialDate": "2022-02-14",
+  "page1Photos": [
+    "assets/fallbacks/placeholder-1.svg",
+    "assets/fallbacks/placeholder-2.svg",
+    "assets/fallbacks/placeholder-3.svg",
+    "assets/fallbacks/placeholder-4.svg"
+  ],
+  "page1Header": "Kenangan Kita",
+  "page1Caption": "Setiap detik sama kamu tuh berharga banget buat aku. 💖",
+  "page2Photos": [
+    "assets/fallbacks/placeholder-5.svg",
+    "assets/fallbacks/placeholder-6.svg",
+    "assets/fallbacks/placeholder-7.svg",
+    "assets/fallbacks/placeholder-8.svg"
+  ],
+  "page2Header": "Selamanya Kita",
+  "page2Caption": "Kamu adalah rumah yang selalu aku rindu. 💕",
+  "universePhotos": [
+    "assets/fallbacks/placeholder-1.svg",
+    "assets/fallbacks/placeholder-2.svg",
+    "assets/fallbacks/placeholder-3.svg",
+    "assets/fallbacks/placeholder-4.svg",
+    "assets/fallbacks/placeholder-5.svg",
+    "assets/fallbacks/placeholder-6.svg"
+  ],
+  "timeline": [
+    {
+      "date": "Januari 2022",
+      "title": "Pertama Kali Ketemu",
+      "story": "Saat itulah segalanya dimulai. Kamu senyum dan aku langsung gugup nggak karuan."
+    },
+    {
+      "date": "14 Februari 2022",
+      "title": "Hari Valentine Pertama",
+      "story": "Kamu bilang iya dan hatiku meledak bahagia. Rasanya nggak nyata tapi nyata banget."
+    },
+    {
+      "date": "Sekarang & Selamanya",
+      "title": "Perjalanan Kita Terus",
+      "story": "Dan cerita ini masih terus berlanjut — setiap harinya makin indah bersamamu."
+    }
+  ],
+  "loveLetterTitle": "Untuk Kamu yang Selalu di Hatiku",
+  "loveMessage": "Ayu,\n\nKamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang nggak bisa aku bayar dengan apapun.\n\nAku selalu kagum sama kamu — cara kamu ketawa, cara kamu perhatian, cara kamu bikin aku merasa dimengerti.\n\nTerima kasih sudah jadi rumah buatku. 💕",
+  "closingMessage": "Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari.\n\nAku sayang kamu, selamanya. 💕",
+  "activityChoices": [
+    "Ngopi bareng ☕",
+    "Nonton film 🎬",
+    "Makan bareng 🍜",
+    "Jalan-jalan 🌸"
+  ],
+  "musicFile": "assets/audio-ui/demo-music.mp3",
+  "whatsappNumber": "081234567890",
+  "whatsappMessage": "Haii Kak! Aku udah lihat website-nya dan aku suka banget! 💕"
+}

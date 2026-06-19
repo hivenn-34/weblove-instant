@@ -48,6 +48,39 @@ class SchemaValidator {
             return;
           }
         }
+
+        if (field.type === 'repeater' && Array.isArray(value)) {
+          const requiredCount = field.count || 1;
+          const filledItems = value.filter(item => {
+            if (!item || typeof item !== 'object') return false;
+            const subFields = field.fields || [];
+            return subFields.some(sf => {
+              const sv = item[sf.key];
+              return sv !== undefined && sv !== null && String(sv).trim() !== '';
+            });
+          });
+          if (filledItems.length < requiredCount) {
+            errors.push({
+              field: field.key,
+              message: `${field.label} wajib berisi ${requiredCount} momen`
+            });
+            return;
+          }
+        }
+
+        if (field.type === 'text_array' && Array.isArray(value)) {
+          const requiredCount = field.count;
+          if (requiredCount) {
+            const filledCount = value.filter(item => String(item || '').trim() !== '').length;
+            if (filledCount < requiredCount) {
+              errors.push({
+                field: field.key,
+                message: `${field.label} wajib diisi sebanyak ${requiredCount} item`
+              });
+              return;
+            }
+          }
+        }
       }
 
       // Skip further validation if empty and not required
@@ -92,6 +125,20 @@ class SchemaValidator {
             errors.push({
               field: field.key,
               message: `${field.label} harus berupa array teks`
+            });
+          }
+          break;
+
+        case 'repeater':
+          if (!Array.isArray(value)) {
+            errors.push({
+              field: field.key,
+              message: `${field.label} harus berupa array`
+            });
+          } else if (field.count && value.length < field.count) {
+            errors.push({
+              field: field.key,
+              message: `${field.label} wajib berisi ${field.count} item`
             });
           }
           break;
@@ -254,6 +301,11 @@ class SchemaValidator {
         result[field.key] = Array.isArray(field.default)
           ? [...field.default]
           : field.default;
+      }
+      // Repeater: ensure array with count empty objects
+      if (field.type === 'repeater' && (result[field.key] === undefined || result[field.key] === null)) {
+        const count = field.count || 1;
+        result[field.key] = Array.from({ length: count }, () => ({}));
       }
     });
 

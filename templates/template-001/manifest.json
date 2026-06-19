@@ -1,20 +1,55 @@
 {
   "id": "template-001",
-  "name": "Royal Valentine Love",
-  "version": "1.2.0",
+  "name": "Royal Valentine Journey",
+  "version": "1.3.0",
   "category": "Valentine",
-  "description": "Premium valentine scrapbook dengan 3D universe, photo gallery, floating words, timeline hubungan, activity choices, dan ending romantis. Dilengkapi fitur interaktif Three.js.",
+  "description": "Template romantis premium dengan struktur 13 section tetap: loading, intro, PIN, countdown, scrapbook dua halaman, timeline 3 momen, surat cinta, pilihan aktivitas, universe 3D Three.js, dan ending dengan tombol balas WhatsApp.",
   "author": "LoveKu",
   "entryFile": "index.html",
   "preview": "preview.webp",
+  "schemaFile": "schema.json",
+  "demoDataFile": "demo-data.json",
   "compatibilityVersion": "1.0.0",
+  "fixedSections": [
+    "loading",
+    "intro",
+    "pin",
+    "countdown",
+    "scrapbook-open",
+    "scrapbook-page1",
+    "scrapbook-page2",
+    "timeline",
+    "love-letter",
+    "activity",
+    "universe",
+    "ending",
+    "whatsapp"
+  ],
   "features": {
-    "sections": 7,
-    "photos": 10,
+    "sections": 13,
+    "photosTotal": 14,
+    "photosPage1": 4,
+    "photosPage2": 4,
+    "photosUniverse": 6,
+    "timelineItems": 3,
+    "activityChoices": 4,
     "music": 1,
     "video": 0,
-    "pages": 3,
-    "animations": ["scrapbook-flip", "universe-3d", "particle-explosion", "floating-hearts", "timeline-fade", "ending-reveal"],
+    "pinRequired": true,
+    "pinMaxAttempts": 5,
+    "pinCooldownSeconds": 30,
+    "musicTrigger": "after-pin",
+    "countdownAlwaysShown": true,
+    "animations": [
+      "scrapbook-flip",
+      "universe-3d",
+      "particle-field",
+      "floating-words",
+      "timeline-fade",
+      "card-float",
+      "cursor-trail",
+      "transition-overlay"
+    ],
     "requiresWebGL": true,
     "hasWebGLFallback": true,
     "hasReducedMotion": true,
@@ -22,7 +57,14 @@
     "hasCountdown": true,
     "hasTimeline": true,
     "hasActivityChoices": true,
-    "hasEnding": true
+    "hasEnding": true,
+    "hasWhatsApp": true
+  },
+  "colorPalette": {
+    "burgundy":     "#7B0D1E",
+    "blush":        "#FFB7C5",
+    "ivory":        "#FFFAF5",
+    "gold":         "#C9A84C"
   },
   "assetRules": {
     "imageMaxDimension": 1600,
@@ -34,7 +76,7 @@
   "performanceMode": {
     "particleCountFull": 5000,
     "particleCountLow": 500,
-    "photoCloudCountFull": 30,
-    "photoCloudCountLow": 10
+    "photoCloudCountFull": 20,
+    "photoCloudCountLow": 8
   }
 }

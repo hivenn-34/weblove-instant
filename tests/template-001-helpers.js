@@ -1,6 +1,7 @@
 /**
- * Pure helper functions extracted from templates/template-001/index.html
- * for Node.js unit testing (no browser globals).
+ * Pure helper functions for Template #1 — Royal Valentine Journey.
+ * Node.js compatible (no browser globals).
+ * Schema model: fixed 13 sections, all always rendered.
  */
 
 export function normalizeWhatsApp(num) {
@@ -21,29 +22,6 @@ export function rotatePinMessage(messages, attemptIndex) {
   return messages[attemptIndex % messages.length];
 }
 
-export function shouldShowSkipIntro(config) {
-  return !!config.skipIntro;
-}
-
-export function buildTimelineItems(dates, titles, stories) {
-  const d = Array.isArray(dates)   ? dates   : [];
-  const t = Array.isArray(titles)  ? titles  : [];
-  const s = Array.isArray(stories) ? stories : [];
-  const maxLen = Math.max(d.length, t.length, s.length);
-  const items = [];
-  for (let i = 0; i < maxLen; i++) {
-    const date  = String(d[i] || '').trim();
-    const title = String(t[i] || '').trim();
-    const story = String(s[i] || '').trim();
-    if (date || title || story) items.push({ date, title, story });
-  }
-  return items;
-}
-
-export function isCountdownEnabled(config) {
-  return !!(config.countdownEnabled && config.specialDate);
-}
-
 export function parseSafeDate(dateStr) {
   try {
     const d = new Date(String(dateStr).trim());
@@ -52,7 +30,7 @@ export function parseSafeDate(dateStr) {
 }
 
 export function buildActivityChoices(choices) {
-  return (Array.isArray(choices) ? choices : []).filter(c => String(c || '').trim());
+  return (Array.isArray(choices) ? choices : []).filter(c => String(c || '').trim() !== '');
 }
 
 export function sanitizeText(str) {
@@ -63,8 +41,70 @@ export function sanitizeText(str) {
     .replace(/"/g,  '&quot;');
 }
 
-export function getMusicTrigger(config) {
-  const valid = ['after-intro', 'after-pin', 'manual'];
-  const t = config.musicTrigger;
-  return valid.includes(t) ? t : 'after-intro';
+/**
+ * Build timeline items from the repeater array format.
+ * Each item is { date, title, story }. Returns only non-empty items.
+ */
+export function buildTimelineFromRepeater(timeline) {
+  if (!Array.isArray(timeline)) return [];
+  return timeline.filter(item => {
+    if (!item || typeof item !== 'object') return false;
+    const d = String(item.date  || '').trim();
+    const t = String(item.title || '').trim();
+    const s = String(item.story || '').trim();
+    return d || t || s;
+  }).map(item => ({
+    date:  String(item.date  || '').trim(),
+    title: String(item.title || '').trim(),
+    story: String(item.story || '').trim(),
+  }));
+}
+
+/**
+ * Validate that a photo array has exactly `required` non-empty entries.
+ */
+export function validatePhotoCount(photos, required) {
+  if (!Array.isArray(photos)) return false;
+  const filled = photos.filter(p => typeof p === 'string' && p.trim() !== '').length;
+  return filled >= required;
+}
+
+/**
+ * Check that schema fields contain no toggle/optional-section fields.
+ * Returns array of forbidden keys found (empty = clean).
+ */
+export function findForbiddenToggleFields(schemaFields) {
+  const FORBIDDEN = [
+    'skipIntro', 'countdownEnabled', 'musicTrigger', 'pinMaxAttempts',
+    'loadingText', 'floatingWords', 'timelineDates', 'timelineTitles', 'timelineStories',
+  ];
+  const keys = (Array.isArray(schemaFields) ? schemaFields : []).map(f => f.key);
+  return FORBIDDEN.filter(k => keys.includes(k));
+}
+
+/**
+ * Validate a timeline repeater array against the required count.
+ * Returns { valid, errors }.
+ */
+export function validateTimelineRepeater(timeline, count = 3) {
+  const errors = [];
+  if (!Array.isArray(timeline)) {
+    errors.push('timeline harus berupa array');
+    return { valid: false, errors };
+  }
+  const filled = timeline.filter(item => {
+    if (!item || typeof item !== 'object') return false;
+    return String(item.title || '').trim() !== '';
+  });
+  if (filled.length < count) {
+    errors.push(`timeline wajib berisi ${count} momen (terisi: ${filled.length})`);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Music trigger is always 'after-pin' — no configurable option.
+ */
+export function getMusicTrigger() {
+  return 'after-pin';
 }

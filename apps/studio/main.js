@@ -21,7 +21,7 @@ const store = createStore('loveku-studio');
 // State
 // ============================================
 let currentPage = 'dashboard';
-const pages = ['dashboard', 'import', 'projects', 'templates', 'settings'];
+const pages = ['dashboard', 'import', 'projects', 'orders', 'templates', 'settings'];
 
 // ============================================
 // Init
@@ -70,6 +70,7 @@ function renderSidebar() {
     { key: 'dashboard', icon: '📊', label: 'Dashboard' },
     { key: 'import', icon: '📥', label: 'Import Pesanan' },
     { key: 'projects', icon: '📁', label: 'Projects' },
+    { key: 'orders', icon: '📒', label: 'Catat Order' },
     { key: 'templates', icon: '🎨', label: 'Templates' },
     { key: 'settings', icon: '⚙', label: 'Settings' },
   ];
@@ -95,6 +96,7 @@ function renderPage() {
     case 'dashboard': return renderDashboard();
     case 'import': return renderImport();
     case 'projects': return renderProjects();
+    case 'orders': return renderOrders();
     case 'templates': return renderTemplates();
     case 'settings': return renderSettings();
     default: return renderDashboard();
@@ -220,6 +222,61 @@ function renderProjects() {
   `;
 }
 
+// ---- Orders (Catat Order) ----
+const ORDER_STATUSES = ['Baru', 'Proses', 'Selesai', 'Diupload'];
+
+function renderOrders() {
+  const orders = getOrders();
+  const sheetUrl = getSheetUrl();
+
+  return `
+    <h1 class="page-title">Catat Order</h1>
+    <p class="page-subtitle">${orders.length} order tercatat</p>
+
+    ${!sheetUrl ? `
+      <div class="card" style="border-left:3px solid var(--color-warning);">
+        <p style="font-size:0.8125rem;color:var(--text-secondary)">
+          ⚠ URL Google Sheet belum diatur. Order tetap tersimpan lokal di HP/laptop ini.
+          Atur di <button class="btn btn-sm btn-secondary" data-page="settings">⚙ Settings</button> biar bisa kirim ke Google Sheet online.
+        </p>
+      </div>
+    ` : ''}
+
+    <div style="margin:12px 0;">
+      <button class="btn btn-primary" id="btn-add-order">+ Tambah Order</button>
+    </div>
+
+    ${orders.length === 0 ? `
+      <div class="card" style="text-align:center;padding:32px;">
+        <p style="color:var(--text-muted)">Belum ada order. Klik "Tambah Order" atau generate website (otomatis tercatat).</p>
+      </div>
+    ` : orders.map(o => `
+      <div class="card s-order">
+        <div class="s-order-head">
+          <span class="s-order-title">${escapeHtml(o.buyerName || '(tanpa nama)')}</span>
+          <span class="badge ${o.synced ? 'badge-success' : 'badge-warning'}">${o.synced ? '✓ Tersinkron' : 'Lokal'}</span>
+        </div>
+        <div class="s-form-grid">
+          <label>Tanggal<input type="date" data-order="${o.id}" data-field="date" value="${escapeHtml(o.date || '')}"></label>
+          <label>Order ID<input type="text" data-order="${o.id}" data-field="orderId" value="${escapeHtml(o.orderId || '')}" placeholder="WL-XXXX"></label>
+          <label>Nama Pembeli<input type="text" data-order="${o.id}" data-field="buyerName" value="${escapeHtml(o.buyerName || '')}" placeholder="Nama pembeli"></label>
+          <label>Template<input type="text" data-order="${o.id}" data-field="templateId" value="${escapeHtml(o.templateId || '')}" placeholder="template-001"></label>
+          <label>URL / Nama Netlify<input type="text" data-order="${o.id}" data-field="netlifyUrl" value="${escapeHtml(o.netlifyUrl || '')}" placeholder="namasite.netlify.app"></label>
+          <label>Akun (Google/Netlify)<input type="text" data-order="${o.id}" data-field="account" value="${escapeHtml(o.account || '')}" placeholder="akun mana"></label>
+          <label>Status<select data-order="${o.id}" data-field="status">
+            ${ORDER_STATUSES.map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select></label>
+          <label>Catatan<input type="text" data-order="${o.id}" data-field="notes" value="${escapeHtml(o.notes || '')}" placeholder="catatan"></label>
+        </div>
+        <div class="s-order-actions">
+          <button class="btn btn-sm btn-primary btn-sync-order" data-order="${o.id}">☁ Kirim ke Sheet</button>
+          <button class="btn btn-sm btn-secondary btn-del-order" data-order="${o.id}">🗑 Hapus</button>
+        </div>
+      </div>
+    `).join('')}
+  `;
+}
+
 // ---- Templates ----
 function renderTemplates() {
   const templates = templateEngine.getAll();
@@ -250,12 +307,44 @@ function renderTemplates() {
 
 // ---- Settings ----
 function renderSettings() {
+  const sheetUrl = getSheetUrl();
   return `
     <h1 class="page-title">Settings</h1>
     <p class="page-subtitle">Konfigurasi LoveKu Studio</p>
     <div class="card">
       <div class="card-title">Versi</div>
       <p style="font-size:0.8125rem;color:var(--text-secondary);margin-top:8px">LoveKu Studio v1.0.0</p>
+    </div>
+    <div class="card">
+      <div class="card-title">Google Sheet — Catat Order</div>
+      <p style="font-size:0.8125rem;color:var(--text-secondary);margin:8px 0 12px">
+        Tempel URL Google Apps Script Web App di sini. Aman — URL disimpan hanya di perangkat ini, tidak ikut ke repo/website.
+      </p>
+      <div class="s-field" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="url" id="sheet-url-input" value="${escapeHtml(sheetUrl)}" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:220px;">
+        <button class="btn btn-primary" id="btn-save-sheet-url">Simpan</button>
+      </div>
+      <details style="margin-top:12px;">
+        <summary style="cursor:pointer;font-size:0.8125rem;font-weight:600;color:var(--color-primary)">📖 Cara setup (sekali aja)</summary>
+        <ol style="font-size:0.8125rem;color:var(--text-secondary);line-height:1.7;margin:8px 0 8px 18px;">
+          <li>Buat Google Sheet baru di akunmu.</li>
+          <li>Menu <strong>Extensions → Apps Script</strong>.</li>
+          <li>Hapus isinya, tempel kode di bawah, lalu <strong>Save</strong>.</li>
+          <li><strong>Deploy → New deployment → Web app</strong>. Execute as: <em>Me</em>. Who has access: <em>Anyone</em>.</li>
+          <li>Copy <strong>Web app URL</strong>, tempel ke kolom di atas, klik Simpan.</li>
+        </ol>
+        <pre class="s-code">function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Orders') || ss.insertSheet('Orders');
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Tanggal','Order ID','Nama Pembeli','Template','URL Netlify','Akun','Status','Catatan']);
+  }
+  var d = JSON.parse(e.postData.contents);
+  sheet.appendRow([d.date||'', d.orderId||'', d.buyerName||'', d.templateId||'',
+                   d.netlifyUrl||'', d.account||'', d.status||'', d.notes||'']);
+  return ContentService.createTextOutput('ok');
+}</pre>
+      </details>
     </div>
     <div class="card">
       <div class="card-title">Data</div>
@@ -296,6 +385,60 @@ function mountPage() {
 
   // Clear all
   document.getElementById('btn-clear-all')?.addEventListener('click', handleClearAll);
+
+  // Orders page
+  if (currentPage === 'orders') mountOrders();
+
+  // Settings: save Google Sheet URL
+  document.getElementById('btn-save-sheet-url')?.addEventListener('click', () => {
+    const v = document.getElementById('sheet-url-input')?.value.trim() || '';
+    if (v && !/^https:\/\/script\.google\.com\//.test(v)) {
+      showToast('error', 'URL harus dari script.google.com (Apps Script Web app)');
+      return;
+    }
+    setSheetUrl(v);
+    showToast('success', v ? 'URL Google Sheet tersimpan ✓' : 'URL Google Sheet dikosongkan');
+  });
+}
+
+function mountOrders() {
+  // Add a blank order
+  document.getElementById('btn-add-order')?.addEventListener('click', () => {
+    saveOrder(blankOrder());
+    render();
+  });
+
+  // Inline edit: autosave on change without re-render (keeps focus)
+  document.querySelectorAll('.s-order [data-order][data-field]').forEach(el => {
+    el.addEventListener('change', () => {
+      const order = getOrderById(el.dataset.order);
+      if (!order) return;
+      order[el.dataset.field] = el.value;
+      order.synced = false; // data berubah → perlu kirim ulang
+      saveOrder(order);
+    });
+  });
+
+  // Sync one order to Google Sheet
+  document.querySelectorAll('.btn-sync-order').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const order = getOrderById(btn.dataset.order);
+      if (!order) return;
+      btn.disabled = true; btn.textContent = '⏳ Mengirim...';
+      await syncOrderToSheet(order);
+      render();
+    });
+  });
+
+  // Delete order
+  document.querySelectorAll('.btn-del-order').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!confirm('Hapus catatan order ini?')) return;
+      deleteOrder(btn.dataset.order);
+      showToast('success', 'Order dihapus');
+      render();
+    });
+  });
 }
 
 // ============================================
@@ -610,13 +753,110 @@ async function handleQuickGenerate(projectId) {
     project.generatedAt = new Date().toISOString();
     saveProject(project);
 
-    showToast('success', 'Website berhasil di-generate! 🎉');
+    // Auto-record order so owner tinggal lengkapi URL Netlify di tab Catat Order
+    recordOrderFromProject(project);
+
+    showToast('success', 'Website di-generate & order tercatat! Lengkapi URL Netlify di "Catat Order" 🎉');
     render(); // refresh UI
 
   } catch (err) {
     showToast('error', `Generate gagal: ${err.message}`);
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = '⚡ Generate'; }
+  }
+}
+
+// ============================================
+// Order Tracking (localStorage + Google Sheet)
+// ============================================
+function getOrders() {
+  try { return JSON.parse(localStorage.getItem('loveku-studio-orders') || '[]'); }
+  catch { return []; }
+}
+
+function getOrderById(id) {
+  return getOrders().find(o => o.id === id);
+}
+
+function saveOrder(order) {
+  const orders = getOrders();
+  const idx = orders.findIndex(o => o.id === order.id);
+  if (idx >= 0) orders[idx] = order;
+  else orders.unshift(order);
+  localStorage.setItem('loveku-studio-orders', JSON.stringify(orders));
+}
+
+function deleteOrder(id) {
+  localStorage.setItem('loveku-studio-orders',
+    JSON.stringify(getOrders().filter(o => o.id !== id)));
+}
+
+function blankOrder() {
+  return {
+    id: 'ord-' + Date.now().toString(36),
+    date: new Date().toISOString().slice(0, 10),
+    orderId: '',
+    buyerName: '',
+    templateId: '',
+    netlifyUrl: '',
+    account: '',
+    status: 'Baru',
+    notes: '',
+    synced: false,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+// Auto-record an order after a successful generate (no duplicate per orderId).
+function recordOrderFromProject(project) {
+  const oid = project.orderId || project.id;
+  if (getOrders().some(o => o.orderId === oid)) return;
+  const fd = project.formData || {};
+  saveOrder({
+    ...blankOrder(),
+    orderId: oid,
+    buyerName: fd.senderName || '',
+    templateId: project.templateId || '',
+    status: 'Selesai',
+    notes: 'Otomatis dari generate',
+  });
+}
+
+function getSheetUrl() {
+  return localStorage.getItem('loveku-studio-sheet-url') || '';
+}
+
+function setSheetUrl(url) {
+  if (url) localStorage.setItem('loveku-studio-sheet-url', url);
+  else localStorage.removeItem('loveku-studio-sheet-url');
+}
+
+// POST to Apps Script Web App. Uses no-cors + text/plain so it works without
+// CORS headers; response is opaque so success is optimistic (local copy is source of truth).
+async function syncOrderToSheet(order) {
+  const url = getSheetUrl();
+  if (!url) {
+    showToast('error', 'Atur dulu URL Google Sheet di Settings');
+    return false;
+  }
+  try {
+    await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        date: order.date, orderId: order.orderId, buyerName: order.buyerName,
+        templateId: order.templateId, netlifyUrl: order.netlifyUrl,
+        account: order.account, status: order.status, notes: order.notes,
+      }),
+    });
+    order.synced = true;
+    saveOrder(order);
+    showToast('success', 'Order terkirim ke Google Sheet ✓');
+    return true;
+  } catch (err) {
+    showToast('error', `Gagal kirim ke Sheet: ${err.message}`);
+    return false;
   }
 }
 

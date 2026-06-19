@@ -46,6 +46,7 @@ export function injectConfig(html, config, options = {}) {
 /**
  * Build the config object from form data + asset paths for final output.
  * Converts asset IDs to relative file paths.
+ * Does NOT include demo data — only real customer data.
  */
 export function buildFinalConfig(formData, assetMapping = {}) {
   const config = {};
@@ -73,12 +74,95 @@ export function buildFinalConfig(formData, assetMapping = {}) {
 }
 
 /**
- * Build the config for live preview (uses blob URLs directly).
+ * Build the config for live preview.
+ *
+ * Merges demoData (baseline) with formData (customer data).
+ * Customer fields that are non-empty override the demo baseline.
+ * Internal __ keys are excluded from both sources.
+ * Relative asset paths in the merged config are resolved to absolute URLs
+ * using opts.baseUrl so they work inside iframe srcdoc (null origin).
+ *
+ * @param {object} formData  - Customer form data (may contain blob: URLs)
+ * @param {object} demoData  - Demo fallback data from demo-data.json
+ * @param {object} opts      - { baseUrl: string } — origin + template path, e.g.
+ *                             "http://localhost:3000/templates/template-001"
+ * @returns {object} Config ready for injectConfig()
  */
-export function buildPreviewConfig(formData) {
-  // For preview, blob URLs work directly in the iframe
-  return { ...formData };
+export function buildPreviewConfig(formData, demoData = {}, opts = {}) {
+  const { baseUrl = '' } = opts;
+  const config = {};
+
+  // 1. Baseline: demo data (non-internal keys, shallow copy)
+  for (const [k, v] of Object.entries(demoData)) {
+    if (k.startsWith('__')) continue;
+    config[k] = Array.isArray(v) ? [...v] : v;
+  }
+
+  // 2. Override with non-empty customer fields
+  for (const [k, v] of Object.entries(formData)) {
+    if (k.startsWith('__')) continue;
+    if (!isEmptyPreviewValue(v)) config[k] = v;
+  }
+
+  // 3. Resolve relative paths to absolute URLs so they load inside srcdoc
+  if (baseUrl) {
+    for (const k of Object.keys(config)) {
+      config[k] = resolveAssetPaths(config[k], baseUrl);
+    }
+  }
+
+  return config;
 }
+
+/**
+ * Returns true when a value should be treated as "not yet filled" by the customer,
+ * triggering a demo-data fallback in the preview config.
+ *
+ * Exported so tests can import from the production module (not a copy).
+ */
+export function isEmptyPreviewValue(v) {
+  if (v === undefined || v === null) return true;
+  if (typeof v === 'string') return v.trim() === '';
+  if (Array.isArray(v)) {
+    if (v.length === 0) return true;
+    // All elements must be empty to consider the array empty
+    return v.every(item => {
+      if (item === undefined || item === null || item === '') return true;
+      if (typeof item === 'string') return item.trim() === '';
+      if (item && typeof item === 'object') {
+        // Repeater sub-item: empty when all string values are blank
+        return Object.values(item).every(sv =>
+          sv === undefined || sv === null || String(sv || '').trim() === ''
+        );
+      }
+      return false; // number, boolean, etc. — counts as a real value
+    });
+  }
+  return false;
+}
+
+// ── Path resolution helpers ────────────────────────────────────────────────
+
+function resolveAssetPaths(value, baseUrl) {
+  if (Array.isArray(value)) {
+    return value.map(item =>
+      typeof item === 'string' ? resolveRelativePath(item, baseUrl) : item
+      // Don't recurse into repeater objects — they have no image paths
+    );
+  }
+  if (typeof value === 'string') return resolveRelativePath(value, baseUrl);
+  return value;
+}
+
+function resolveRelativePath(str, baseUrl) {
+  if (!str || !str.trim()) return str;
+  const t = str.trim();
+  // Already absolute: blob:, data:, http(s):// — leave as-is
+  if (t.startsWith('blob:') || t.startsWith('data:') || /^https?:\/\//.test(t)) return str;
+  return baseUrl.replace(/\/$/, '') + '/' + t;
+}
+
+// ── Utilities used by buildFinalConfig ────────────────────────────────────
 
 export function hasEmbeddedMediaReferences(value) {
   if (typeof value === 'string') return isEmbeddedMediaReference(value);

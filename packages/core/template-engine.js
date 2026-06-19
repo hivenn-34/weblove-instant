@@ -60,6 +60,17 @@ class TemplateEngine {
       this.templates.get(templateId).schema = schema;
     }
 
+    // Load demo-data.json for each template (used as preview baseline)
+    const demoDataModules = {
+      ...import.meta.glob('/templates/*/demo-data.json', { eager: true }),
+      ...import.meta.glob('@templates/*/demo-data.json', { eager: true }),
+    };
+    for (const [path, module] of Object.entries(demoDataModules)) {
+      const templateId = extractTemplateId(path);
+      if (!templateId || !this.templates.has(templateId)) continue;
+      this.templates.get(templateId).demoData = module.default || module;
+    }
+
     const htmlLoaders = {
       ...import.meta.glob('/templates/*/*.html', { query: '?raw', import: 'default' }),
       ...import.meta.glob('@templates/*/*.html', { query: '?raw', import: 'default' }),
@@ -171,6 +182,10 @@ class TemplateEngine {
     return tpl?.schema || null;
   }
 
+  getDemoData(templateId) {
+    return this.getById(templateId)?.demoData || null;
+  }
+
   getDefaultData(templateId) {
     const schema = this.getSchema(templateId);
     if (!schema) return {};
@@ -183,6 +198,11 @@ class TemplateEngine {
           : field.default;
       } else if (field.type === 'image_array' || field.type === 'text_array') {
         defaults[field.key] = [];
+      } else if (field.type === 'repeater') {
+        // Repeater starts as N empty objects so isEmptyPreviewValue() correctly
+        // identifies it as unfilled and falls back to demo-data for preview.
+        const count = field.count || 1;
+        defaults[field.key] = Array.from({ length: count }, () => ({}));
       } else {
         defaults[field.key] = '';
       }
@@ -251,7 +271,8 @@ function isTemplateSourceFile(path) {
   const lower = path.toLowerCase();
   return lower === 'index.html'
     || lower === 'manifest.json'
-    || lower === 'schema.json';
+    || lower === 'schema.json'
+    || lower === 'demo-data.json'; // loaded separately, not bundled as a static asset
 }
 
 export const templateEngine = new TemplateEngine();

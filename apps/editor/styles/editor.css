@@ -1007,6 +1007,22 @@ body {
   height: 100%;
 }
 
+/* ---- Demo mode badge in preview toolbar ---- */
+.preview-demo-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  background: #fffbe6;
+  border: 1px solid #f0c848;
+  color: #7a6000;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  border-radius: 4px;
+  cursor: help;
+  flex-shrink: 0;
+}
+
 /* ---- Preview error message ---- */
 .preview-error {
   margin: var(--space-sm);

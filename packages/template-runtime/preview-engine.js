@@ -4,6 +4,7 @@
 // Manages iframe-based live preview with mobile/desktop toggle.
 
 import { injectConfig, buildPreviewConfig } from './config-injector.js';
+// Note: demoData and baseUrl are passed in per-call opts — no singleton state needed.
 import { templateEngine } from '@core/template-engine.js';
 
 class PreviewEngine {
@@ -35,9 +36,22 @@ class PreviewEngine {
 
   /**
    * Force immediate preview update.
+   *
+   * @param {string} templateId
+   * @param {object} formData   — Customer form data (may have blob: URLs)
+   * @param {object} opts       — { demoData?: object, baseUrl?: string }
+   *   demoData: fallback data from demo-data.json; used for fields the customer hasn't filled
+   *   baseUrl:  e.g. "http://localhost:3000/templates/template-001" — resolves relative
+   *             demo asset paths so they load correctly inside srcdoc (null origin)
+   *
+   * Lifecycle note: each srcdoc write destroys the previous iframe context, which
+   * naturally cleans up Three.js renderers, countdown setIntervals, audio elements,
+   * and cursor-trail listeners — no manual teardown needed.
    */
-  async forceUpdate(templateId, formData) {
+  async forceUpdate(templateId, formData, opts = {}) {
     if (!this.iframe) return;
+
+    const { demoData = {}, baseUrl = '' } = opts;
 
     // Load template HTML if not cached
     let html = templateEngine.getTemplateHtml(templateId);
@@ -49,15 +63,16 @@ class PreviewEngine {
       return;
     }
 
-    // Build preview config (uses blob URLs directly)
-    const config = buildPreviewConfig(formData || {});
+    // Build preview config — merges demo baseline with non-empty customer data,
+    // strips __ internal keys, resolves relative asset paths to absolute URLs.
+    const config = buildPreviewConfig(formData || {}, demoData, { baseUrl });
 
     // Inject config into template
     const injectedHtml = injectConfig(html, config, {
-      title: formData?.mainTitle || 'Preview',
+      title: config.mainTitle || formData?.mainTitle || 'Preview',
     });
 
-    // Write to iframe
+    // Write to iframe — this is an intentional full reload of the template context.
     this.iframe.srcdoc = injectedHtml;
     this.currentTemplateId = templateId;
   }

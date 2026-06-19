@@ -258,6 +258,7 @@ function render() {
           <div class="preview-side-panel">
             <div class="preview-side-toolbar">
               <span class="preview-side-title">Preview Langsung</span>
+              ${hasDemoFallback() ? '<span class="preview-demo-badge" title="Preview menggunakan contoh demo untuk field yang belum diisi. Data contoh tidak masuk export.">demo</span>' : ''}
               <div class="preview-side-controls">
                 <div class="preview-mode-toggle">
                   <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">📱 HP</button>
@@ -285,6 +286,44 @@ function render() {
 // ============================================
 // Live Preview
 // ============================================
+
+/**
+ * Build options for forceUpdate:
+ * - demoData: baseline content from demo-data.json (fills empty customer fields in preview)
+ * - baseUrl:  resolves relative asset paths (e.g. fallback SVGs) to absolute URLs
+ *             so they load correctly inside iframe srcdoc (null origin)
+ *
+ * Demo data is ONLY used in preview — never stored in formData, never exported.
+ */
+function getPreviewOptions() {
+  return {
+    demoData: templateEngine.getDemoData(templateId) || {},
+    baseUrl: `${window.location.origin}/templates/${templateId}`,
+  };
+}
+
+/**
+ * Returns true when at least one required field has no customer-provided value,
+ * meaning the preview is showing demo data for that field.
+ */
+function hasDemoFallback() {
+  if (!templateId) return false;
+  if (!templateEngine.getDemoData(templateId)) return false;
+  const schema = templateEngine.getSchema(templateId);
+  if (!schema) return false;
+  return schema.fields.some(f => {
+    if (!f.required) return false;
+    const v = formData[f.key];
+    if (v === undefined || v === null || v === '') return true;
+    if (Array.isArray(v) && v.length === 0) return true;
+    if (Array.isArray(v) && v.every(item =>
+      item === undefined || item === null || String(item || '').trim() === '' ||
+      (item && typeof item === 'object' && Object.values(item).every(sv => String(sv || '').trim() === ''))
+    )) return true;
+    return false;
+  });
+}
+
 function schedulePreviewUpdate() {
   if (!selectedTemplate || !templateId) return;
   _previewDebounce.schedule(() => {
@@ -292,7 +331,7 @@ function schedulePreviewUpdate() {
     const target = resolvePreviewTarget();
     if (!target) return;
     previewEngine.bindIframe(target);
-    previewEngine.forceUpdate(templateId, formData)
+    previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
       .catch(err => showPreviewError('preview-error', err));
   });
 }
@@ -331,7 +370,8 @@ function initPreviewPanel() {
   if (sideIframe) {
     previewEngine.setVisible(true);
     previewEngine.bindIframe(sideIframe);
-    previewEngine.forceUpdate(templateId, formData).catch(err => showPreviewError('preview-error', err));
+    previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
+      .catch(err => showPreviewError('preview-error', err));
   }
 }
 
@@ -1016,7 +1056,7 @@ function openPreview(triggerEl) {
   const iframe = document.getElementById('preview-iframe');
   previewEngine.setVisible(true);
   previewEngine.bindIframe(iframe);
-  previewEngine.forceUpdate(templateId, formData).catch(() => {});
+  previewEngine.forceUpdate(templateId, formData, getPreviewOptions()).catch(() => {});
 
   // closeOverlay must be declared before createOverlayKeyHandler captures it
   let keyHandler;
@@ -1029,7 +1069,7 @@ function openPreview(triggerEl) {
     if (sideIframe) {
       previewEngine.setVisible(true);
       previewEngine.bindIframe(sideIframe);
-      previewEngine.forceUpdate(templateId, formData).catch(() => {});
+      previewEngine.forceUpdate(templateId, formData, getPreviewOptions()).catch(() => {});
     }
   }
 

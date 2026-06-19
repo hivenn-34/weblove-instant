@@ -89,6 +89,15 @@ body {
   color: var(--color-primary);
 }
 
+.loading-domain {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--color-primary);
+  opacity: 0.6;
+  margin: 2px 0 10px;
+}
+
 .loading-text {
   font-size: 0.875rem;
   color: var(--text-muted);

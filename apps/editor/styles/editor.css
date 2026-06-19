@@ -535,12 +535,14 @@ body {
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
   color: var(--text-on-primary);
+  box-shadow: 0 4px 12px rgba(232, 131, 107, 0.28);
 }
 
 .btn-primary:hover {
-  background: var(--color-primary-hover);
+  filter: brightness(1.04);
+  box-shadow: 0 6px 16px rgba(232, 131, 107, 0.36);
 }
 
 .btn-secondary {

@@ -13,6 +13,12 @@ import { createPackage, getPackageFileName, downloadBlob } from '@package-format
 import { previewEngine } from '@template-runtime/preview-engine.js';
 import { schemaValidator } from '@core/schema-validator.js';
 import { escapeHtml } from '@core/sanitizer.js';
+import {
+  createPreviewDebounce,
+  resolvePreviewTarget,
+  showPreviewError,
+  createOverlayKeyHandler,
+} from './preview-helpers.js';
 
 // Store is created lazily in init() — key is isolated per orderId+templateId
 let store = null;
@@ -29,7 +35,9 @@ let formData = {};
 let projectId = '';
 let autosaveTimer = null;
 let hasUnsavedChanges = false;
-let previewDebounceTimer = null;
+
+// Single debounce controller — cancel() is called in goToStep to discard stale updates
+const _previewDebounce = createPreviewDebounce(300);
 
 /**
  * Create (or re-create) the draft store isolated to the given orderId+templateId.
@@ -279,23 +287,14 @@ function render() {
 // ============================================
 function schedulePreviewUpdate() {
   if (!selectedTemplate || !templateId) return;
-  const sideIframe = document.getElementById('preview-side-iframe');
-  const miniBody = document.getElementById('mini-preview-body');
-  const miniIframe = document.getElementById('mini-preview-iframe');
-
-  let targetIframe = sideIframe;
-  if (!targetIframe && miniIframe && miniBody && !miniBody.hidden) {
-    targetIframe = miniIframe;
-  }
-  if (!targetIframe) return;
-
-  previewEngine.bindIframe(targetIframe);
-  previewEngine.updatePreview(templateId, formData, 300);
-}
-
-function _showPreviewError(id, err) {
-  const el = document.getElementById(id);
-  if (el) { el.textContent = 'Preview gagal dimuat. ' + (err?.message || ''); el.hidden = false; }
+  _previewDebounce.schedule(() => {
+    // Re-resolve inside callback — DOM may have changed during the 300 ms delay
+    const target = resolvePreviewTarget();
+    if (!target) return;
+    previewEngine.bindIframe(target);
+    previewEngine.forceUpdate(templateId, formData)
+      .catch(err => showPreviewError('preview-error', err));
+  });
 }
 
 function initPreviewPanel() {
@@ -332,7 +331,7 @@ function initPreviewPanel() {
   if (sideIframe) {
     previewEngine.setVisible(true);
     previewEngine.bindIframe(sideIframe);
-    previewEngine.forceUpdate(templateId, formData).catch(err => _showPreviewError('preview-error', err));
+    previewEngine.forceUpdate(templateId, formData).catch(err => showPreviewError('preview-error', err));
   }
 }
 
@@ -906,8 +905,7 @@ async function handleAudioRemove(fieldKey) {
 // ============================================
 function goToStep(step) {
   if (step < 1 || step > totalSteps) return;
-  clearTimeout(previewDebounceTimer);
-  previewDebounceTimer = null;
+  _previewDebounce.cancel();   // discard any pending preview update for the old step
   currentStep = step;
   store.set('currentStep', currentStep);
   store.save();
@@ -950,41 +948,25 @@ function openPreview(triggerEl) {
   const iframe = document.getElementById('preview-iframe');
   previewEngine.setVisible(true);
   previewEngine.bindIframe(iframe);
-  previewEngine.forceUpdate(templateId, formData);
+  previewEngine.forceUpdate(templateId, formData).catch(() => {});
 
+  // closeOverlay must be declared before createOverlayKeyHandler captures it
+  let keyHandler;
   function closeOverlay() {
-    document.removeEventListener('keydown', handleKeyDown);
+    document.removeEventListener('keydown', keyHandler);
     overlay.remove();
     returnFocusEl?.focus();
-    // Rebind side panel preview after closing overlay
+    // Restore side panel preview after closing fullscreen
     const sideIframe = document.getElementById('preview-side-iframe');
     if (sideIframe) {
       previewEngine.setVisible(true);
       previewEngine.bindIframe(sideIframe);
-      previewEngine.forceUpdate(templateId, formData);
+      previewEngine.forceUpdate(templateId, formData).catch(() => {});
     }
   }
 
-  function handleKeyDown(e) {
-    if (e.key === 'Escape') {
-      closeOverlay();
-      return;
-    }
-    if (e.key === 'Tab') {
-      const focusable = Array.from(overlay.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      ));
-      if (focusable.length === 0) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey) {
-        if (document.activeElement === first) { e.preventDefault(); last.focus(); }
-      } else {
-        if (document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    }
-  }
-  document.addEventListener('keydown', handleKeyDown);
+  keyHandler = createOverlayKeyHandler(closeOverlay, overlay);
+  document.addEventListener('keydown', keyHandler);
 
   document.getElementById('preview-close').addEventListener('click', closeOverlay);
 

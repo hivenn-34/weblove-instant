@@ -1055,7 +1055,8 @@ body {
 }
 
 .mini-preview-body {
-  padding: var(--space-sm) var(--space-md) var(--space-md);
+  /* Extra bottom padding so the fixed footer doesn't cover the iframe on mobile */
+  padding: var(--space-sm) var(--space-md) calc(var(--footer-height) + var(--space-md));
 }
 
 .mini-preview-iframe {

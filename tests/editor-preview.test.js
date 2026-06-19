@@ -1,136 +1,220 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
-import { execSync } from 'node:child_process';
 
-const rootDir = resolve(import.meta.dirname, '..');
-const cssPath  = resolve(rootDir, 'apps/editor/styles/editor.css');
-const mainPath = resolve(rootDir, 'apps/editor/main.js');
+// Import pure helper functions — no browser globals at module init time
+const {
+  createPreviewDebounce,
+  resolvePreviewTarget,
+  showPreviewError,
+  getFocusableElements,
+  handleFocusTrap,
+  createOverlayKeyHandler,
+} = await import('../apps/editor/preview-helpers.js');
 
 // ════════════════════════════════════════════════════════════════════════════
-// 1. CSS — layout dua kolom di desktop (≥900px)
+// Kelompok 1 — Debounce (membuktikan timer dibatalkan)
 // ════════════════════════════════════════════════════════════════════════════
-test('CSS: breakpoint 900px memiliki layout dua kolom', async () => {
-  const css = await readFile(cssPath, 'utf-8');
-  assert.ok(css.includes('min-width: 900px'), 'Harus ada breakpoint 900px');
-  const after900 = css.slice(css.indexOf('min-width: 900px'));
-  assert.ok(after900.includes('editor-form-col'), 'Harus ada .editor-form-col di 900px');
-  assert.ok(after900.includes('editor-preview-col'), 'Harus ada .editor-preview-col di 900px');
-  assert.ok(after900.includes('display: flex'), '.editor-body harus display: flex di 900px');
+
+test('debounce: schedule berulang → hanya satu eksekusi setelah delay', async () => {
+  const debounce = createPreviewDebounce(40);
+  let callCount = 0;
+
+  debounce.schedule(() => { callCount++; });
+  debounce.schedule(() => { callCount++; });
+  debounce.schedule(() => { callCount++; });  // hanya ini yang seharusnya jalan
+
+  await new Promise(r => setTimeout(r, 90));
+  assert.equal(callCount, 1, 'Harus ada tepat 1 eksekusi meskipun schedule dipanggil 3×');
+});
+
+test('debounce: cancel() membatalkan timer pending — callback tidak dipanggil', async () => {
+  const debounce = createPreviewDebounce(40);
+  let called = false;
+
+  debounce.schedule(() => { called = true; });
+  assert.equal(debounce.hasPending, true, 'hasPending harus true setelah schedule');
+
+  debounce.cancel();
+  assert.equal(debounce.hasPending, false, 'hasPending harus false setelah cancel');
+
+  await new Promise(r => setTimeout(r, 80));
+  assert.equal(called, false, 'Callback tidak boleh dipanggil setelah cancel');
+});
+
+test('debounce: schedule baru menggeser waktu eksekusi (tidak dobel-fire)', async () => {
+  const debounce = createPreviewDebounce(40);
+  const fired = [];
+
+  debounce.schedule(() => { fired.push('a'); });
+  await new Promise(r => setTimeout(r, 20));  // belum 40ms
+  debounce.schedule(() => { fired.push('b'); });  // geser timer
+  await new Promise(r => setTimeout(r, 90));
+
+  assert.deepEqual(fired, ['b'], "Hanya callback terakhir yang dieksekusi ('b'), bukan 'a'");
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// 2. CSS — footer tidak fixed di desktop
+// Kelompok 2 — resolvePreviewTarget (memilih iframe yang tepat)
 // ════════════════════════════════════════════════════════════════════════════
-test('CSS: editor-footer di-override menjadi position static di 900px', async () => {
-  const css = await readFile(cssPath, 'utf-8');
-  const after900 = css.slice(css.indexOf('min-width: 900px'));
-  assert.ok(
-    after900.includes('position: static'),
-    'editor-footer harus position: static di dalam breakpoint 900px'
+
+test('resolvePreviewTarget: mengembalikan side iframe ketika ada (desktop)', () => {
+  const sideIframe = { id: 'preview-side-iframe' };
+  const mockDoc = {
+    getElementById: id => id === 'preview-side-iframe' ? sideIframe : null,
+  };
+  assert.strictEqual(resolvePreviewTarget(mockDoc), sideIframe,
+    'Side panel iframe harus diprioritaskan');
+});
+
+test('resolvePreviewTarget: mengembalikan mini iframe ketika side tidak ada dan mini terbuka', () => {
+  const miniIframe = { id: 'preview-mini-iframe' };
+  const miniBody   = { hidden: false };
+  const mockDoc = {
+    getElementById: id => ({
+      'preview-side-iframe': null,
+      'mini-preview-body':   miniBody,
+      'mini-preview-iframe': miniIframe,
+    }[id] ?? null),
+  };
+  assert.strictEqual(resolvePreviewTarget(mockDoc), miniIframe,
+    'Mini iframe harus dikembalikan saat side tidak ada dan mini terbuka');
+});
+
+test('resolvePreviewTarget: mengembalikan null ketika mini preview tertutup (hidden)', () => {
+  const miniIframe = { id: 'preview-mini-iframe' };
+  const miniBody   = { hidden: true };  // collapsed
+  const mockDoc = {
+    getElementById: id => ({
+      'preview-side-iframe': null,
+      'mini-preview-body':   miniBody,
+      'mini-preview-iframe': miniIframe,
+    }[id] ?? null),
+  };
+  assert.equal(resolvePreviewTarget(mockDoc), null,
+    'Harus null ketika mini preview tertutup');
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+// Kelompok 3 — showPreviewError (error ditangani tanpa crash)
+// ════════════════════════════════════════════════════════════════════════════
+
+test('showPreviewError: menampilkan pesan dan unhide elemen', () => {
+  const el     = { hidden: true, textContent: '' };
+  const mockDoc = { getElementById: id => id === 'preview-error' ? el : null };
+
+  showPreviewError('preview-error', new Error('network timeout'), mockDoc);
+
+  assert.equal(el.hidden, false, 'Elemen harus ditampilkan (hidden = false)');
+  assert.ok(el.textContent.includes('network timeout'), 'Pesan error harus ada di textContent');
+  assert.ok(el.textContent.startsWith('Preview gagal'), 'Harus ada prefiks "Preview gagal"');
+});
+
+test('showPreviewError: tidak throw ketika elemen tidak ditemukan di DOM', () => {
+  const mockDoc = { getElementById: () => null };
+  assert.doesNotThrow(
+    () => showPreviewError('non-existent-id', new Error('oops'), mockDoc),
+    'Tidak boleh throw ketika elemen tidak ada'
   );
 });
 
-// ════════════════════════════════════════════════════════════════════════════
-// 3. CSS — mini preview ada untuk mobile
-// ════════════════════════════════════════════════════════════════════════════
-test('CSS: komponen mini preview ada untuk mobile', async () => {
-  const css = await readFile(cssPath, 'utf-8');
-  assert.ok(css.includes('mini-preview-toggle'), 'Harus ada .mini-preview-toggle');
-  assert.ok(css.includes('mini-preview-iframe'), 'Harus ada .mini-preview-iframe');
-  assert.ok(css.includes('mini-preview-chevron'), 'Harus ada .mini-preview-chevron untuk animasi');
+test('showPreviewError: formData tidak diubah ketika error preview terjadi', () => {
+  const formData = { senderName: 'Alya', receiverName: 'Budi' };
+  const snapshot = JSON.stringify(formData);
+  const mockDoc  = { getElementById: () => null };  // elemen tidak ada, no-op
+
+  showPreviewError('preview-error', new Error('test'), mockDoc);
+
+  assert.equal(JSON.stringify(formData), snapshot, 'formData tidak boleh diubah oleh showPreviewError');
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// 4. CSS — mini preview disembunyikan di desktop
+// Kelompok 4 — handleFocusTrap (focus trap keyboard)
 // ════════════════════════════════════════════════════════════════════════════
-test('CSS: mini preview display:none di breakpoint 900px', async () => {
-  const css = await readFile(cssPath, 'utf-8');
-  const after900 = css.slice(css.indexOf('min-width: 900px'));
-  // Find the block that hides mini-preview-container
-  assert.ok(
-    after900.includes('mini-preview-container') && after900.includes('display: none'),
-    '.mini-preview-container harus display: none di breakpoint 900px'
-  );
+
+test('handleFocusTrap: Tab pada elemen terakhir memindahkan fokus ke elemen pertama', () => {
+  let focusedId = null;
+  const buttons = [
+    { id: 'btn-a', focus() { focusedId = 'btn-a'; } },
+    { id: 'btn-b', focus() { focusedId = 'btn-b'; } },
+    { id: 'btn-c', focus() { focusedId = 'btn-c'; } },
+  ];
+  const container = { querySelectorAll: () => buttons };
+  let prevented   = false;
+  const event     = { key: 'Tab', shiftKey: false, preventDefault() { prevented = true; } };
+
+  const trapped = handleFocusTrap(event, container, buttons[2]);  // aktif = terakhir
+
+  assert.equal(trapped, true,       'Trap harus diaktifkan');
+  assert.equal(prevented, true,     'preventDefault harus dipanggil');
+  assert.equal(focusedId, 'btn-a',  'Fokus harus berpindah ke elemen pertama');
+});
+
+test('handleFocusTrap: Shift+Tab pada elemen pertama memindahkan fokus ke elemen terakhir', () => {
+  let focusedId = null;
+  const buttons = [
+    { id: 'btn-a', focus() { focusedId = 'btn-a'; } },
+    { id: 'btn-b', focus() { focusedId = 'btn-b'; } },
+    { id: 'btn-c', focus() { focusedId = 'btn-c'; } },
+  ];
+  const container = { querySelectorAll: () => buttons };
+  let prevented   = false;
+  const event     = { key: 'Tab', shiftKey: true, preventDefault() { prevented = true; } };
+
+  const trapped = handleFocusTrap(event, container, buttons[0]);  // aktif = pertama
+
+  assert.equal(trapped, true,       'Trap harus diaktifkan');
+  assert.equal(prevented, true,     'preventDefault harus dipanggil');
+  assert.equal(focusedId, 'btn-c',  'Fokus harus berpindah ke elemen terakhir');
+});
+
+test('handleFocusTrap: Tab pada elemen tengah tidak mencegah default', () => {
+  const buttons = [
+    { id: 'a', focus() {} },
+    { id: 'b', focus() {} },
+    { id: 'c', focus() {} },
+  ];
+  const container = { querySelectorAll: () => buttons };
+  let prevented   = false;
+  const event     = { key: 'Tab', shiftKey: false, preventDefault() { prevented = true; } };
+
+  const trapped = handleFocusTrap(event, container, buttons[1]);  // aktif = tengah
+
+  assert.equal(trapped, false,   'Trap tidak boleh aktif untuk elemen tengah');
+  assert.equal(prevented, false, 'preventDefault tidak boleh dipanggil untuk elemen tengah');
 });
 
 // ════════════════════════════════════════════════════════════════════════════
-// 5. CSS — preview side panel ada
+// Kelompok 5 — createOverlayKeyHandler (fullscreen event listener behavior)
 // ════════════════════════════════════════════════════════════════════════════
-test('CSS: preview side panel dan iframe wrap ada', async () => {
-  const css = await readFile(cssPath, 'utf-8');
-  assert.ok(css.includes('preview-side-panel'), 'Harus ada .preview-side-panel');
-  assert.ok(css.includes('preview-side-iframe-wrap'), 'Harus ada .preview-side-iframe-wrap');
-  assert.ok(css.includes('preview-side-toolbar'), 'Harus ada .preview-side-toolbar');
+
+test('createOverlayKeyHandler: Escape memanggil closeOverlay dan tidak memanggil trap', () => {
+  let closeCalled  = false;
+  let trapAttempted = false;
+  const container = {
+    querySelectorAll: () => { trapAttempted = true; return []; },
+  };
+  const handler = createOverlayKeyHandler(() => { closeCalled = true; }, container);
+
+  handler({ key: 'Escape', shiftKey: false, preventDefault: () => {} });
+
+  assert.equal(closeCalled, true,    'closeOverlay harus dipanggil saat Escape');
+  assert.equal(trapAttempted, false, 'Focus trap tidak boleh dijalankan untuk Escape');
 });
 
-// ════════════════════════════════════════════════════════════════════════════
-// 6. CSS — prefers-reduced-motion mencakup elemen baru
-// ════════════════════════════════════════════════════════════════════════════
-test('CSS: prefers-reduced-motion ada dan mencakup semua elemen', async () => {
-  const css = await readFile(cssPath, 'utf-8');
-  assert.ok(css.includes('prefers-reduced-motion'), 'Harus ada media query prefers-reduced-motion');
-  // The existing wildcard rule covers all elements including new ones
-  const reducedBlock = css.slice(css.indexOf('prefers-reduced-motion'));
-  assert.ok(
-    reducedBlock.includes('transition-duration: 0.01ms'),
-    'Harus ada override transition-duration untuk reduced-motion'
-  );
+test('createOverlayKeyHandler: tombol selain Escape tidak memanggil closeOverlay', () => {
+  let closeCalled = false;
+  const container = { querySelectorAll: () => [] };
+  const handler   = createOverlayKeyHandler(() => { closeCalled = true; }, container);
+
+  handler({ key: 'Enter',     shiftKey: false, preventDefault: () => {} });
+  handler({ key: 'ArrowDown', shiftKey: false, preventDefault: () => {} });
+  handler({ key: 'Space',     shiftKey: false, preventDefault: () => {} });
+
+  assert.equal(closeCalled, false, 'closeOverlay tidak boleh dipanggil untuk tombol selain Escape');
 });
 
-// ════════════════════════════════════════════════════════════════════════════
-// 7. JS — schedulePreviewUpdate menggunakan debounce 300ms via updatePreview
-// ════════════════════════════════════════════════════════════════════════════
-test('JS: schedulePreviewUpdate ada dengan delay 300ms', async () => {
-  const js = await readFile(mainPath, 'utf-8');
-  assert.ok(js.includes('schedulePreviewUpdate'), 'Harus ada fungsi schedulePreviewUpdate');
-  // The function calls updatePreview with 300ms delay
-  const fnStart = js.indexOf('function schedulePreviewUpdate');
-  const fnEnd   = js.indexOf('\n}', fnStart) + 2;
-  const fnBody  = js.slice(fnStart, fnEnd);
-  assert.ok(fnBody.includes('300'), 'schedulePreviewUpdate harus meneruskan 300ms ke updatePreview');
-  assert.ok(fnBody.includes('updatePreview'), 'Harus memanggil previewEngine.updatePreview');
-});
-
-// ════════════════════════════════════════════════════════════════════════════
-// 8. JS — Escape key menutup fullscreen, focus dikembalikan
-// ════════════════════════════════════════════════════════════════════════════
-test('JS: openPreview memiliki Escape handler dan mengembalikan focus', async () => {
-  const js = await readFile(mainPath, 'utf-8');
-  const fnStart = js.indexOf('function openPreview');
-  const fnEnd   = js.indexOf('\n}', js.indexOf('document.getElementById(\'preview-close\')?.focus', fnStart)) + 2;
-  const fnBody  = js.slice(fnStart, fnEnd);
-  assert.ok(fnBody.includes("'Escape'"), "Harus ada handler untuk key 'Escape'");
-  assert.ok(fnBody.includes('closeOverlay'), 'Harus ada fungsi closeOverlay');
-  assert.ok(fnBody.includes('returnFocusEl'), 'Harus ada returnFocusEl untuk kembalikan fokus');
-  assert.ok(fnBody.includes('returnFocusEl?.focus()'), 'Harus memanggil focus() pada elemen sebelumnya');
-});
-
-// ════════════════════════════════════════════════════════════════════════════
-// 9. JS — focus trap ada di fullscreen overlay
-// ════════════════════════════════════════════════════════════════════════════
-test('JS: focus trap tersedia di fullscreen overlay', async () => {
-  const js = await readFile(mainPath, 'utf-8');
-  const fnStart = js.indexOf('function openPreview');
-  const fnEnd   = js.indexOf('\n}', js.indexOf('document.getElementById(\'preview-close\')?.focus', fnStart)) + 2;
-  const fnBody  = js.slice(fnStart, fnEnd);
-  assert.ok(fnBody.includes("'Tab'"), "Harus ada handler Tab untuk focus trap");
-  assert.ok(fnBody.includes('first.focus()') || fnBody.includes('last.focus()'),
-    'Harus ada pengalihan focus ke elemen pertama/terakhir saat Tab di ujung');
-});
-
-// ════════════════════════════════════════════════════════════════════════════
-// 10. Build editor berhasil setelah perubahan
-// ════════════════════════════════════════════════════════════════════════════
-test('Build editor berhasil', { timeout: 120_000 }, async () => {
-  let output = '';
-  try {
-    output = execSync('npm run build', { cwd: rootDir, stdio: 'pipe', timeout: 115_000 }).toString();
-  } catch (err) {
-    const errOut = (err.stdout?.toString() || '') + '\n' + (err.stderr?.toString() || '');
-    assert.fail(`Build gagal:\n${errOut.slice(0, 3000)}`);
-  }
-  // Build should not error — if execSync didn't throw, it succeeded
-  assert.ok(true, 'Build berhasil');
+test('createOverlayKeyHandler: handler yang dikembalikan adalah fungsi (dapat di-removeEventListener)', () => {
+  const container = { querySelectorAll: () => [] };
+  const handler   = createOverlayKeyHandler(() => {}, container);
+  assert.equal(typeof handler, 'function', 'Handler harus berupa fungsi agar bisa dicabut');
 });

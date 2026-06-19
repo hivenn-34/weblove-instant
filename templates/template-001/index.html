@@ -6,38 +6,38 @@
   <title>💝 Sweet Love Scrapbook</title>
   <meta name="description" content="Buku kenangan cinta kita yang paling indah">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
   <style>
     /* ═══════════════════════════════════════════
        PALETTE — Sweet Love Scrapbook
        ═══════════════════════════════════════════ */
     :root {
-      --burgundy:      #4A2040;
-      --burgundy-mid:  #6B3055;
-      --burgundy-dark: #2C1A28;
-      --burgundy-deep: #1A0F1E;
-      --blush:         #FFD3E1;
-      --blush-mid:     #FF8FB3;
-      --rose:          #E84567;
-      --ivory:         #FFF8F2;
-      --ivory-warm:    #FFF0F5;
-      --ivory-deep:    #FFDDE8;
-      --gold:          #CDB7FF;
-      --gold-light:    #E0D0FF;
-      --gold-dark:     #9F7FE8;
-      --text-dark:     #3A2830;
-      --text-mid:      #7A4A5A;
+      --pink-primary: #FF6F9F;
+      --pink-soft: #FFD6E3;
+      --pink-light: #FFF0F5;
+      --cherry: #E84567;
+      --cream: #FFF9F3;
+      --lavender: #CDB7FF;
+      --lavender-light: #F0E9FF;
+      --butter: #FFE7A3;
+      --mint: #BDEBD7;
+      --text-main: #382932;
+      --text-soft: #745E68;
+      --white: #FFFFFF;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: 'Nunito', sans-serif;
-      background: var(--burgundy-deep);
-      color: var(--ivory);
+      background: var(--cream);
+      color: var(--text-main);
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
+
+    h1, h2, h3, .title-font { font-family: 'Pacifico', cursive; font-weight: normal; }
+    .accent-font { font-family: 'Caveat', cursive; }
 
     /* ── SECTION BASE ──────────────────────────── */
     .section {
@@ -46,273 +46,392 @@
       display: none;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
+      padding: 40px 0;
     }
+    .section::before, .section::after { content: ''; margin: auto; }
     .section.active { display: flex; }
+
+    /* ── DECORATIONS & PATTERNS ────────────────── */
+    .bg-pattern-dot {
+      background-image: radial-gradient(var(--pink-soft) 2px, transparent 2px);
+      background-size: 24px 24px;
+    }
+    .bg-pattern-grid {
+      background-image: linear-gradient(var(--pink-light) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--pink-light) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .bg-pattern-notebook {
+      background-image: repeating-linear-gradient(transparent, transparent 31px, var(--pink-soft) 32px);
+    }
+    .btn-primary {
+      background: var(--pink-primary);
+      color: var(--white);
+      border: none;
+      border-radius: 99px;
+      padding: 16px 36px;
+      font-family: 'Pacifico', cursive;
+      font-size: 1.1rem;
+      box-shadow: 0 8px 24px rgba(255, 111, 159, 0.4);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-primary:hover {
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 32px rgba(255, 111, 159, 0.6);
+    }
+    .btn-primary:active {
+      transform: translateY(2px) scale(0.98);
+      box-shadow: 0 4px 12px rgba(255, 111, 159, 0.3);
+    }
 
     /* ═══════════════════════════════════════════
        1. LOADING
        ═══════════════════════════════════════════ */
     #s-loading {
-      background: linear-gradient(160deg, var(--burgundy-dark) 0%, var(--burgundy-deep) 100%);
+      background: var(--pink-light);
       z-index: 9999;
     }
-    .loading-inner { text-align: center; }
-    .loading-heart { font-size: 56px; animation: hb 1s ease-in-out infinite; }
-    .loading-text { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--gold); margin-top: 16px; opacity: 0.9; }
+    .loading-inner { text-align: center; position: relative; }
+    .loading-heart {
+      width: 80px; height: 80px; margin: 0 auto;
+      animation: heartPulse 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+    @keyframes heartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+    .loading-text { font-size: 1.8rem; color: var(--cherry); margin-top: 16px; opacity: 0.9; }
     .loading-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-    .loading-dots span { width: 8px; height: 8px; background: var(--blush); border-radius: 50%; animation: db 1.2s ease-in-out infinite; }
+    .loading-dots span { width: 10px; height: 10px; background: var(--pink-primary); border-radius: 50%; animation: db 1.2s ease-in-out infinite; }
     .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
     .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes hb { 0%,100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.2) translateY(-8px); } }
     @keyframes db { 0%,80%,100% { transform: translateY(0); opacity: 0.3; } 40% { transform: translateY(-12px); opacity: 1; } }
+    
+    .sparkle-deco {
+      position: absolute; animation: sparkleFloat 3s infinite ease-in-out alternate;
+    }
+    @keyframes sparkleFloat { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-10px) scale(1.1); } }
 
     /* ═══════════════════════════════════════════
        2. INTRO
        ═══════════════════════════════════════════ */
     #s-intro {
-      background:
-        radial-gradient(ellipse at 20% 20%, rgba(205,183,255,0.22), transparent 55%),
-        radial-gradient(ellipse at 80% 80%, rgba(255,143,179,0.18), transparent 55%),
-        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 60%, #EFE4FF 100%);
+      background: linear-gradient(135deg, var(--cream) 0%, var(--pink-light) 100%);
       z-index: 100;
     }
-    .intro-card {
-      background: rgba(255,255,255,0.82);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(205,183,255,0.45);
-      border-radius: 24px;
-      padding: 44px 40px 36px;
-      text-align: center;
-      max-width: 380px;
-      width: 90%;
-      box-shadow: 0 20px 56px rgba(74,32,64,0.12), inset 0 0 24px rgba(205,183,255,0.06);
-      animation: cardFloat 7s ease-in-out infinite;
+    .intro-canvas {
       position: relative;
+      width: 100%; max-width: 420px;
+      display: flex; justify-content: center;
+    }
+    .scrapbook-cover {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 48px 32px;
+      text-align: center;
+      width: 90%;
+      box-shadow: 0 20px 50px rgba(116, 94, 104, 0.1), inset 0 0 0 4px var(--pink-soft);
+      position: relative;
+      animation: cardFloat 6s ease-in-out infinite;
     }
     @keyframes cardFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    .intro-deco { position: absolute; font-size: 1.6rem; opacity: 0.4; pointer-events: none; }
-    .intro-deco.tl { top: -12px; left: 16px; }
-    .intro-deco.br { bottom: -12px; right: 16px; }
-    .intro-for { font-family: 'Caveat', cursive; font-size: 0.95rem; color: var(--blush-mid); margin-bottom: 6px; }
-    .intro-title { font-family: 'Pacifico', cursive; font-size: clamp(1.6rem,6vw,2.4rem); font-weight: 700; letter-spacing: 2px; color: var(--text-dark); line-height: 1.2; margin-bottom: 10px; }
-    .intro-sub { font-family: 'Caveat', cursive; font-size: 1.2rem; color: var(--gold-dark); margin-bottom: 6px; }
-    .intro-from { font-family: 'Nunito', sans-serif; font-size: 0.78rem; color: rgba(58,40,48,0.45); margin-bottom: 28px; }
-    .btn-royal {
-      background: linear-gradient(135deg, var(--rose), #C0354A);
-      border: none; padding: 14px 36px; color: #fff; font-family: 'Pacifico', cursive;
-      font-weight: 700; font-size: 0.9rem; cursor: pointer; border-radius: 50px;
-      box-shadow: 0 8px 24px rgba(232,69,103,0.35); transition: all 0.3s; letter-spacing: 0.5px;
+    .tape-deco {
+      position: absolute; background: rgba(255, 111, 159, 0.3);
+      backdrop-filter: blur(4px);
     }
-    .btn-royal:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 12px 32px rgba(232,69,103,0.5); }
+    .tape-deco.top {
+      width: 100px; height: 24px; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+    }
+    .sticker { position: absolute; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+    .sticker.tl { top: -20px; left: -10px; width: 60px; height: 60px; transform: rotate(-15deg); }
+    .sticker.br { bottom: -15px; right: -10px; width: 50px; height: 50px; transform: rotate(10deg); }
+    
+    .intro-for { font-size: 1.4rem; color: var(--text-soft); margin-bottom: 8px; }
+    .intro-title { font-size: clamp(2rem, 8vw, 2.8rem); color: var(--cherry); line-height: 1.2; margin-bottom: 12px; }
+    .intro-sub { font-size: 1.2rem; color: var(--pink-primary); margin-bottom: 16px; }
+    .intro-from { font-size: 0.95rem; color: var(--text-soft); margin-bottom: 32px; }
 
     /* ═══════════════════════════════════════════
-       3. PIN OVERLAY (on top of intro)
+       3. PIN SECTION
        ═══════════════════════════════════════════ */
     #s-pin {
-      background: rgba(26,0,8,0.97);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 249, 243, 0.85);
+      backdrop-filter: blur(12px);
       z-index: 150;
     }
-    .pin-card {
-      background: rgba(26,15,30,0.68);
-      border: 1px solid rgba(205,183,255,0.25);
-      border-radius: 20px;
+    .pin-modal {
+      background: var(--white);
+      border: 3px solid var(--pink-soft);
+      border-radius: 28px;
       padding: 40px 32px;
-      max-width: 360px;
-      width: 90%;
+      max-width: 380px; width: 90%;
       text-align: center;
+      box-shadow: 0 16px 40px rgba(255, 111, 159, 0.15);
+      position: relative;
     }
-    .pin-icon { font-size: 2.5rem; margin-bottom: 12px; }
-    .pin-title { font-family: 'Pacifico', cursive; font-size: 1.3rem; color: var(--gold); margin-bottom: 6px; }
-    .pin-sub { font-family: 'Caveat', cursive; color: var(--blush); font-size: 1.05rem; margin-bottom: 24px; }
+    .pin-modal::before {
+      content: ''; position: absolute; top: -30px; left: 50%; transform: translateX(-50%);
+      width: 60px; height: 60px; background: var(--pink-primary); border-radius: 50%; z-index: -1;
+    }
+    .pin-icon-wrap {
+      width: 64px; height: 64px; background: var(--white); border-radius: 50%;
+      display: flex; justify-content: center; align-items: center;
+      margin: -70px auto 16px; border: 3px solid var(--pink-soft);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+    }
+    .pin-title { font-size: 1.8rem; color: var(--cherry); margin-bottom: 6px; }
+    .pin-sub { font-size: 1.2rem; color: var(--text-soft); margin-bottom: 24px; }
     .pin-input {
-      width: 100%; padding: 14px; border: 1px solid rgba(205,183,255,0.35);
-      border-radius: 12px; background: rgba(0,0,0,0.4); color: var(--ivory);
-      font-size: 1.8rem; text-align: center; letter-spacing: 10px; font-family: 'Pacifico', cursive;
-      outline: none; margin-bottom: 10px;
+      width: 100%; padding: 16px; border: 2px solid var(--pink-soft);
+      border-radius: 16px; background: var(--pink-light); color: var(--cherry);
+      font-size: 2rem; text-align: center; letter-spacing: 12px; font-family: 'Pacifico', cursive;
+      outline: none; margin-bottom: 12px; transition: border-color 0.2s;
     }
-    .pin-input:focus { border-color: var(--gold); box-shadow: 0 0 12px rgba(205,183,255,0.2); }
+    .pin-input:focus { border-color: var(--pink-primary); background: var(--white); }
     .pin-input.shake { animation: pinShake 0.4s ease; }
-    @keyframes pinShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
-    .pin-error { color: var(--blush-mid); font-size: 0.82rem; min-height: 2.4em; line-height: 1.4; margin-bottom: 4px; }
-    .pin-hint { color: rgba(255,255,255,0.35); font-size: 0.72rem; margin-bottom: 8px; }
-    .pin-attempts { color: rgba(255,255,255,0.25); font-size: 0.68rem; margin-bottom: 16px; }
-    .pin-btn { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); border: none; padding: 11px 36px; color: var(--ivory); font-family: 'Pacifico', cursive; font-size: 0.85rem; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
-    .pin-btn:hover { transform: translateY(-2px); }
-    .pin-cooldown { font-size: 0.8rem; color: var(--blush); margin-top: 10px; }
+    @keyframes pinShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+    .pin-error { color: var(--cherry); font-size: 0.9rem; min-height: 2em; line-height: 1.4; margin-bottom: 4px; font-weight: 600; }
+    .pin-hint { color: var(--text-soft); font-size: 0.85rem; margin-bottom: 8px; }
+    .pin-attempts { color: var(--text-soft); font-size: 0.8rem; margin-bottom: 20px; opacity: 0.7; }
+    .pin-btn { background: var(--butter); color: var(--cherry); box-shadow: 0 4px 16px rgba(255, 231, 163, 0.6); }
+    .pin-btn:hover { background: #ffe082; }
+    .pin-cooldown { font-size: 0.9rem; color: var(--cherry); margin-top: 12px; font-weight: bold; }
 
     /* ═══════════════════════════════════════════
        4. COUNTDOWN
        ═══════════════════════════════════════════ */
     #s-countdown {
-      background:
-        radial-gradient(ellipse at 30% 30%, rgba(255,143,179,0.22), transparent 55%),
-        radial-gradient(ellipse at 70% 70%, rgba(205,183,255,0.22), transparent 55%),
-        linear-gradient(135deg, #FFF0F5 0%, #FFD3E1 50%, #EFE4FF 100%);
-      padding: 40px 20px;
-      z-index: 50;
+      background: linear-gradient(to bottom, var(--cream), var(--pink-light));
+      padding: 40px 20px; z-index: 50;
     }
     .countdown-inner { text-align: center; max-width: 420px; width: 100%; }
-    .countdown-icon { font-size: 3rem; margin-bottom: 16px; animation: hb 2s ease-in-out infinite; }
-    .countdown-title { font-family: 'Pacifico', cursive; font-size: clamp(1.2rem,5vw,1.7rem); color: var(--rose); margin-bottom: 8px; letter-spacing: 1px; }
-    .countdown-sub { font-family: 'Caveat', cursive; color: var(--text-mid); font-size: 1.1rem; margin-bottom: 28px; }
-    .countdown-grid { display: flex; justify-content: center; gap: clamp(8px,3vw,20px); margin-bottom: 24px; }
-    .countdown-box { text-align: center; background: rgba(255,255,255,0.72); border: 1px solid rgba(205,183,255,0.45); border-radius: 12px; padding: 16px 14px 10px; min-width: clamp(56px,14vw,72px); box-shadow: 0 4px 16px rgba(205,183,255,0.15); }
-    .countdown-val { font-family: 'Pacifico', cursive; font-size: clamp(1.6rem,6vw,2.4rem); color: var(--rose); line-height: 1; }
-    .countdown-unit { font-size: 0.58rem; color: var(--text-mid); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
-    .countdown-label { font-family: 'Caveat', cursive; color: var(--text-mid); font-size: 1rem; margin-bottom: 28px; min-height: 1.5em; }
+    .countdown-icon { width: 80px; margin: 0 auto 16px; animation: heartPulse 2s infinite ease-in-out; }
+    .countdown-title { font-size: clamp(1.8rem,5vw,2.2rem); color: var(--cherry); margin-bottom: 8px; }
+    .countdown-sub { font-size: 1.4rem; color: var(--pink-primary); margin-bottom: 32px; }
+    .countdown-badges {
+      display: flex; justify-content: center; gap: clamp(10px, 3vw, 20px); margin-bottom: 36px;
+    }
+    .badge-item {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 16px 10px 12px;
+      min-width: clamp(64px, 16vw, 80px);
+      box-shadow: 0 8px 24px rgba(255, 111, 159, 0.15);
+      position: relative;
+    }
+    .badge-item::before {
+      content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+      width: 30px; height: 12px; background: rgba(255,111,159,0.2); border-radius: 6px;
+    }
+    .badge-num { font-size: clamp(2rem, 6vw, 2.8rem); color: var(--cherry); line-height: 1; }
+    .badge-label { font-size: 0.75rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 8px; font-weight: 700; }
+    .countdown-label { font-size: 1.2rem; color: var(--text-main); margin-bottom: 32px; min-height: 1.5em; }
 
     /* ═══════════════════════════════════════════
        5. SCRAPBOOK PEMBUKA
        ═══════════════════════════════════════════ */
     #s-scrapbook-open {
-      background:
-        radial-gradient(ellipse at 30% 40%, rgba(255,232,163,0.3), transparent 60%),
-        radial-gradient(ellipse at 70% 60%, rgba(255,143,179,0.18), transparent 60%),
-        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 100%);
-      padding: 40px 20px;
-      z-index: 50;
+      background: var(--mint);
+      background-image: radial-gradient(rgba(255,255,255,0.4) 2px, transparent 2px);
+      background-size: 24px 24px;
+      padding: 40px 20px; z-index: 50;
     }
-    .scrap-open-inner { text-align: center; max-width: 360px; }
-    .scrap-open-deco { font-size: 3rem; margin-bottom: 14px; }
-    .scrap-open-title { font-family: 'Pacifico', cursive; font-size: clamp(1.5rem,5vw,2.2rem); color: var(--burgundy); margin-bottom: 10px; }
-    .scrap-open-names { font-family: 'Caveat', cursive; font-size: 1.4rem; color: var(--burgundy-mid); margin-bottom: 24px; }
+    .paper-sheet {
+      background: var(--white);
+      padding: 48px 32px;
+      border-radius: 8px 24px 8px 24px;
+      max-width: 360px; width: 90%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 16px 32px rgba(0,0,0,0.08);
+      transform: rotate(-2deg);
+    }
+    .paper-sheet .tape-deco.top { width: 120px; transform: translateX(-50%) rotate(3deg); background: rgba(255, 231, 163, 0.8); top: -12px; }
+    .scrap-open-deco { width: 64px; margin: 0 auto 16px; }
+    .scrap-open-title { font-size: 2.2rem; color: var(--cherry); margin-bottom: 12px; line-height: 1.2; }
+    .scrap-open-names { font-size: 1.6rem; color: var(--text-main); margin-bottom: 32px; }
+    .doodle-arrow { width: 40px; position: absolute; bottom: 20px; right: 30px; transform: rotate(15deg); }
 
     /* ═══════════════════════════════════════════
-       6 & 7. SCRAPBOOK HALAMAN (Flip Book)
+       6 & 7. SCRAPBOOK HALAMAN
        ═══════════════════════════════════════════ */
     #s-scrapbook {
-      background:
-        radial-gradient(ellipse at 20% 30%, rgba(255,143,179,0.12), transparent 50%),
-        radial-gradient(ellipse at 80% 70%, rgba(205,183,255,0.1), transparent 50%),
-        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 100%);
+      background: var(--cream);
+      padding: clamp(40px,8vw,60px) 20px clamp(90px,15vw,110px);
       z-index: 50;
     }
-    .scrapbook-wrap { position: relative; width: clamp(280px,88vw,380px); height: clamp(440px,80vh,570px); perspective: 2000px; }
+    .scrapbook-wrap {
+      position: relative; width: clamp(300px, 90vw, 400px); height: clamp(500px, 75vh, 650px);
+      perspective: 2000px;
+    }
     .scrap-page {
       position: absolute; inset: 0;
-      background-color: var(--ivory);
-      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23fce4ec' fill-opacity='0.12' d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4z'/%3E%3C/svg%3E");
-      border-radius: 6px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.14), inset 0 0 0 1px rgba(255,255,255,0.6);
-      padding: clamp(14px,4vw,22px);
+      background-color: var(--white);
+      background-image: repeating-linear-gradient(transparent, transparent 31px, var(--pink-soft) 32px);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(0,0,0,0.05);
+      padding: 24px;
       display: flex; flex-direction: column;
       backface-visibility: hidden;
       transform-origin: left center;
-      transition: transform 0.9s cubic-bezier(0.645,0.045,0.355,1);
+      transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
     }
     .scrap-page.page1 { z-index: 2; }
     .scrap-page.page2 { z-index: 1; }
     .scrap-page.flipped { transform: rotateY(-180deg); }
-    .page-title { font-family: 'Caveat', cursive; font-size: clamp(1.3rem,5vw,1.8rem); color: var(--text-dark); text-align: center; margin-bottom: clamp(8px,2vw,14px); }
-    .photo-grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(6px,2vw,10px); flex: 1; }
+    .page-title { font-size: clamp(1.8rem, 6vw, 2.2rem); color: var(--cherry); text-align: center; margin-bottom: 16px; background: var(--white); padding: 0 10px; display: inline-block; align-self: center; border-radius: 8px; }
+    
+    /* Layout S6 */
+    .layout-s6 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+    .layout-s6 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 85%; margin: 0 auto; transform: rotate(-2deg); }
+    
+    /* Layout S7 */
+    .layout-s7 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; position: relative; padding-bottom: 20px; }
+    .layout-s7 .polaroid { position: relative; }
+    .layout-s7 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 90%; margin: 0 auto; transform: rotate(3deg); z-index: 2; }
+    .layout-s7 .polaroid:nth-child(2) { margin-top: -40px; transform: rotate(-5deg); z-index: 3; }
+    .layout-s7 .polaroid:nth-child(3) { margin-top: -20px; transform: rotate(4deg); z-index: 1; }
+    .layout-s7 .polaroid:nth-child(4) { grid-column: 1 / 3; width: 75%; margin-left: 20%; margin-top: -50px; transform: rotate(-3deg); z-index: 4; }
+
     .polaroid {
-      background: #fff; padding: 6px 6px 24px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12), 0 1px 4px rgba(0,0,0,0.08);
-      transform: rotate(var(--rot)); transition: transform 0.3s;
-      position: relative; cursor: pointer;
+      background: var(--white); padding: 8px 8px 32px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      transform: rotate(var(--rot)); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative; cursor: pointer; border: 1px solid rgba(0,0,0,0.03);
     }
-    .polaroid:hover { transform: scale(1.08) rotate(0deg) !important; z-index: 10; }
-    .polaroid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; }
-    .polaroid-placeholder { width: 100%; aspect-ratio: 3/4; background: linear-gradient(135deg, var(--ivory-warm), var(--ivory-deep)); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; opacity: 0.5; }
-    .page-caption { font-family: 'Nunito', sans-serif; font-style: italic; font-size: clamp(0.72rem,2.2vw,0.88rem); color: var(--text-mid); text-align: center; line-height: 1.5; margin-top: clamp(6px,1.5vw,10px); padding: 0 4px; }
-    .tape { position: absolute; background: rgba(205,183,255,0.45); border-radius: 2px; }
-    .tape.h { height: 16px; width: 48px; }
-    .tape.v { height: 48px; width: 16px; }
+    .polaroid:hover { transform: scale(1.08) rotate(0deg) !important; z-index: 10; box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
+    .polaroid img { width: 100%; aspect-ratio: 3/4; object-fit: cover; display: block; border-radius: 2px; }
+    .polaroid-placeholder { width: 100%; aspect-ratio: 3/4; background: linear-gradient(135deg, var(--pink-soft), var(--pink-light)); display: flex; align-items: center; justify-content: center; opacity: 0.8; }
+    
+    .tape { position: absolute; background: rgba(255, 111, 159, 0.4); border-radius: 2px; backdrop-filter: blur(2px); z-index: 2; }
+    .tape.h { height: 20px; width: 60px; top: -10px; left: 50%; transform: translateX(-50%) rotate(var(--rot)); }
+    
+    .page-caption { font-size: 1.3rem; color: var(--text-main); text-align: center; line-height: 1.4; margin-top: 16px; padding: 12px; background: rgba(255,255,255,0.8); border-radius: 12px; }
+    
     .scrap-nav-btn {
-      position: absolute; bottom: -52px; left: 50%; transform: translateX(-50%);
-      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-mid));
-      color: var(--ivory); border: none; border-radius: 50%; width: 44px; height: 44px;
-      font-size: 1.2rem; cursor: pointer; box-shadow: 0 6px 16px rgba(74,32,64,0.35); transition: all 0.3s;
+      position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+      background: var(--pink-primary);
+      color: var(--white); border: none; border-radius: 50%; width: 56px; height: 56px;
+      font-size: 1.5rem; cursor: pointer; box-shadow: 0 8px 24px rgba(255, 111, 159, 0.4); transition: all 0.3s;
+      display: flex; justify-content: center; align-items: center; z-index: 100;
     }
     .scrap-nav-btn:hover { transform: translateX(-50%) scale(1.1); }
-    .scrap-hint { position: absolute; bottom: -88px; width: 100%; text-align: center; font-family: 'Caveat', cursive; color: var(--burgundy-mid); font-size: 0.95rem; opacity: 0.7; }
+    .scrap-hint { position: fixed; bottom: 12px; width: 100%; text-align: center; font-size: 1.2rem; color: var(--text-soft); z-index: 100; left: 0; }
 
     /* ═══════════════════════════════════════════
        8. TIMELINE
        ═══════════════════════════════════════════ */
     #s-timeline {
-      background:
-        radial-gradient(ellipse at 20% 20%, rgba(205,183,255,0.09), transparent 50%),
-        linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
-      padding: 50px 20px 110px;
-      z-index: 50;
-      align-items: flex-start;
+      background: var(--pink-light);
+      padding: 60px 20px 120px;
+      z-index: 50; align-items: flex-start;
     }
-    .tl-header { text-align: center; margin-bottom: 32px; width: 100%; }
-    .tl-header-icon { font-size: 2rem; margin-bottom: 8px; }
-    .tl-header-title { font-family: 'Pacifico', cursive; font-size: clamp(1.2rem,4vw,1.6rem); color: var(--gold); margin-bottom: 6px; letter-spacing: 1px; }
-    .tl-header-sub { font-family: 'Caveat', cursive; color: var(--blush); font-size: 1rem; }
-    .timeline-list { width: 100%; max-width: 480px; margin: 0 auto; padding-left: 32px; position: relative; }
-    .timeline-list::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 1px; background: linear-gradient(to bottom, var(--gold), var(--blush-mid), var(--gold)); opacity: 0.3; }
-    .tl-item { display: flex; gap: 14px; margin-bottom: 28px; animation: tlIn 0.5s ease both; }
-    @keyframes tlIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
-    .tl-dot { flex-shrink: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px rgba(205,183,255,0.6); position: relative; z-index: 1; left: -27px; top: 4px; margin-right: -12px; }
-    .tl-content { flex: 1; min-width: 0; }
-    .tl-date { font-family: 'Pacifico', cursive; font-size: 0.65rem; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 3px; }
-    .tl-title { font-family: 'Nunito', sans-serif; font-size: 1rem; color: var(--ivory); font-weight: 600; margin-bottom: 4px; }
-    .tl-story { font-size: 0.85rem; color: rgba(255,255,255,0.6); line-height: 1.6; }
+    .tl-header { text-align: center; margin-bottom: 40px; width: 100%; }
+    .tl-header-icon { width: 64px; margin: 0 auto 12px; }
+    .tl-header-title { font-size: clamp(2rem, 6vw, 2.4rem); color: var(--cherry); margin-bottom: 8px; }
+    .tl-header-sub { font-size: 1.4rem; color: var(--pink-primary); }
+    
+    .timeline-list { width: 100%; max-width: 440px; margin: 0 auto; position: relative; display: flex; flex-direction: column; gap: 32px; }
+    .timeline-list::before {
+      content: ''; position: absolute; left: 24px; top: 16px; bottom: 16px;
+      width: 4px; background: var(--pink-soft); border-radius: 4px;
+    }
+    .tl-item { display: flex; gap: 20px; animation: tlIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; position: relative; }
+    @keyframes tlIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: none; } }
+    .tl-dot {
+      width: 32px; height: 32px; background: var(--pink-primary); border: 4px solid var(--white);
+      border-radius: 50%; flex-shrink: 0; z-index: 1; margin-left: 10px;
+      display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 12px rgba(255, 111, 159, 0.3);
+    }
+    .tl-content {
+      background: var(--white); padding: 20px; border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06); position: relative; flex: 1; min-width: 0;
+      border: 2px solid var(--pink-soft);
+    }
+    .tl-content::before {
+      content: ''; position: absolute; left: -10px; top: 16px;
+      width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 10px solid var(--pink-soft);
+    }
+    .tl-content::after {
+      content: ''; position: absolute; left: -7px; top: 16px;
+      width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 10px solid var(--white);
+    }
+    .tl-date { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.8rem; color: var(--pink-primary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+    .tl-title { font-size: 1.6rem; color: var(--cherry); margin-bottom: 8px; line-height: 1.2; }
+    .tl-story { font-size: 1rem; color: var(--text-main); line-height: 1.6; }
 
     /* ═══════════════════════════════════════════
        9. SURAT CINTA
        ═══════════════════════════════════════════ */
     #s-love-letter {
-      background:
-        radial-gradient(ellipse at center, rgba(255,143,179,0.14), transparent 65%),
-        linear-gradient(135deg, #FFF8F2 0%, #FFF0F5 100%);
-      padding: 50px 20px 110px;
+      background: var(--cream);
+      padding: 60px 20px 120px;
       z-index: 50;
     }
     .letter-card {
-      background: linear-gradient(135deg, #FFFFFF, #FFF0F5);
-      border: 1px solid rgba(205,183,255,0.4);
-      border-radius: 4px;
-      padding: 36px 28px;
-      max-width: 440px;
-      width: 100%;
-      box-shadow: 0 12px 36px rgba(74,32,64,0.1), 0 0 0 6px rgba(255,255,255,0.6);
+      background: var(--white);
+      border-radius: 8px;
+      padding: 48px 32px 40px;
+      max-width: 460px; width: 100%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.08);
       position: relative;
       text-align: center;
+      background-image: repeating-linear-gradient(transparent, transparent 31px, var(--pink-soft) 32px);
+      border: 1px solid var(--pink-soft);
     }
-    .letter-card::before { content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 60px; height: 16px; background: rgba(205,183,255,0.45); border-radius: 2px; }
-    .letter-icon { font-size: 2.4rem; margin-bottom: 12px; }
-    .letter-title { font-family: 'Caveat', cursive; font-size: clamp(1.3rem,4vw,1.7rem); color: var(--burgundy); margin-bottom: 20px; }
-    .letter-divider { width: 48px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); margin: 0 auto 20px; }
-    .letter-body { font-family: 'Nunito', sans-serif; font-style: italic; font-size: clamp(0.9rem,2.8vw,1.05rem); color: var(--text-dark); line-height: 1.85; white-space: pre-wrap; word-break: break-word; text-align: left; }
-    .letter-from { font-family: 'Caveat', cursive; font-size: 1.1rem; color: var(--burgundy-mid); margin-top: 20px; text-align: right; }
+    .letter-card::before {
+      content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 24px; background: rgba(255, 111, 159, 0.3); border-radius: 4px; backdrop-filter: blur(4px);
+    }
+    .letter-icon { width: 64px; margin: 0 auto 20px; }
+    .letter-title { font-size: clamp(2rem, 6vw, 2.4rem); color: var(--cherry); margin-bottom: 24px; line-height: 1.2; background: var(--white); display: inline-block; padding: 0 12px; border-radius: 8px; }
+    .letter-body { font-size: 1.05rem; color: var(--text-main); line-height: 2; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 32px; font-weight: 600; }
+    .letter-from { font-size: 1.8rem; color: var(--pink-primary); text-align: right; margin-top: 20px; }
 
     /* ═══════════════════════════════════════════
        10. PILIHAN AKTIVITAS
        ═══════════════════════════════════════════ */
     #s-activity {
-      background:
-        radial-gradient(ellipse at 60% 40%, rgba(74,32,64,0.45), transparent 60%),
-        linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
-      padding: 40px 20px;
-      z-index: 50;
+      background: var(--lavender-light);
+      background-image: radial-gradient(rgba(205,183,255,0.4) 2px, transparent 2px);
+      background-size: 24px 24px;
+      padding: 60px 20px; z-index: 50;
     }
-    .activity-inner { text-align: center; max-width: 420px; width: 100%; }
-    .activity-icon { font-size: 2.8rem; margin-bottom: 12px; }
-    .activity-title { font-family: 'Pacifico', cursive; font-size: clamp(1.1rem,4vw,1.5rem); color: var(--gold); margin-bottom: 6px; letter-spacing: 0.5px; }
-    .activity-sub { font-family: 'Caveat', cursive; color: var(--blush); font-size: 1rem; margin-bottom: 28px; }
-    .activity-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+    .activity-inner { text-align: center; max-width: 440px; width: 100%; }
+    .activity-icon { width: 72px; margin: 0 auto 16px; }
+    .activity-title { font-size: clamp(2rem, 6vw, 2.4rem); color: var(--text-main); margin-bottom: 12px; }
+    .activity-sub { font-size: 1.4rem; color: var(--text-soft); margin-bottom: 36px; }
+    
+    .activity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
     .activity-btn {
-      background: rgba(74,32,64,0.45); border: 1px solid rgba(205,183,255,0.35);
-      border-radius: 50px; padding: 11px 20px; color: var(--gold); font-family: 'Pacifico', cursive;
-      font-size: 0.82rem; cursor: pointer; transition: all 0.3s; min-width: 110px;
+      background: var(--white); border: 2px solid var(--lavender);
+      border-radius: 20px; padding: 24px 12px; color: var(--text-main);
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem;
+      cursor: pointer; transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 0 var(--lavender);
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
-    .activity-btn:hover, .activity-btn:focus { background: rgba(205,183,255,0.2); border-color: var(--gold); transform: scale(1.05); outline: none; }
-    .activity-response { font-family: 'Caveat', cursive; font-size: 1.5rem; color: var(--blush); text-align: center; min-height: 2rem; margin-bottom: 16px; }
-    .btn-continue {
-      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
-      border: none; padding: 12px 32px; color: var(--ivory); font-family: 'Pacifico', cursive;
-      font-size: 0.85rem; border-radius: 50px; cursor: pointer; transition: all 0.3s;
-      box-shadow: 0 6px 18px rgba(201,168,76,0.3); display: none;
+    .activity-btn::before {
+      content: ''; display: block; width: 48px; height: 48px;
+      background-size: contain; background-repeat: no-repeat; background-position: center;
     }
-    .btn-continue:hover { transform: translateY(-2px); }
+    /* Provide generic cute SVG icons for up to 4 choices */
+    .activity-btn:nth-child(1)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FF6F9F'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E"); }
+    .activity-btn:nth-child(2)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23CDB7FF'%3E%3Cpath d='M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E"); }
+    .activity-btn:nth-child(3)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23E84567'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z'/%3E%3C/svg%3E"); }
+    .activity-btn:nth-child(4)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23FFD6E3'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E"); }
+    
+    .activity-btn:hover { transform: translateY(-4px); box-shadow: 0 10px 0 var(--pink-primary); border-color: var(--pink-primary); }
+    .activity-btn:active, .activity-btn.selected { transform: translateY(6px); box-shadow: 0 0 0 var(--pink-primary); background: var(--pink-light); }
+    
+    .activity-response { font-size: 1.8rem; color: var(--cherry); text-align: center; min-height: 2.5rem; margin-bottom: 24px; }
+    .btn-continue { display: inline-flex; margin: 0 auto; opacity: 0.5; pointer-events: none; transition: opacity 0.3s; }
+    .btn-continue.active { opacity: 1; pointer-events: auto; }
 
     /* ═══════════════════════════════════════════
        11. UNIVERSE (Three.js 3D scene)
@@ -322,111 +441,106 @@
     #s-universe:active { cursor: grabbing; }
     #u-canvas { width: 100%; height: 100%; display: block; }
     .universe-end-btn {
-      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
-      background: rgba(205,183,255,0.12); backdrop-filter: blur(10px);
-      border: 1px solid rgba(205,183,255,0.3); color: var(--gold);
-      padding: 10px 26px; border-radius: 50px; font-family: 'Pacifico', cursive;
-      font-size: 0.8rem; cursor: pointer; z-index: 20; transition: all 0.3s; white-space: nowrap;
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(12px);
+      border: 2px solid rgba(255, 255, 255, 0.4); color: var(--white);
+      padding: 14px 32px; border-radius: 99px; font-family: 'Pacifico', cursive;
+      font-size: 1.1rem; cursor: pointer; z-index: 20; transition: all 0.3s; white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
     }
-    .universe-end-btn:hover { background: rgba(205,183,255,0.25); }
+    .universe-end-btn:hover { background: rgba(255, 255, 255, 0.4); transform: translateX(-50%) scale(1.05); }
     .universe-fallback {
       position: absolute; inset: 0; display: flex; flex-direction: column;
       align-items: center; justify-content: center; text-align: center; padding: 40px;
-      background: linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
+      background: var(--text-main);
     }
-    .universe-fallback-heart { font-size: 4rem; margin-bottom: 16px; animation: hb 1.5s ease-in-out infinite; }
-    .universe-fallback-title { font-family: 'Pacifico', cursive; font-size: clamp(1.4rem,5vw,2rem); color: var(--gold); margin-bottom: 12px; }
-    .universe-fallback-msg { font-family: 'Nunito', sans-serif; font-style: italic; color: rgba(255,255,255,0.85); font-size: 1rem; line-height: 1.7; max-width: 360px; margin-bottom: 28px; }
+    .universe-fallback-heart { width: 80px; margin-bottom: 20px; animation: heartPulse 1.5s infinite; }
+    .universe-fallback-title { font-size: clamp(2rem,6vw,2.8rem); color: var(--pink-soft); margin-bottom: 16px; }
+    .universe-fallback-msg { font-size: 1.1rem; color: var(--white); line-height: 1.8; max-width: 400px; margin-bottom: 32px; }
 
     /* ═══════════════════════════════════════════
        12. ENDING
        ═══════════════════════════════════════════ */
     #s-ending {
-      background:
-        radial-gradient(ellipse at 30% 30%, rgba(205,183,255,0.12), transparent 55%),
-        radial-gradient(ellipse at 70% 70%, rgba(255,143,179,0.12), transparent 55%),
-        linear-gradient(160deg, #2C1A28 0%, #1A0F1E 100%);
-      padding: 40px 20px;
-      z-index: 200;
+      background: var(--pink-light);
+      padding: 40px 20px; z-index: 200;
     }
     .ending-card {
-      background: rgba(26,15,30,0.65); backdrop-filter: blur(16px);
-      border: 1px solid rgba(205,183,255,0.22); border-radius: 20px;
-      padding: 44px 32px; max-width: 420px; width: 100%; text-align: center;
-      animation: endingIn 0.8s cubic-bezier(0.4,0,0.2,1) both;
+      background: var(--white);
+      border-radius: 24px;
+      padding: 48px 32px; max-width: 420px; width: 100%; text-align: center;
+      animation: endingIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      box-shadow: 0 20px 50px rgba(255, 111, 159, 0.15), inset 0 0 0 4px var(--pink-soft);
+      position: relative;
     }
-    @keyframes endingIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-    .ending-icon { font-size: 2.8rem; margin-bottom: 16px; display: block; animation: hb 2s ease-in-out infinite; }
-    .ending-for { font-family: 'Caveat', cursive; font-size: 0.95rem; color: var(--blush); margin-bottom: 4px; }
-    .ending-name { font-family: 'Pacifico', cursive; font-size: clamp(1.4rem,5vw,1.8rem); color: var(--gold); margin-bottom: 20px; letter-spacing: 1px; }
-    .ending-msg { font-family: 'Nunito', sans-serif; font-style: italic; font-size: clamp(0.88rem,2.8vw,1rem); color: rgba(255,255,255,0.88); line-height: 1.8; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 16px; }
-    .ending-from { font-family: 'Caveat', cursive; font-size: 1.1rem; color: rgba(255,255,255,0.45); margin-bottom: 28px; text-align: right; }
-    .ending-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+    @keyframes endingIn { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: none; } }
+    .ending-icon { width: 80px; margin: 0 auto 20px; display: block; animation: heartPulse 2s infinite ease-in-out; }
+    .ending-for { font-size: 1.4rem; color: var(--text-soft); margin-bottom: 8px; }
+    .ending-name { font-size: clamp(2rem,6vw,2.6rem); color: var(--cherry); margin-bottom: 24px; line-height: 1.2; }
+    .ending-msg { font-size: 1.1rem; color: var(--text-main); line-height: 1.8; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 24px; font-weight: 600; }
+    .ending-from { font-size: 1.6rem; color: var(--pink-primary); margin-bottom: 32px; text-align: right; }
+    .ending-actions { display: flex; flex-direction: column; gap: 16px; align-items: center; }
 
     /* ═══════════════════════════════════════════
-       13. WHATSAPP BUTTON (part of ending)
+       13. WHATSAPP BUTTON
        ═══════════════════════════════════════════ */
     .wa-btn {
-      display: inline-flex; align-items: center; gap: 8px;
+      display: inline-flex; align-items: center; gap: 10px;
       background: #25d366; color: #fff; text-decoration: none;
-      padding: 12px 26px; border-radius: 50px; font-family: 'Pacifico', cursive;
-      font-size: 0.8rem; box-shadow: 0 4px 12px rgba(37,211,102,0.3);
-      transition: all 0.3s;
+      padding: 16px 32px; border-radius: 99px; font-family: 'Nunito', sans-serif; font-weight: 800;
+      font-size: 1rem; box-shadow: 0 8px 24px rgba(37,211,102,0.4);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .wa-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(37,211,102,0.5); }
+    .wa-btn svg { width: 24px; height: 24px; fill: currentColor; }
+    .wa-btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 32px rgba(37,211,102,0.6); }
     .replay-btn {
-      background: transparent; border: 1px solid rgba(255,255,255,0.15);
-      color: rgba(255,255,255,0.4); padding: 9px 22px; border-radius: 50px;
-      font-family: 'Nunito', sans-serif; font-size: 0.78rem; cursor: pointer; transition: all 0.3s;
+      background: transparent; border: 2px solid var(--pink-soft);
+      color: var(--text-soft); padding: 12px 28px; border-radius: 99px;
+      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s;
     }
-    .replay-btn:hover { border-color: rgba(255,255,255,0.35); color: rgba(255,255,255,0.75); }
+    .replay-btn:hover { border-color: var(--pink-primary); color: var(--pink-primary); background: var(--pink-light); }
 
     /* ═══════════════════════════════════════════
        FLOATING MUTE BUTTON
        ═══════════════════════════════════════════ */
     #mute-btn {
-      position: fixed; top: 14px; right: 14px;
-      width: 38px; height: 38px; border-radius: 50%;
-      background: rgba(0,0,0,0.4); backdrop-filter: blur(8px);
-      color: var(--ivory); font-size: 1rem; border: 1px solid rgba(255,255,255,0.12);
+      position: fixed; top: 20px; right: 20px;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--white);
+      color: var(--pink-primary); border: 2px solid var(--pink-soft);
       cursor: pointer; z-index: 500; display: none; align-items: center; justify-content: center;
-      transition: background 0.2s;
+      transition: all 0.3s; box-shadow: 0 4px 12px rgba(255, 111, 159, 0.2);
     }
     #mute-btn.visible { display: flex; }
-    #mute-btn:hover { background: rgba(0,0,0,0.6); }
-
-    /* ═══════════════════════════════════════════
-       CURSOR TRAIL
-       ═══════════════════════════════════════════ */
-    .trail { position: fixed; pointer-events: none; z-index: 9998; font-size: 1.3rem; animation: trailFade 1s ease-out forwards; }
-    @keyframes trailFade { to { opacity: 0; transform: translateY(-30px) scale(0.4); } }
+    #mute-btn:hover { transform: scale(1.1); box-shadow: 0 8px 20px rgba(255, 111, 159, 0.4); border-color: var(--pink-primary); }
 
     /* ═══════════════════════════════════════════
        TRANSITION OVERLAY
        ═══════════════════════════════════════════ */
     #overlay {
-      position: fixed; inset: 0; background: var(--burgundy-deep);
-      z-index: 999; pointer-events: none; opacity: 0; transition: opacity 0.8s;
+      position: fixed; inset: 0; background: var(--pink-light);
+      z-index: 999; pointer-events: none; opacity: 0; transition: opacity 0.6s;
       display: grid; place-items: center;
     }
     #overlay.active { opacity: 1; pointer-events: auto; }
-    .overlay-text { font-family: 'Pacifico', cursive; font-size: 1.1rem; color: var(--gold-light); letter-spacing: 3px; animation: pulseText 2s infinite; text-align: center; padding: 0 20px; }
-    @keyframes pulseText { 0%,100% { opacity: 0.7; } 50% { opacity: 1; text-shadow: 0 0 20px rgba(201,168,76,0.8); } }
+    .overlay-text { font-size: 2.2rem; color: var(--cherry); animation: pulseText 1.5s infinite; text-align: center; padding: 0 20px; }
+    @keyframes pulseText { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
 
     /* ═══════════════════════════════════════════
        SHARED BOTTOM NAV BUTTON
        ═══════════════════════════════════════════ */
-    .nav-bottom { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 90; }
+    .nav-bottom { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); z-index: 90; }
 
     /* ═══════════════════════════════════════════
        RESPONSIVE
        ═══════════════════════════════════════════ */
     @media (max-width: 360px) {
-      .intro-card { padding: 32px 24px 28px; }
-      .pin-card { padding: 28px 20px; }
-      .letter-card { padding: 24px 18px; }
-      .ending-card { padding: 32px 20px; }
-      .countdown-box { min-width: 50px; padding: 12px 10px 8px; }
+      .scrapbook-cover { padding: 40px 24px; }
+      .pin-modal { padding: 32px 20px; }
+      .letter-card { padding: 36px 20px 32px; }
+      .ending-card { padding: 40px 20px; }
+      .badge-item { min-width: 56px; padding: 12px 8px 10px; }
+      .badge-num { font-size: 1.8rem; }
     }
 
     /* ═══════════════════════════════════════════
@@ -443,140 +557,173 @@
 </head>
 <body>
 
+<!-- SVG ICONS -->
+<svg style="display:none;">
+  <defs>
+    <symbol id="icon-heart" viewBox="0 0 24 24">
+      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+    </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <path d="M12 17a2 2 0 100-4 2 2 0 000 4z"/><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10z"/>
+    </symbol>
+    <symbol id="icon-envelope" viewBox="0 0 24 24">
+      <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+    </symbol>
+    <symbol id="icon-music" viewBox="0 0 24 24">
+      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </symbol>
+    <symbol id="icon-music-off" viewBox="0 0 24 24">
+      <path d="M4.27 3L3 4.27l9 9v.28c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4v-1.73L19.73 21 21 19.73 4.27 3zM14 7h4V3h-6v5.18l2 2z"/>
+    </symbol>
+    <symbol id="icon-wa" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 00-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
+    </symbol>
+  </defs>
+</svg>
+
 <!-- TRANSITION OVERLAY -->
-<div id="overlay"><div class="overlay-text" id="overlay-text">MENUJU KENANGAN...</div></div>
+<div id="overlay"><div class="overlay-text title-font" id="overlay-text">MENUJU KENANGAN...</div></div>
 
 <!-- MUTE BUTTON -->
 <button id="mute-btn" aria-label="Mute/Unmute">
-  <svg id="icon-music" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-  <svg id="icon-music-off" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" style="display:none"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+  <svg id="icon-music-on" class="music-on" fill="currentColor" width="24" height="24"><use href="#icon-music"></use></svg>
+  <svg id="icon-music-off-svg" class="music-off" fill="currentColor" width="24" height="24" style="display:none"><use href="#icon-music-off"></use></svg>
 </button>
 
 <!-- AUDIO -->
 <audio id="bg-music" loop></audio>
 
 <!-- ── SECTION 1: LOADING ────────────────────────── -->
-<div id="s-loading" class="section active">
+<div id="s-loading" class="section active bg-pattern-dot">
   <div class="loading-inner">
-    <div class="loading-heart">💝</div>
-    <div class="loading-text">Menyiapkan sesuatu yang spesial...</div>
+    <div class="loading-heart"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+    <div class="loading-text accent-font">Menyiapkan sesuatu yang spesial...</div>
     <div class="loading-dots"><span></span><span></span><span></span></div>
   </div>
 </div>
 
 <!-- ── SECTION 2: INTRO ──────────────────────────── -->
 <div id="s-intro" class="section">
-  <div class="intro-card">
-    <div class="intro-deco tl">✨</div>
-    <div class="intro-deco br">🌹</div>
-    <div class="intro-for" id="intro-for"></div>
-    <h1 class="intro-title" id="intro-title">ROYAL LOVE</h1>
-    <p class="intro-sub" id="intro-sub">Spesial buat kamu</p>
-    <p class="intro-from" id="intro-from"></p>
-    <button class="btn-royal" id="btn-enter">BUKA HADIAHNYA 🎁</button>
+  <div class="intro-canvas">
+    <div class="scrapbook-cover">
+      <div class="tape-deco top"></div>
+      <div class="sparkle-deco sticker tl"><svg fill="var(--butter)" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg></div>
+      <div class="sticker br"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+      
+      <div class="intro-for accent-font" id="intro-for"></div>
+      <h1 class="intro-title title-font" id="intro-title">CINTA KITA</h1>
+      <p class="intro-sub accent-font" id="intro-sub">Spesial buat kamu</p>
+      <p class="intro-from accent-font" id="intro-from"></p>
+      <button class="btn-primary" id="btn-enter">BUKA HADIAHNYA 🎁</button>
+    </div>
   </div>
 </div>
 
 <!-- ── SECTION 3: PIN ────────────────────────────── -->
-<div id="s-pin" class="section">
-  <div class="pin-card">
-    <div class="pin-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40" style="color:var(--gold)"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg></div>
-    <div class="pin-title">Masukkan PIN</div>
-    <div class="pin-sub" id="pin-sub">Khusus untuk kamu</div>
+<div id="s-pin" class="section bg-pattern-notebook">
+  <div class="pin-modal">
+    <div class="pin-icon-wrap"><svg fill="var(--pink-primary)" width="32" height="32"><use href="#icon-lock"></use></svg></div>
+    <h2 class="pin-title title-font">Masukkan PIN</h2>
+    <p class="pin-sub accent-font" id="pin-sub">Khusus untuk kamu</p>
     <input type="password" id="pin-input" class="pin-input" maxlength="10" placeholder="····" autocomplete="off" inputmode="numeric" aria-label="PIN">
     <div class="pin-error" id="pin-error" role="alert" aria-live="polite"></div>
-    <div class="pin-hint" id="pin-hint-text"></div>
-    <div class="pin-attempts" id="pin-attempts-text"></div>
-    <button class="pin-btn" id="pin-submit">Buka 💝</button>
-    <div class="pin-cooldown" id="pin-cooldown" style="display:none"></div>
+    <div class="pin-hint accent-font" id="pin-hint-text"></div>
+    <div class="pin-attempts accent-font" id="pin-attempts-text"></div>
+    <button class="btn-primary pin-btn" id="pin-submit">Buka 💝</button>
+    <div class="pin-cooldown accent-font" id="pin-cooldown" style="display:none"></div>
   </div>
 </div>
 
 <!-- ── SECTION 4: COUNTDOWN ─────────────────────── -->
 <div id="s-countdown" class="section">
   <div class="countdown-inner">
-    <div class="countdown-icon">💖</div>
-    <div class="countdown-title" id="cd-title">Hari Spesial Kita</div>
-    <div class="countdown-sub" id="cd-sub">Menghitung waktu...</div>
-    <div class="countdown-grid" id="cd-grid">
-      <div class="countdown-box"><div class="countdown-val" id="cd-d">0</div><div class="countdown-unit">Hari</div></div>
-      <div class="countdown-box"><div class="countdown-val" id="cd-h">0</div><div class="countdown-unit">Jam</div></div>
-      <div class="countdown-box"><div class="countdown-val" id="cd-m">0</div><div class="countdown-unit">Menit</div></div>
-      <div class="countdown-box"><div class="countdown-val" id="cd-s">0</div><div class="countdown-unit">Detik</div></div>
+    <div class="countdown-icon"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+    <h2 class="countdown-title title-font" id="cd-title">Hari Spesial Kita</h2>
+    <p class="countdown-sub accent-font" id="cd-sub">Menghitung waktu...</p>
+    <div class="countdown-badges" id="cd-grid">
+      <div class="badge-item"><div class="badge-num title-font" id="cd-d">0</div><div class="badge-label">Hari</div></div>
+      <div class="badge-item"><div class="badge-num title-font" id="cd-h">0</div><div class="badge-label">Jam</div></div>
+      <div class="badge-item"><div class="badge-num title-font" id="cd-m">0</div><div class="badge-label">Menit</div></div>
+      <div class="badge-item"><div class="badge-num title-font" id="cd-s">0</div><div class="badge-label">Detik</div></div>
     </div>
-    <div class="countdown-label" id="cd-label"></div>
+    <div class="countdown-label accent-font" id="cd-label"></div>
     <div class="nav-bottom">
-      <button class="btn-royal" id="btn-from-countdown">Lihat Kenangan Kita 📖</button>
+      <button class="btn-primary" id="btn-from-countdown">Lihat Kenangan Kita 📖</button>
     </div>
   </div>
 </div>
 
 <!-- ── SECTION 5: SCRAPBOOK PEMBUKA ─────────────── -->
 <div id="s-scrapbook-open" class="section">
-  <div class="scrap-open-inner">
-    <div class="scrap-open-deco">📖</div>
-    <h2 class="scrap-open-title" id="scrap-open-title">Kenangan Kita</h2>
-    <p class="scrap-open-names" id="scrap-open-names"></p>
-    <button class="btn-royal" style="background:linear-gradient(135deg,var(--burgundy),var(--burgundy-mid))" id="btn-open-scrapbook">Buka Kenangan 💕</button>
+  <div class="paper-sheet">
+    <div class="tape-deco top"></div>
+    <div class="scrap-open-deco"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-book"></use></svg></div>
+    <h2 class="scrap-open-title title-font" id="scrap-open-title">Kenangan Kita</h2>
+    <p class="scrap-open-names accent-font" id="scrap-open-names"></p>
+    <div style="margin-top:24px;">
+      <button class="btn-primary" id="btn-open-scrapbook">Buka Kenangan 💕</button>
+    </div>
   </div>
 </div>
 
 <!-- ── SECTION 6 & 7: SCRAPBOOK FLIP BOOK ────────── -->
-<div id="s-scrapbook" class="section" style="padding: clamp(40px,8vw,60px) 20px clamp(90px,15vw,110px);">
+<div id="s-scrapbook" class="section">
   <div class="scrapbook-wrap">
     <div class="scrap-page page1" id="page1">
-      <div class="tape h" style="top:8px;left:50%;transform:translateX(-50%);opacity:0.7;"></div>
-      <div class="page-title" id="page1-title">Kenangan Kita</div>
-      <div class="photo-grid-2x2" id="grid-page1"></div>
-      <div class="page-caption" id="page1-caption"></div>
+      <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 80px;"></div>
+      <h2 class="page-title title-font" id="page1-title">Kenangan Kita</h2>
+      <div class="layout-s6" id="grid-page1"></div>
+      <div class="page-caption accent-font" id="page1-caption"></div>
     </div>
     <div class="scrap-page page2" id="page2">
-      <div class="tape h" style="top:8px;left:50%;transform:translateX(-50%);opacity:0.7;"></div>
-      <div class="page-title" id="page2-title">Selamanya Kita</div>
-      <div class="photo-grid-2x2" id="grid-page2"></div>
-      <div class="page-caption" id="page2-caption"></div>
+      <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(1deg); width: 80px;"></div>
+      <h2 class="page-title title-font" id="page2-title">Selamanya Kita</h2>
+      <div class="layout-s7" id="grid-page2"></div>
+      <div class="page-caption accent-font" id="page2-caption"></div>
     </div>
     <button class="scrap-nav-btn" id="scrap-next" aria-label="Halaman berikutnya">→</button>
-    <div class="scrap-hint" id="scrap-hint">Halaman 1 dari 2</div>
+    <div class="scrap-hint accent-font" id="scrap-hint">Halaman 1 dari 2</div>
   </div>
 </div>
 
 <!-- ── SECTION 8: TIMELINE ───────────────────────── -->
-<div id="s-timeline" class="section">
+<div id="s-timeline" class="section bg-pattern-grid">
   <div class="tl-header">
-    <div class="tl-header-icon">💝</div>
-    <h2 class="tl-header-title">Perjalanan Kita</h2>
-    <p class="tl-header-sub">Setiap momen bersama adalah kenangan indah</p>
+    <div class="tl-header-icon"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+    <h2 class="tl-header-title title-font">Perjalanan Kita</h2>
+    <p class="tl-header-sub accent-font">Setiap momen bersama adalah kenangan indah</p>
   </div>
   <div class="timeline-list" id="timeline-list"></div>
   <div class="nav-bottom">
-    <button class="btn-royal" id="btn-from-timeline">Baca Suratnya 💌</button>
+    <button class="btn-primary" id="btn-from-timeline">Baca Suratnya 💌</button>
   </div>
 </div>
 
 <!-- ── SECTION 9: SURAT CINTA ────────────────────── -->
 <div id="s-love-letter" class="section">
   <div class="letter-card">
-    <div class="letter-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="38" height="38" style="color:var(--rose)"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div>
-    <div class="letter-title" id="letter-title">Untuk Kamu</div>
-    <div class="letter-divider"></div>
+    <div class="letter-icon"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-envelope"></use></svg></div>
+    <h2 class="letter-title title-font" id="letter-title">Untuk Kamu</h2>
     <div class="letter-body" id="letter-body"></div>
-    <div class="letter-from" id="letter-from"></div>
+    <div class="letter-from accent-font" id="letter-from"></div>
   </div>
   <div class="nav-bottom">
-    <button class="btn-royal" style="background:linear-gradient(135deg,var(--burgundy),var(--burgundy-mid))" id="btn-from-letter">Pilih Kegiatan 💑</button>
+    <button class="btn-primary" id="btn-from-letter">Pilih Kegiatan 💑</button>
   </div>
 </div>
 
 <!-- ── SECTION 10: PILIHAN AKTIVITAS ─────────────── -->
 <div id="s-activity" class="section">
   <div class="activity-inner">
-    <div class="activity-icon">💑</div>
-    <h2 class="activity-title">Kamu Mau Kita Ke Mana?</h2>
-    <p class="activity-sub">Pilih salah satu kegiatan buat kita lakukan bareng</p>
+    <div class="activity-icon"><svg fill="var(--text-main)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM8.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm7 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg></div>
+    <h2 class="activity-title title-font">Kamu Mau Kita Ke Mana?</h2>
+    <p class="activity-sub accent-font">Pilih salah satu kegiatan buat kita lakukan bareng</p>
     <div class="activity-grid" id="activity-grid"></div>
-    <p class="activity-response" id="activity-response"></p>
-    <button class="btn-continue" id="btn-to-universe">Masuk Universe 🌌</button>
+    <p class="activity-response accent-font" id="activity-response"></p>
+    <button class="btn-primary btn-continue" id="btn-to-universe">Masuk Universe 🌌</button>
   </div>
 </div>
 
@@ -587,15 +734,17 @@
 </div>
 
 <!-- ── SECTION 12+13: ENDING + WHATSAPP ──────────── -->
-<div id="s-ending" class="section">
+<div id="s-ending" class="section bg-pattern-dot">
   <div class="ending-card">
-    <span class="ending-icon">💖</span>
-    <div class="ending-for">Untuk</div>
-    <div class="ending-name" id="ending-name"></div>
+    <span class="ending-icon"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></span>
+    <div class="ending-for accent-font">Untuk</div>
+    <h2 class="ending-name title-font" id="ending-name"></h2>
     <div class="ending-msg" id="ending-msg"></div>
-    <div class="ending-from" id="ending-from"></div>
+    <div class="ending-from accent-font" id="ending-from"></div>
     <div class="ending-actions">
-      <a class="wa-btn" id="ending-wa" href="#" target="_blank" rel="noopener noreferrer">💬 Balas Pesan Ini</a>
+      <a class="wa-btn" id="ending-wa" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24"><use href="#icon-wa"></use></svg> Balas Pesan Ini
+      </a>
       <button class="replay-btn" id="ending-replay">↩ Ulangi dari Awal</button>
     </div>
   </div>
@@ -716,22 +865,22 @@ function init() {
 function applyConfig() {
   // Intro
   const el = (id) => document.getElementById(id);
-  el('intro-for').textContent  = D.receiverName ? 'Untuk ' + D.receiverName + ' 💕' : '';
-  el('intro-title').textContent = D.mainTitle;
-  el('intro-sub').textContent   = D.subTitle;
-  el('intro-from').textContent  = D.senderName ? 'Dari ' + D.senderName + ' 🌹' : '';
-  el('btn-enter').textContent   = D.btnText;
+  if(el('intro-for')) el('intro-for').textContent  = D.receiverName ? 'Untuk ' + D.receiverName + ' 💕' : '';
+  if(el('intro-title')) el('intro-title').textContent = D.mainTitle;
+  if(el('intro-sub')) el('intro-sub').textContent   = D.subTitle;
+  if(el('intro-from')) el('intro-from').textContent  = D.senderName ? 'Dari ' + D.senderName + ' 🌹' : '';
+  if(el('btn-enter')) el('btn-enter').innerHTML     = D.btnText;
 
   // Scrapbook pembuka
-  el('scrap-open-title').textContent = D.mainTitle;
-  el('scrap-open-names').textContent = D.senderName && D.receiverName
+  if(el('scrap-open-title')) el('scrap-open-title').textContent = D.mainTitle;
+  if(el('scrap-open-names')) el('scrap-open-names').textContent = D.senderName && D.receiverName
     ? D.senderName + ' & ' + D.receiverName : (D.receiverName || '');
 
   // Scrapbook pages
-  el('page1-title').textContent   = D.page1Header;
-  el('page1-caption').textContent = D.page1Caption;
-  el('page2-title').textContent   = D.page2Header;
-  el('page2-caption').textContent = D.page2Caption;
+  if(el('page1-title')) el('page1-title').textContent   = D.page1Header;
+  if(el('page1-caption')) el('page1-caption').textContent = D.page1Caption;
+  if(el('page2-title')) el('page2-title').textContent   = D.page2Header;
+  if(el('page2-caption')) el('page2-caption').textContent = D.page2Caption;
 
   // Photos
   const rots1 = [-4,-2,3,-1];
@@ -740,8 +889,8 @@ function applyConfig() {
     const escaped = esc(url);
     return `<div class="polaroid" style="--rot:${rot}deg"><img src="${escaped}" alt="kenangan" loading="lazy" onerror="this.parentNode.innerHTML='<div class=polaroid-placeholder>📸</div>'"></div>`;
   };
-  el('grid-page1').innerHTML = (D.page1Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots1[i] ?? 0)).join('');
-  el('grid-page2').innerHTML = (D.page2Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots2[i] ?? 0)).join('');
+  if(el('grid-page1')) el('grid-page1').innerHTML = (D.page1Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots1[i] ?? 0)).join('');
+  if(el('grid-page2')) el('grid-page2').innerHTML = (D.page2Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots2[i] ?? 0)).join('');
 
   // PIN receiver
   const pinSub = el('pin-sub');
@@ -759,41 +908,42 @@ function applyConfig() {
       `<button class="activity-btn" data-idx="${i}">${esc(c)}</button>`
     ).join('');
     grid.querySelectorAll('.activity-btn').forEach(btn => {
-      btn.addEventListener('click', () => onActivitySelect(choices[parseInt(btn.dataset.idx)]||''));
+      btn.addEventListener('click', () => onActivitySelect(btn.textContent));
     });
   }
 
   // Love letter
-  el('letter-title').textContent = D.loveLetterTitle;
-  el('letter-body').textContent  = D.loveMessage;
-  el('letter-from').textContent  = D.senderName ? '— ' + D.senderName : '';
+  if(el('letter-title')) el('letter-title').textContent = D.loveLetterTitle;
+  if(el('letter-body')) el('letter-body').textContent  = D.loveMessage;
+  if(el('letter-from')) el('letter-from').textContent  = D.senderName ? 'Dari ' + D.senderName : '';
 
   // Ending
-  el('ending-name').textContent = D.receiverName || '';
-  el('ending-msg').textContent  = D.closingMessage;
-  el('ending-from').textContent = D.senderName ? '— ' + D.senderName : '';
+  if(el('ending-name')) el('ending-name').textContent = D.receiverName;
+  if(el('ending-msg')) el('ending-msg').textContent  = D.closingMessage;
+  if(el('ending-from')) el('ending-from').textContent = D.senderName ? 'Dari ' + D.senderName + ' 💕' : '';
 
-  // WhatsApp button
-  const waBtn = el('ending-wa');
-  if (waBtn) {
-    const url = buildWaUrl(D.whatsappNumber, D.whatsappMessage);
-    waBtn.href = url;
-    if (url === '#') waBtn.style.display = 'none';
+  // WhatsApp
+  const wa = el('ending-wa');
+  if (wa) {
+    if (D.whatsappNumber) {
+      wa.href = buildWaUrl(D.whatsappNumber, D.whatsappMessage);
+      wa.style.display = 'inline-flex';
+    } else {
+      wa.style.display = 'none';
+    }
   }
 }
 
-// ── MUTE ─────────────────────────────────────────────
+// ── AUDIO ────────────────────────────────────────────
 function initMute() {
   const btn = document.getElementById('mute-btn');
   const audio = document.getElementById('bg-music');
-  if (!btn) return;
-  const iconOn  = document.getElementById('icon-music');
-  const iconOff = document.getElementById('icon-music-off');
+  if (!btn || !audio) return;
   btn.addEventListener('click', () => {
     isMuted = !isMuted;
-    if (audio) audio.muted = isMuted;
-    if (iconOn)  iconOn.style.display  = isMuted ? 'none' : '';
-    if (iconOff) iconOff.style.display = isMuted ? ''     : 'none';
+    audio.muted = isMuted;
+    document.getElementById('icon-music-on').style.display = isMuted ? 'none' : 'block';
+    document.getElementById('icon-music-off-svg').style.display = isMuted ? 'block' : 'none';
   });
 }
 
@@ -820,8 +970,8 @@ function initPIN() {
     if (input.disabled) return;
     const val = input.value.trim();
     if (val === String(D.pin)) {
-      errorEl.textContent = '';
-      attEl.textContent   = '';
+      if(errorEl) errorEl.textContent = '';
+      if(attEl) attEl.textContent   = '';
       // PIN correct → go to countdown
       transition(() => {
         showSection('s-countdown');
@@ -838,12 +988,12 @@ function initPIN() {
       const remaining = PIN_MAX_ATTEMPTS - pinAttempts;
       const msgs = Array.isArray(D.pinWrongMessages) ? D.pinWrongMessages : [];
       const msgIdx = (pinAttempts - 1) % Math.max(msgs.length, 1);
-      errorEl.textContent = msgs.length > 0 ? msgs[msgIdx] : 'PIN salah.';
+      if(errorEl) errorEl.textContent = msgs.length > 0 ? msgs[msgIdx] : 'PIN salah.';
 
       if (remaining <= 0) {
         // Cooldown instead of permanent lock
         input.disabled   = true;
-        submit.disabled  = true;
+        if(submit) submit.disabled  = true;
         let secs = PIN_COOLDOWN_SEC;
         if (coolEl) { coolEl.textContent = `Tunggu ${secs}s lalu coba lagi`; coolEl.style.display = 'block'; }
         const interval = setInterval(() => {
@@ -853,24 +1003,24 @@ function initPIN() {
             clearInterval(interval);
             pinAttempts      = 0;
             input.disabled   = false;
-            submit.disabled  = false;
-            errorEl.textContent = '';
-            attEl.textContent   = '';
+            if(submit) submit.disabled  = false;
+            if(errorEl) errorEl.textContent = '';
+            if(attEl) attEl.textContent   = '';
             if (coolEl) coolEl.style.display = 'none';
           }
         }, 1000);
       } else {
-        attEl.textContent = remaining + ' percobaan tersisa';
+        if(attEl) attEl.textContent = remaining + ' percobaan tersisa';
       }
     }
   };
 
-  submit.addEventListener('click', check);
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  if(submit) submit.addEventListener('click', check);
+  if(input) input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
 }
 
 // ── NAVIGATION FLOW ──────────────────────────────────
-document.getElementById('btn-enter').addEventListener('click', () => {
+document.getElementById('btn-enter')?.addEventListener('click', () => {
   showSection('s-pin');
   appPage = 'pin';
   setTimeout(() => document.getElementById('pin-input')?.focus(), 200);
@@ -941,7 +1091,7 @@ function startCountdown() {
   countdownInterval = setInterval(update, 1000);
 }
 
-document.getElementById('btn-from-countdown').addEventListener('click', () => {
+document.getElementById('btn-from-countdown')?.addEventListener('click', () => {
   clearInterval(countdownInterval);
   countdownInterval = null;
   transition(() => {
@@ -951,7 +1101,7 @@ document.getElementById('btn-from-countdown').addEventListener('click', () => {
 });
 
 // ── SCRAPBOOK PEMBUKA ────────────────────────────────
-document.getElementById('btn-open-scrapbook').addEventListener('click', () => {
+document.getElementById('btn-open-scrapbook')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-scrapbook');
     appPage = 'scrapbook-1';
@@ -960,11 +1110,13 @@ document.getElementById('btn-open-scrapbook').addEventListener('click', () => {
 });
 
 // ── SCRAPBOOK FLIP ───────────────────────────────────
-document.getElementById('scrap-next').addEventListener('click', () => {
+document.getElementById('scrap-next')?.addEventListener('click', () => {
   if (scrapPage === 1) {
-    document.getElementById('page1').classList.add('flipped');
-    document.getElementById('scrap-next').textContent = '✨';
-    document.getElementById('scrap-hint').textContent = 'Tekan untuk lanjut';
+    document.getElementById('page1')?.classList.add('flipped');
+    const nextBtn = document.getElementById('scrap-next');
+    if (nextBtn) nextBtn.textContent = '✨';
+    const hint = document.getElementById('scrap-hint');
+    if (hint) hint.textContent = 'Tekan untuk lanjut';
     scrapPage = 2;
     appPage = 'scrapbook-2';
   } else {
@@ -991,17 +1143,17 @@ function renderTimeline() {
     if (!d && !t && !s) return '';
     return `
       <div class="tl-item" style="animation-delay:${idx * 0.15}s">
-        <div class="tl-dot"></div>
+        <div class="tl-dot"><svg fill="var(--white)" width="16" height="16" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
         <div class="tl-content">
           ${d ? `<div class="tl-date">${d}</div>` : ''}
-          ${t ? `<div class="tl-title">${t}</div>` : ''}
+          ${t ? `<div class="tl-title title-font">${t}</div>` : ''}
           ${s ? `<div class="tl-story">${s}</div>` : ''}
         </div>
       </div>`;
   }).join('');
 }
 
-document.getElementById('btn-from-timeline').addEventListener('click', () => {
+document.getElementById('btn-from-timeline')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-love-letter');
     appPage = 'love-letter';
@@ -1009,7 +1161,7 @@ document.getElementById('btn-from-timeline').addEventListener('click', () => {
 });
 
 // ── SURAT CINTA ──────────────────────────────────────
-document.getElementById('btn-from-letter').addEventListener('click', () => {
+document.getElementById('btn-from-letter')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-activity');
     appPage = 'activity';
@@ -1021,15 +1173,22 @@ function onActivitySelect(choice) {
   const grid     = document.getElementById('activity-grid');
   const response = document.getElementById('activity-response');
   const cont     = document.getElementById('btn-to-universe');
-  if (grid) grid.innerHTML = '';
+  
+  if (grid) {
+    grid.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('selected'));
+    const btnArr = Array.from(grid.querySelectorAll('.activity-btn'));
+    const selectedBtn = btnArr.find(b => b.textContent === choice);
+    if(selectedBtn) selectedBtn.classList.add('selected');
+  }
+  
   if (response) {
     const prefix = D.receiverName ? D.receiverName + ' memilih' : 'Kamu memilih';
     response.textContent = prefix + ': ' + choice + ' 💕';
   }
-  if (cont) cont.style.display = 'block';
+  if (cont) cont.classList.add('active');
 }
 
-document.getElementById('btn-to-universe').addEventListener('click', () => {
+document.getElementById('btn-to-universe')?.addEventListener('click', () => {
   enterUniverse();
 });
 
@@ -1052,10 +1211,10 @@ function enterUniverse() {
       const uv2 = document.getElementById('s-universe');
       if (uv2) uv2.innerHTML = `
         <div class="universe-fallback">
-          <div class="universe-fallback-heart">💖</div>
-          <div class="universe-fallback-title">${esc(D.mainTitle)}</div>
+          <div class="universe-fallback-heart"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+          <div class="universe-fallback-title title-font">${esc(D.mainTitle)}</div>
           <div class="universe-fallback-msg">${esc(D.loveMessage)}</div>
-          <button class="btn-royal" id="fallback-end">💌 Pesan Penutup</button>
+          <button class="btn-primary" id="fallback-end">💌 Pesan Penutup</button>
         </div>`;
       document.getElementById('fallback-end')?.addEventListener('click', showEnding);
     }
@@ -1064,7 +1223,7 @@ function enterUniverse() {
   }, 800);
 }
 
-// ── THREE.JS UNIVERSE (Sweet Love Scrapbook palette) ──────
+// ── THREE.JS UNIVERSE ─────────────────────────────────
 function initUniverse() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isLowPerf = (navigator.hardwareConcurrency || 4) <= 2;
@@ -1072,7 +1231,7 @@ function initUniverse() {
 
   const canvas   = document.getElementById('u-canvas');
   const scene    = new THREE.Scene();
-  scene.fog      = new THREE.FogExp2(0x1A0F1E, 0.0008);
+  scene.fog      = new THREE.FogExp2(0x4b3d60, 0.0015);
 
   const camera   = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 4000);
   camera.position.set(0, 20, 90);
@@ -1080,7 +1239,7 @@ function initUniverse() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isLowPerf });
   renderer.setSize(innerWidth, innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x1A0F1E);
+  renderer.setClearColor(0x4b3d60); // dark lavender sky
 
   const controls = new THREE.OrbitControls(camera, canvas);
   controls.enableDamping   = true;
@@ -1100,28 +1259,28 @@ function initUniverse() {
       ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
     } else if (type === 'word') {
       c.width = 512; c.height = 192;
-      ctx.font = 'bold 72px serif';
+      ctx.font = 'bold 72px "Pacifico", cursive, serif';
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
-      ctx.shadowColor = 'rgba(255,255,255,0.3)';
-      ctx.shadowBlur = 8;
+      ctx.shadowColor = 'rgba(255,255,255,0.4)';
+      ctx.shadowBlur = 12;
       ctx.fillText(text||'', 256, 128);
     }
     return new THREE.CanvasTexture(c);
   }
 
-  const blushTex  = mkTex('dot','rgba(255,143,179,0.9)');
-  const goldTex   = mkTex('dot','rgba(205,183,255,0.85)');
-  const ivoryTex  = mkTex('dot','rgba(255,248,242,0.95)');
+  const blushTex  = mkTex('dot','rgba(255,214,227,0.9)'); // pink-soft
+  const goldTex   = mkTex('dot','rgba(255,231,163,0.85)'); // butter
+  const ivoryTex  = mkTex('dot','rgba(255,255,255,0.95)'); // white
 
-  // ── 1. Dark-mauve icosahedron wireframe ──
+  // 1. Dark-mauve icosahedron wireframe
   const wframe = new THREE.Mesh(
     new THREE.IcosahedronGeometry(400,3),
-    new THREE.MeshBasicMaterial({ color:0x2C1A28, wireframe:true, transparent:true, opacity:0.14, side:THREE.BackSide })
+    new THREE.MeshBasicMaterial({ color:0xFF6F9F, wireframe:true, transparent:true, opacity:0.1, side:THREE.BackSide })
   );
   scene.add(wframe);
 
-  // ── 2. Rose-gold star field ──
+  // 2. Rose-gold star field
   const starPos = [];
   const starCount = reduced ? 600 : 2000;
   for (let i=0; i<starCount; i++) starPos.push((Math.random()-0.5)*800,(Math.random()-0.5)*800,(Math.random()-0.5)*800);
@@ -1129,7 +1288,7 @@ function initUniverse() {
   starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos,3));
   scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ map:goldTex, size:1.4, transparent:true, opacity:0.8, depthWrite:false, blending:THREE.AdditiveBlending })));
 
-  // ── 3. Blush particle cloud ──
+  // 3. Blush particle cloud
   const partPos = [];
   const partCount = reduced ? 500 : 5000;
   for (let i=0; i<partCount; i++) partPos.push((Math.random()-0.5)*400,(Math.random()-0.5)*400,(Math.random()-0.5)*400);
@@ -1138,7 +1297,7 @@ function initUniverse() {
   const particles = new THREE.Points(partGeo, new THREE.PointsMaterial({ map:blushTex, size:2, transparent:true, opacity:0.65, depthWrite:false, blending:THREE.AdditiveBlending }));
   scene.add(particles);
 
-  // ── 4. Ivory glow spots ──
+  // 4. Ivory glow spots
   if (!reduced) {
     const glowPos = [];
     for (let i=0; i<300; i++) glowPos.push((Math.random()-0.5)*300,(Math.random()-0.5)*300,(Math.random()-0.5)*300);
@@ -1147,18 +1306,18 @@ function initUniverse() {
     scene.add(new THREE.Points(glowGeo, new THREE.PointsMaterial({ map:ivoryTex, size:3.5, transparent:true, opacity:0.35, depthWrite:false, blending:THREE.AdditiveBlending })));
   }
 
-  // ── 5. Photo cards (ivory polaroid frames) ──
+  // 5. Photo cards (polaroid frames)
   const loader = new THREE.TextureLoader();
   loader.crossOrigin = 'anonymous';
   const photos = (D.universePhotos || []).filter(Boolean);
-  const goldMat = new THREE.MeshStandardMaterial({ color:0xCDB7FF, metalness:0.6, roughness:0.3 });
+  const goldMat = new THREE.MeshStandardMaterial({ color:0xFF6F9F, metalness:0.2, roughness:0.8 });
   const photoGroup = new THREE.Group();
   const photoCount = reduced ? 8 : 20;
   for (let i=0; i<photoCount; i++) {
     const url = photos[i % Math.max(photos.length,1)];
     const card = new THREE.Group();
     // Ivory frame
-    card.add(new THREE.Mesh(new THREE.BoxGeometry(4.4,5.8,0.15), new THREE.MeshStandardMaterial({ color:0xFFFAF5 })));
+    card.add(new THREE.Mesh(new THREE.BoxGeometry(4.4,5.8,0.15), new THREE.MeshStandardMaterial({ color:0xFFF9F3 })));
     // Gold border
     card.add(new THREE.Mesh(new THREE.BoxGeometry(4.6,6,0.1), goldMat));
     // Photo
@@ -1173,11 +1332,11 @@ function initUniverse() {
   }
   scene.add(photoGroup);
 
-  // ── 6. Floating lavender words ──
+  // 6. Floating words
   const WORDS = ['I Love You','Sayangku','Cintaku','My Angel','Forever','Darlingku','Always'];
   const textGroup = new THREE.Group();
   WORDS.forEach(w => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:mkTex('word','#CDB7FF',w), transparent:true, opacity:0.7 }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:mkTex('word','#FFD6E3',w), transparent:true, opacity:0.8 }));
     const angle = Math.random()*Math.PI*2;
     const r = 60+Math.random()*30;
     sp.position.set(Math.cos(angle)*r,(Math.random()-0.5)*80,Math.sin(angle)*r);
@@ -1186,7 +1345,7 @@ function initUniverse() {
   });
   scene.add(textGroup);
 
-  // ── 7. Lavender constellation lines ──
+  // 7. Constellation lines
   const linePos = [];
   for (let i=0; i<50; i++) {
     const x=(Math.random()-0.5)*500, y=(Math.random()-0.5)*500, z=(Math.random()-0.5)*500;
@@ -1194,33 +1353,34 @@ function initUniverse() {
   }
   const lineGeo = new THREE.BufferGeometry();
   lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos,3));
-  scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color:0xCDB7FF, transparent:true, opacity:0.07 })));
+  scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color:0xFFD6E3, transparent:true, opacity:0.1 })));
 
-  // ── Lights ──
+  // Lights
   scene.add(new THREE.AmbientLight(0xFFE8F0, 0.6));
-  const sunL = new THREE.DirectionalLight(0xFFD3E1, 1.2);
+  const sunL = new THREE.DirectionalLight(0xFFD6E3, 1.2);
   sunL.position.set(50,50,50);
   scene.add(sunL);
   scene.add(new THREE.PointLight(0xCDB7FF, 1.5, 300));
-  scene.add(new THREE.PointLight(0xFF8FB3, 1.0, 200));
+  scene.add(new THREE.PointLight(0xFF6F9F, 1.0, 200));
 
-  // ── Touch trail (Sweet Love Scrapbook colors) ──
+  // Touch trail
   if (!reduced) {
     const trail = (e) => {
       const x = e.touches ? e.touches[0].clientX : e.clientX;
       const y = e.touches ? e.touches[0].clientY : e.clientY;
       const t = document.createElement('div');
-      t.className = 'trail';
-      t.textContent = ['🌹','💕','✨','🌸','💖'][Math.floor(Math.random()*5)];
-      t.style.cssText = `left:${x}px;top:${y}px;`;
+      t.className = 'sparkle-deco';
+      t.innerHTML = '<svg width="20" height="20" fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg>';
+      t.style.cssText = `position:fixed; z-index:9998; left:${x}px; top:${y}px; pointer-events:none; opacity:0.6; transition: all 1s; transform: scale(0.5);`;
       document.body.appendChild(t);
-      setTimeout(() => t.remove(), 900);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateY(-30px) scale(0.2)'; }, 50);
+      setTimeout(() => t.remove(), 1050);
     };
     document.addEventListener('mousemove', trail, { passive:true });
     document.addEventListener('touchmove', trail, { passive:true });
   }
 
-  // ── Animation loop ──
+  // Animation loop
   const clock = new THREE.Clock();
   function animate() {
     universeAnimId = requestAnimationFrame(animate);

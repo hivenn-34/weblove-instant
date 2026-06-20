@@ -19,11 +19,11 @@ Ketika ada pelanggan yang ingin membeli:
 1. Pastikan **LoveKu Editor** sudah di-hosting (misal: Netlify, Vercel, atau di subdomain `editor.loveku.my.id`).
 2. Berikan link Editor tersebut kepada pembeli.
 3. Pembeli akan mengisi formulir (Nama, PIN, Foto, Musik, Pesan Cinta) secara mandiri lewat HP mereka.
-4. Di step terakhir, pembeli akan mengklik tombol **"Download Data (.weblove)"**.
-5. Minta pembeli untuk mengirimkan file `.weblove` tersebut ke WhatsApp admin beserta bukti pembayaran.
+4. Di step terakhir, pembeli akan mengklik tombol **"Download Data (.loveku)"**.
+5. Minta pembeli untuk mengirimkan file `.loveku` tersebut ke WhatsApp admin beserta bukti pembayaran.
 
 > [!TIP]
-> **Kenapa pakai file `.weblove`?**
+> **Kenapa pakai file `.loveku`?**
 > File ini sudah berisi semua foto yang di-crop, dikompres (WebP), dan data teks pelanggan. Admin tidak perlu lagi menagih foto satu-satu lewat chat yang memakan waktu.
 
 ---
@@ -32,7 +32,7 @@ Ketika ada pelanggan yang ingin membeli:
 Hanya Anda (Owner) yang memiliki akses ke **LoveKu Studio**.
 1. Buka **LoveKu Studio** di komputer Anda (jalankan `npm run dev:studio` atau hosting di server privat yang dipassword).
 2. Pergi ke halaman **Import**.
-3. Drag & drop file `.weblove` yang dikirim oleh pelanggan.
+3. Drag & drop file `.loveku` yang dikirim oleh pelanggan.
 4. Studio akan memuat semua data pelanggan dan foto-fotonya.
 5. Anda bisa mengecek ulang di halaman **Dashboard** atau **Preview** jika ada typo dari pelanggan.
 6. Pergi ke halaman **Generate** dan klik tombol **Render Website**.
@@ -74,10 +74,10 @@ Jika ada kendala, bisa langsung hubungi kami ya.
 ## FAQ & Troubleshooting
 
 - **Q: Apakah musiknya berukuran besar?**
-  A: Musik yang diupload pembeli di-trim maksimal 60 detik oleh Editor. File akan otomatis dikonversi dan disimpan di dalam file `.weblove`.
+  A: Musik yang diupload pembeli di-trim maksimal 60 detik oleh Editor. File akan otomatis dikonversi dan disimpan di dalam file `.loveku`.
 
 - **Q: Kenapa saat di Studio fotonya tidak muncul?**
-  A: Pastikan file `.weblove` tidak corrupt saat dikirim via WhatsApp. Disarankan pembeli mengirim file sebagai "Document" di WA.
+  A: Pastikan file `.loveku` tidak corrupt saat dikirim via WhatsApp. Disarankan pembeli mengirim file sebagai "Document" di WA.
 
 - **Q: Bolehkah pembeli mengisi langsung di Studio?**
   A: Bisa. Jika pembeli kebingungan memakai Editor, admin bisa membuka Studio dan mengisikan data + foto pembeli secara manual.

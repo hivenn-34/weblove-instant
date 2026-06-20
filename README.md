@@ -12,7 +12,7 @@ loveku/
 ├── apps/studio/       → LoveKu Studio (owner, internal)
 ├── packages/core/     → Shared logic (store, event-bus, dll)
 ├── packages/media/    → Image pipeline, music editor
-├── packages/package-format/  → .weblove format
+├── packages/package-format/  → .loveku format
 ├── packages/template-runtime/ → Preview & config injection
 └── templates/         → Template HTML (readonly!)
 ```
@@ -20,12 +20,12 @@ loveku/
 ### LoveKu Editor
 - Digunakan oleh **buyer** secara online
 - Wizard 7 langkah: Data → Pesan → Foto → Musik → Interaktif → Preview → Export
-- Output: file `.weblove` (data + asset, tanpa template HTML)
+- Output: file `.loveku` (data + asset, tanpa template HTML)
 - Mobile-first, light theme
 
 ### LoveKu Studio  
 - Digunakan oleh **owner** secara internal
-- Import `.weblove` → Preview → Generate Website → Deploy
+- Import `.loveku` → Preview → Generate Website → Deploy
 - Output: ZIP berisi website HTML final siap deploy ke Netlify
 - Template mentah **tidak pernah ditimpa**
 
@@ -49,14 +49,14 @@ npm run build:studio
 ## Alur Kerja
 
 ```
-Buyer → Editor → .weblove → WhatsApp → Owner → Studio → Website ZIP → Netlify
+Buyer → Editor → .loveku → WhatsApp → Owner → Studio → Website ZIP → Netlify
 ```
 
 1. Buyer buka Editor, pilih template
 2. Buyer isi data, upload foto & musik
-3. Buyer download file `.weblove`
-4. Buyer kirim `.weblove` ke owner via WhatsApp
-5. Owner import `.weblove` di Studio
+3. Buyer download file `.loveku`
+4. Buyer kirim `.loveku` ke owner via WhatsApp
+5. Owner import `.loveku` di Studio
 6. Owner klik Generate → download website ZIP
 7. Owner deploy ZIP ke Netlify
 
@@ -85,9 +85,9 @@ Template terletak di `templates/template-{id}/`:
 4. Buat `index.html` yang membaca `window.__LOVEKU_CONFIG__`
 5. Template akan otomatis ter-detect oleh `import.meta.glob`
 
-## Package Format (.weblove)
+## Package Format (.loveku)
 
-File `.weblove` adalah ZIP dengan struktur:
+File `.loveku` adalah ZIP dengan struktur:
 ```
 project.json          → Data pelanggan + referensi media
 manifest.json         → Metadata template

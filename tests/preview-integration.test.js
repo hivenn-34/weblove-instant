@@ -3,7 +3,7 @@
  *
  * Tests P01–P18 verify:
  * - Demo data merging and override logic
- * - Export isolation (demo data never enters .weblove)
+ * - Export isolation (demo data never enters .loveku)
  * - formData immutability
  * - Internal key filtering (__assets_*, __asset_*)
  * - Timeline repeater integrity

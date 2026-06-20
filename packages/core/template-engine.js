@@ -177,6 +177,11 @@ class TemplateEngine {
     return this.templates.get(id) || null;
   }
 
+  getByCategory(category) {
+    if (!category) return this.getAll();
+    return this.getAll().filter(t => (t.category || 'Love').toLowerCase() === category.toLowerCase());
+  }
+
   getSchema(templateId) {
     const tpl = this.getById(templateId);
     return tpl?.schema || null;

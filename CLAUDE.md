@@ -4,12 +4,12 @@
 
 - **Nama**: LoveKu — Website Romantis Custom
 - **Domain publik**: `loveku.my.id`
-- **LoveKu Editor**: digunakan pelanggan untuk mengisi data dan export `.weblove`
+- **LoveKu Editor**: digunakan pelanggan untuk mengisi data dan export `.loveku`
 - **LoveKu Studio**: digunakan owner (tidak ditampilkan/ditautkan di website publik)
 
 ## Alur Bisnis
 
-Pelanggan isi data di Editor → upload foto & musik → lihat preview → export `.weblove`
+Pelanggan isi data di Editor → upload foto & musik → lihat preview → export `.loveku`
 → owner import ke Studio → preview final → generate ZIP website statis → upload ke Netlify.
 
 ## Struktur Folder
@@ -22,7 +22,7 @@ packages/
   core/            — Shared: asset-manager (IndexedDB), event-bus, placeholder-parser,
                      sanitizer, schema-validator, store (localStorage), template-engine, zip-manager
   media/           — image-pipeline (resize→WebP), music-editor
-  package-format/  — createPackage / readPackage (.weblove format)
+  package-format/  — createPackage / readPackage (.loveku format)
   template-runtime/ — config-injector, preview-engine, site-generator
 templates/
   template-001/    — "Royal Valentine Love" (manifest.json, schema.json, index.html, assets/)
@@ -38,7 +38,7 @@ assets/            — Asset global (gif, images, lottie, music, video)
 - **Build**: Vite 6.x (dua config: `apps/editor/vite.config.js`, `apps/studio/vite.config.js`)
 - **Dependency runtime**: `jszip ^3.10.1` (satu-satunya)
 - **Storage**: IndexedDB (asset biner via AssetManager), localStorage (project Studio)
-- **Format paket**: `.weblove` = ZIP berisi `project.json`, `manifest.json`, `checksum.sha256`, `assets/images/*.webp`, `assets/audio/*`
+- **Format paket**: `.loveku` = ZIP berisi `project.json`, `manifest.json`, `checksum.sha256`, `assets/images/*.webp`, `assets/audio/*`
 - **Vite aliases**: `@core`, `@media`, `@package-format`, `@template-runtime`, `@templates`
 - **Test**: `node --test tests/*.test.js`
 
@@ -57,7 +57,7 @@ npm run test            # Jalankan semua test
 - Jangan mengganti framework tanpa instruksi eksplisit.
 - Pertahankan kode existing yang masih bekerja.
 - Template mentah (`templates/`) tidak boleh berubah saat generate — salin dulu.
-- Jangan menyimpan Blob URL pada `.weblove` atau output final.
+- Jangan menyimpan Blob URL pada `.loveku` atau output final.
 - Jangan memasukkan foto atau musik besar sebagai base64 ke `project.json`.
 - Media harus menjadi file dengan relative path di dalam ZIP.
 - Jangan membaca atau mengedit `node_modules/`, `dist/`, `outputs/`.
@@ -90,7 +90,7 @@ Setiap menerima tugas:
 
 ## Prioritas Project
 
-1. Format `.weblove` (createPackage / readPackage)
+1. Format `.loveku` (createPackage / readPackage)
 2. Asset foto dan musik (IndexedDB, image-pipeline)
 3. Import Studio
 4. Generator ZIP final (`apps/studio/generator-engine.js`)

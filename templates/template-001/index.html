@@ -377,40 +377,36 @@
     .doodle-arrow { width: 40px; position: absolute; bottom: 20px; right: 30px; transform: rotate(15deg); }
 
     /* ═══════════════════════════════════════════
-       6 & 7. SCRAPBOOK HALAMAN
+       6 & 7. SCRAPBOOK HALAMAN (scroll per page)
        ═══════════════════════════════════════════ */
-    #s-scrapbook {
+    .scrapbook-page-section {
       background: var(--cream);
-      padding: clamp(40px,8vw,60px) 20px clamp(90px,15vw,110px);
+      padding: clamp(40px,8vw,60px) 20px clamp(100px,15vw,120px);
       z-index: 50;
     }
-    .scrapbook-wrap {
-      position: relative; width: clamp(300px, 90vw, 400px); height: clamp(500px, 75vh, 650px);
-      perspective: 2000px;
+    .scrapbook-page-section.bg-mint {
+      background: var(--mint);
+      background-image: radial-gradient(rgba(255,255,255,0.4) 2px, transparent 2px);
+      background-size: 24px 24px;
     }
-    .scrap-page {
-      position: absolute; inset: 0;
+    .scrap-page-card {
       background-color: var(--white);
       background-image: repeating-linear-gradient(transparent, transparent 31px, var(--pink-soft) 32px);
       border-radius: 12px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(0,0,0,0.05);
       padding: 24px;
-      display: flex; flex-direction: column;
-      backface-visibility: hidden;
-      transform-origin: left center;
-      transition: transform 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+      max-width: 400px;
+      width: 90vw;
+      margin: 0 auto;
     }
-    .scrap-page.page1 { z-index: 2; }
-    .scrap-page.page2 { z-index: 1; }
-    .scrap-page.flipped { transform: rotateY(-180deg); }
     .page-title { font-size: clamp(1.8rem, 6vw, 2.2rem); color: var(--cherry); text-align: center; margin-bottom: 16px; background: var(--white); padding: 0 10px; display: inline-block; align-self: center; border-radius: 8px; }
     
     /* Layout S6 */
-    .layout-s6 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+    .layout-s6 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .layout-s6 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 85%; margin: 0 auto; transform: rotate(-2deg); }
     
     /* Layout S7 */
-    .layout-s7 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; position: relative; padding-bottom: 20px; }
+    .layout-s7 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; padding-bottom: 20px; }
     .layout-s7 .polaroid { position: relative; }
     .layout-s7 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 90%; margin: 0 auto; transform: rotate(3deg); z-index: 2; }
     .layout-s7 .polaroid:nth-child(2) { margin-top: -40px; transform: rotate(-5deg); z-index: 3; }
@@ -431,16 +427,6 @@
     .tape.h { height: 20px; width: 60px; top: -10px; left: 50%; transform: translateX(-50%) rotate(var(--rot)); }
     
     .page-caption { font-size: 1.3rem; color: var(--text-main); text-align: center; line-height: 1.4; margin-top: 16px; padding: 12px; background: rgba(255,255,255,0.8); border-radius: 12px; }
-    
-    .scrap-nav-btn {
-      position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
-      background: var(--pink-primary);
-      color: var(--white); border: none; border-radius: 50%; width: 56px; height: 56px;
-      font-size: 1.5rem; cursor: pointer; box-shadow: 0 8px 24px rgba(255, 111, 159, 0.4); transition: all 0.3s;
-      display: flex; justify-content: center; align-items: center; z-index: 100;
-    }
-    .scrap-nav-btn:hover { transform: translateX(-50%) scale(1.1); }
-    .scrap-hint { position: fixed; bottom: 12px; width: 100%; text-align: center; font-size: 1.2rem; color: var(--text-soft); z-index: 100; left: 0; }
 
     /* ═══════════════════════════════════════════
        8. TIMELINE
@@ -822,23 +808,31 @@
   </div>
 </div>
 
-<!-- ── SECTION 6 & 7: SCRAPBOOK FLIP BOOK ────────── -->
-<div id="s-scrapbook" class="section">
-  <div class="scrapbook-wrap">
-    <div class="scrap-page page1" id="page1">
-      <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 80px;"></div>
-      <h2 class="page-title title-font" id="page1-title">Kenangan Kita</h2>
-      <div class="layout-s6" id="grid-page1"></div>
-      <div class="page-caption accent-font" id="page1-caption"></div>
-    </div>
-    <div class="scrap-page page2" id="page2">
-      <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(1deg); width: 80px;"></div>
-      <h2 class="page-title title-font" id="page2-title">Selamanya Kita</h2>
-      <div class="layout-s7" id="grid-page2"></div>
-      <div class="page-caption accent-font" id="page2-caption"></div>
-    </div>
-    <button class="scrap-nav-btn" id="scrap-next" aria-label="Halaman berikutnya">→</button>
-    <div class="scrap-hint accent-font" id="scrap-hint">Halaman 1 dari 2</div>
+<!-- ── SECTION 6: SCRAPBOOK HALAMAN 1 ─────────── -->
+<div id="s-scrapbook-1" class="section scrapbook-page-section">
+  <div class="scrap-page-card">
+    <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(-2deg); width: 80px;"></div>
+    <h2 class="page-title title-font" id="page1-title">Kenangan Kita</h2>
+    <div class="layout-s6" id="grid-page1"></div>
+    <div class="page-caption accent-font" id="page1-caption"></div>
+  </div>
+  <div class="nav-bottom">
+    <div class="scrap-page-indicator accent-font" style="text-align:center; margin-bottom:8px; color:var(--text-soft); font-size:1.1rem;">Halaman 1 dari 2</div>
+    <button class="btn-primary" id="btn-scrap1-next">Lanjut ke Halaman 2 📖</button>
+  </div>
+</div>
+
+<!-- ── SECTION 7: SCRAPBOOK HALAMAN 2 ─────────── -->
+<div id="s-scrapbook-2" class="section scrapbook-page-section bg-mint">
+  <div class="scrap-page-card">
+    <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(1deg); width: 80px;"></div>
+    <h2 class="page-title title-font" id="page2-title">Selamanya Kita</h2>
+    <div class="layout-s7" id="grid-page2"></div>
+    <div class="page-caption accent-font" id="page2-caption"></div>
+  </div>
+  <div class="nav-bottom">
+    <div class="scrap-page-indicator accent-font" style="text-align:center; margin-bottom:8px; color:var(--text-soft); font-size:1.1rem;">Halaman 2 dari 2</div>
+    <button class="btn-primary" id="btn-scrap2-next">Lihat Perjalanan Kita 💕</button>
   </div>
 </div>
 
@@ -959,7 +953,6 @@ let isMuted          = false;
 let pinAttempts      = 0;
 let countdownInterval = null;
 let universeAnimId   = null;
-let scrapPage        = 1; // 1 = page1, 2 = page2
 
 // ── HELPERS ──────────────────────────────────────────
 function esc(str) {
@@ -1034,10 +1027,11 @@ function showPreviewSection(key) {
     case 'scrapbook-open':
       showSection('s-scrapbook-open'); appPage = 'scrapbook-open'; break;
     case 'scrapbook1':
-      showSection('s-scrapbook'); scrapPage = 1; appPage = 'scrapbook-1'; break;
+    case 'scrapbook-1':
+      showSection('s-scrapbook-1'); appPage = 'scrapbook-1'; break;
     case 'scrapbook2':
-      showSection('s-scrapbook'); scrapPage = 2; appPage = 'scrapbook-2';
-      document.getElementById('page1')?.classList.add('flipped'); break;
+    case 'scrapbook-2':
+      showSection('s-scrapbook-2'); appPage = 'scrapbook-2'; break;
     case 'timeline':
       showSection('s-timeline'); appPage = 'timeline'; renderTimeline(); break;
     case 'love-letter':
@@ -1352,29 +1346,25 @@ document.getElementById('btn-from-countdown')?.addEventListener('click', () => {
 // ── SCRAPBOOK PEMBUKA ────────────────────────────────
 document.getElementById('btn-open-scrapbook')?.addEventListener('click', () => {
   transition(() => {
-    showSection('s-scrapbook');
+    showSection('s-scrapbook-1');
     appPage = 'scrapbook-1';
-    scrapPage = 1;
   }, 'MEMBUKA BUKU...');
 });
 
-// ── SCRAPBOOK FLIP ───────────────────────────────────
-document.getElementById('scrap-next')?.addEventListener('click', () => {
-  if (scrapPage === 1) {
-    document.getElementById('page1')?.classList.add('flipped');
-    const nextBtn = document.getElementById('scrap-next');
-    if (nextBtn) nextBtn.textContent = '✨';
-    const hint = document.getElementById('scrap-hint');
-    if (hint) hint.textContent = 'Tekan untuk lanjut';
-    scrapPage = 2;
+// ── SCRAPBOOK NAVIGASI (per halaman) ─────────────────
+document.getElementById('btn-scrap1-next')?.addEventListener('click', () => {
+  transition(() => {
+    showSection('s-scrapbook-2');
     appPage = 'scrapbook-2';
-  } else {
-    transition(() => {
-      showSection('s-timeline');
-      appPage = 'timeline';
-      renderTimeline();
-    }, 'MENGINGAT PERJALANAN...');
-  }
+  }, 'MEMBALIK HALAMAN...');
+});
+
+document.getElementById('btn-scrap2-next')?.addEventListener('click', () => {
+  transition(() => {
+    showSection('s-timeline');
+    appPage = 'timeline';
+    renderTimeline();
+  }, 'MENGINGAT PERJALANAN...');
 });
 
 // ── TIMELINE (3 items, always rendered) ─────────────

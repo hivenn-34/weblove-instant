@@ -59,8 +59,8 @@
     { "key": "timeline",        "label": "Timeline Perjalanan Kalian", "order": 6,  "wizardStep": 6 },
     { "key": "loveletter",      "label": "Surat Cinta",                "order": 7,  "wizardStep": 7 },
     { "key": "activity",        "label": "Pilihan Kegiatan Date",      "order": 8,  "wizardStep": 8 },
-    { "key": "music",           "label": "Musik Latar",                "order": 9,  "wizardStep": 8 },
-    { "key": "whatsapp",        "label": "Tombol Balas WhatsApp",      "order": 10, "wizardStep": 8 }
+    { "key": "music",           "label": "Musik Latar",                "order": 9,  "wizardStep": 9 },
+    { "key": "whatsapp",        "label": "Tombol Balas WhatsApp",      "order": 10, "wizardStep": 9 }
   ],
   "wizardSteps": [
     { "step": 1, "title": "Nama dan Pembuka",        "description": "Isi nama kalian dan judul website" },
@@ -70,7 +70,8 @@
     { "step": 5, "title": "Foto Universe",           "description": "Masukkan 6 foto yang akan melayang di scene romantis 3D" },
     { "step": 6, "title": "Timeline Perjalanan",     "description": "Ceritakan tiga momen penting kalian" },
     { "step": 7, "title": "Surat Cinta",             "description": "Tulis pesan dan surat cinta untuk dia" },
-    { "step": 8, "title": "Kegiatan, Musik, WhatsApp", "description": "Isi pilihan kegiatan, unggah musik, dan nomor WhatsApp" },
-    { "step": 9, "title": "Preview dan Unduh",       "description": "Lihat hasil website dan unduh data untuk dikirim ke admin" }
+    { "step": 8, "title": "Pilihan Kegiatan",        "description": "Isi 4 pilihan kegiatan date bersama" },
+    { "step": 9, "title": "Musik & WhatsApp",        "description": "Unggah musik latar dan atur pesan balasan WA" },
+    { "step": 10, "title": "Preview dan Unduh",      "description": "Lihat hasil website dan unduh data untuk dikirim ke admin" }
   ]
 }

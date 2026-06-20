@@ -81,7 +81,7 @@ function sampleAssets() {
   ];
 }
 
-test('create dan read .weblove menjaga data teks, foto, dan musik', async () => {
+test('create dan read .loveku menjaga data teks, foto, dan musik', async () => {
   const blob = await createPackage(sampleProjectData(), sampleAssets(), manifest);
   const pkg = await readPackage(await blob.arrayBuffer());
 

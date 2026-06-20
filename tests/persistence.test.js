@@ -19,7 +19,7 @@ const { readPackage, compareTemplateVersions } = await import('../packages/packa
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function makeBuf(size = 128) { return new Uint8Array(size).fill(1).buffer; }
 
-/** Build a minimal .weblove ZIP (ArrayBuffer) with overrideable project fields. */
+/** Build a minimal .loveku ZIP (ArrayBuffer) with overrideable project fields. */
 async function buildPackageBuffer(projectOverrides = {}, extraFiles = {}) {
   const zip    = new JSZip();
   const project = {

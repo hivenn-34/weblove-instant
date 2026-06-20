@@ -94,7 +94,7 @@ export function createGeneratePage() {
                     <span class="preview-frame-dot"></span>
                     <span class="preview-frame-dot"></span>
                   </div>
-                  <div class="preview-frame-url">preview.weblove.studio</div>
+                  <div class="preview-frame-url">preview.loveku.studio</div>
                   <div class="preview-frame-actions">
                     <button class="btn-icon" id="btn-refresh-preview" style="width:28px;height:28px;font-size:0.85rem;" title="Refresh Preview">🔄</button>
                   </div>

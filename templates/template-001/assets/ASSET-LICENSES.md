@@ -69,4 +69,4 @@ Purpose: Shown when customer has not yet uploaded their own photos.
 
 ## Customer-supplied assets (runtime)
 
-Photos and music are uploaded by the customer at runtime via the LoveKu Editor. These are stored in the customer's `.weblove` package and are NOT bundled with the template. License responsibility for those assets lies with the customer.
+Photos and music are uploaded by the customer at runtime via the LoveKu Editor. These are stored in the customer's `.loveku` package and are NOT bundled with the template. License responsibility for those assets lies with the customer.

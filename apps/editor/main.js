@@ -39,6 +39,20 @@ let hasUnsavedChanges = false;
 // Single debounce controller — cancel() is called in goToStep to discard stale updates
 const _previewDebounce = createPreviewDebounce(300);
 
+// Inline line icons (currentColor) — replaces emoji for a clean, premium look.
+const ICONS = {
+  eye: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  phone: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 18h2"/></svg>',
+  monitor: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  expand: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  next: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  download: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 19h14"/></svg>',
+  camera: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+  music: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>',
+  heart: '<svg class="ic-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21S4 14.5 4 8.8C4 5.6 6.4 4 8.6 4c1.5 0 2.7.8 3.4 2 .7-1.2 1.9-2 3.4-2C17.6 4 20 5.6 20 8.8 20 14.5 12 21 12 21Z"/></svg>',
+};
+
 /**
  * Create (or re-create) the draft store isolated to the given orderId+templateId.
  * Uses a session anchor in localStorage so the same draft survives page reloads
@@ -243,7 +257,7 @@ function render() {
           <div class="mini-preview-container" id="mini-preview-container">
             <button class="mini-preview-toggle" id="mini-preview-toggle"
               aria-expanded="false" aria-controls="mini-preview-body">
-              <span>👁 Lihat Preview</span>
+              <span>${ICONS.eye} Lihat Preview</span>
               <span class="mini-preview-chevron" aria-hidden="true">▼</span>
             </button>
             <div id="mini-preview-body" hidden>
@@ -261,10 +275,10 @@ function render() {
               ${hasDemoFallback() ? '<span class="preview-demo-badge" title="Preview menggunakan contoh demo untuk field yang belum diisi. Data contoh tidak masuk export.">demo</span>' : ''}
               <div class="preview-side-controls">
                 <div class="preview-mode-toggle">
-                  <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">📱 HP</button>
-                  <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">🖥</button>
+                  <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">${ICONS.phone} HP</button>
+                  <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">${ICONS.monitor}</button>
                 </div>
-                <button class="preview-side-fullscreen" id="btn-side-fullscreen" aria-label="Buka layar penuh">⛶</button>
+                <button class="preview-side-fullscreen" id="btn-side-fullscreen" aria-label="Buka layar penuh">${ICONS.expand}</button>
               </div>
             </div>
             <div class="preview-error" id="preview-error" hidden></div>
@@ -296,9 +310,18 @@ function render() {
  * Demo data is ONLY used in preview — never stored in formData, never exported.
  */
 function getPreviewOptions() {
+  const origin = window.location.origin;
+  // Bundler-resolved asset URLs (absolute) so demo photos load inside the
+  // preview srcdoc in both dev and build — the editor server does not serve /templates.
+  const rawMap = templateEngine.getAssetUrlMap(templateId) || {};
+  const assetMap = {};
+  for (const [path, url] of Object.entries(rawMap)) {
+    assetMap[path] = /^(https?:|blob:|data:)/.test(url) ? url : new URL(url, origin).href;
+  }
   return {
     demoData: templateEngine.getDemoData(templateId) || {},
-    baseUrl: `${window.location.origin}/templates/${templateId}`,
+    baseUrl: `${origin}/templates/${templateId}`,
+    assetMap,
   };
 }
 
@@ -379,7 +402,7 @@ function renderHeader() {
   const templateName = selectedTemplate ? escapeHtml(selectedTemplate.name) : '';
   return `
     <header class="editor-header">
-      <div class="editor-logo"><span class="editor-logo-heart">♥</span> LoveKu</div>
+      <div class="editor-logo"><span class="editor-logo-heart">${ICONS.heart}</span> LoveKu</div>
       <div class="editor-meta">
         <div class="editor-meta-template">${templateName}</div>
         <div class="editor-meta-order">${escapeHtml(orderId)}</div>
@@ -410,16 +433,16 @@ function renderFooter(schema) {
   return `
     <footer class="editor-footer">
       <div class="footer-left">
-        ${!isFirst ? '<button class="btn btn-secondary btn-sm" id="btn-prev">← Kembali</button>' : '<div></div>'}
+        ${!isFirst ? `<button class="btn btn-secondary btn-sm" id="btn-prev">${ICONS.back} Kembali</button>` : '<div></div>'}
       </div>
       <div class="footer-center">
         <div class="footer-step-text">Langkah ${currentStep} dari ${totalSteps}</div>
       </div>
       <div class="footer-right">
-        ${isPreview ? '<button class="btn btn-primary btn-sm" id="btn-next">Lanjut →</button>' :
-          isLast ? '<button class="btn btn-primary btn-sm" id="btn-export">📦 Unduh Data</button>' :
-          '<button class="btn btn-primary btn-sm" id="btn-next">Lanjut →</button>'}
-        ${currentStep >= 2 && currentStep < totalSteps - 1 ? '<button class="btn-icon" id="btn-preview-quick" title="Lihat preview" aria-label="Lihat preview">👁</button>' : ''}
+        ${isPreview ? `<button class="btn btn-primary btn-sm" id="btn-next">Lanjut ${ICONS.next}</button>` :
+          isLast ? `<button class="btn btn-primary btn-sm" id="btn-export">${ICONS.download} Unduh Data</button>` :
+          `<button class="btn btn-primary btn-sm" id="btn-next">Lanjut ${ICONS.next}</button>`}
+        ${currentStep >= 2 && currentStep < totalSteps - 1 ? `<button class="btn-icon" id="btn-preview-quick" title="Lihat preview" aria-label="Lihat preview">${ICONS.eye}</button>` : ''}
       </div>
     </footer>
   `;
@@ -509,7 +532,7 @@ function renderStep9(schema, title, desc) {
     <h2 class="step-title">${escapeHtml(title)}</h2>
     <p class="step-description">Pastikan semua data sudah benar sebelum mengunduh.</p>
     <div class="export-summary">
-      <div class="export-icon">📦</div>
+      <div class="export-icon">${ICONS.download}</div>
       <div class="export-title">Data Website Siap Diunduh</div>
       <div class="export-desc">
         Setelah diunduh, kirim file <strong>.weblove</strong> ke admin LoveKu melalui WhatsApp.
@@ -528,9 +551,9 @@ function renderStep9(schema, title, desc) {
         </p>
       ` : '<p class="text-sm" style="color:var(--color-success);margin-bottom:var(--space-md);">✓ Semua data lengkap — siap diunduh!</p>'}
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;">
-        <button class="btn btn-secondary" id="btn-open-preview">👁 Preview Dulu</button>
+        <button class="btn btn-secondary" id="btn-open-preview">${ICONS.eye} Preview Dulu</button>
         <button class="btn btn-primary" id="btn-export" ${validation.valid ? '' : 'disabled'}>
-          📦 Unduh Data Website
+          ${ICONS.download} Unduh Data Website
         </button>
       </div>
       <p class="text-xs text-muted">File .weblove → kirim ke admin LoveKu via WhatsApp</p>
@@ -654,7 +677,7 @@ function renderImageArray(field) {
         ${hasImg ? `<img src="${asset.blobUrl}" alt="${escapeHtml(slotLabel)}">` : ''}
         ${hasImg ? `<div class="image-slot-size">${formatFileSize(asset.processedSize || asset.size || 0)}</div>` : ''}
         <button class="image-slot-remove" data-field="${field.key}" data-index="${i}" aria-label="Hapus ${escapeHtml(slotLabel)}">✕</button>
-        ${!hasImg ? `<div class="image-slot-icon">📸</div><div class="image-slot-label" style="font-size:0.7rem;text-align:center;padding:0 4px;">${escapeHtml(slotLabel)}</div>` : ''}
+        ${!hasImg ? `<div class="image-slot-icon">${ICONS.camera}</div><div class="image-slot-label" style="font-size:0.7rem;text-align:center;padding:0 4px;">${escapeHtml(slotLabel)}</div>` : ''}
         <input type="file" accept="${field.accept || 'image/*'}" style="position:absolute;inset:0;opacity:0;cursor:pointer;"
           data-field="${field.key}" data-index="${i}" class="image-file-input" aria-label="Upload ${escapeHtml(slotLabel)}">
       </div>`;
@@ -679,13 +702,13 @@ function renderAudioField(field) {
       <div class="audio-upload ${hasFile ? 'has-file' : ''}" id="audio-zone-${field.key}">
         ${hasFile ? `
           <div class="audio-info">
-            <div>🎵</div>
+            <div class="audio-info-icon">${ICONS.music}</div>
             <div class="audio-info-name">${escapeHtml(audioAsset.originalName || 'Audio')}</div>
             <div class="audio-info-duration">${formatFileSize(audioAsset.size || 0)}</div>
             <button class="btn btn-sm btn-secondary" id="audio-remove-${field.key}">Ganti</button>
           </div>
         ` : `
-          <div class="audio-upload-icon">🎵</div>
+          <div class="audio-upload-icon">${ICONS.music}</div>
           <div class="audio-upload-text">Ketuk untuk memilih file musik</div>
           <div class="audio-upload-hint">MP3, M4A, WAV, OGG</div>
         `}
@@ -881,7 +904,7 @@ function mountCurrentStep(schema) {
 async function handleImageUpload(file, fieldKey, index) {
   const slot = document.querySelector(`.image-slot[data-field="${fieldKey}"][data-index="${index}"]`);
   if (slot) {
-    slot.innerHTML = '<div class="image-slot-processing">⏳ Memproses...</div>';
+    slot.innerHTML = '<div class="image-slot-processing">Memproses…</div>';
   }
 
   try {
@@ -1039,11 +1062,11 @@ function openPreview(triggerEl) {
   overlay.setAttribute('aria-label', 'Preview website');
   overlay.innerHTML = `
     <div class="preview-toolbar">
-      <button class="btn btn-sm btn-secondary" id="preview-close" aria-label="Kembali ke editor">← Kembali ke editor</button>
+      <button class="btn btn-sm btn-secondary" id="preview-close" aria-label="Kembali ke editor">${ICONS.back} Kembali ke editor</button>
       <div class="preview-toolbar-title">Preview</div>
       <div class="preview-mode-toggle">
-        <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">📱</button>
-        <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">🖥</button>
+        <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">${ICONS.phone}</button>
+        <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">${ICONS.monitor}</button>
       </div>
     </div>
     <div class="preview-iframe-wrap mode-mobile" id="preview-wrap">
@@ -1106,7 +1129,7 @@ async function handleExport() {
   const exportButtons = document.querySelectorAll('#btn-export, [data-action="export"]');
   const btn = exportButtons[0];
   exportButtons.forEach(exportButton => { exportButton.disabled = true; });
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Memproses...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Memproses…'; }
 
   try {
     // Gather assets from IndexedDB
@@ -1165,7 +1188,7 @@ async function handleExport() {
     showToast('error', `Gagal mengunduh: ${err.message}`);
   } finally {
     exportButtons.forEach(exportButton => { exportButton.disabled = false; });
-    if (btn) { btn.disabled = false; btn.textContent = '📦 Unduh Data Website'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = `${ICONS.download} Unduh Data Website`; }
   }
 }
 
@@ -1178,7 +1201,7 @@ function renderTemplatePicker(app) {
   app.innerHTML = `
     <div class="editor-app">
       <header class="editor-header">
-        <div class="editor-logo"><span class="editor-logo-heart">♥</span> LoveKu</div>
+        <div class="editor-logo"><span class="editor-logo-heart">${ICONS.heart}</span> LoveKu</div>
       </header>
       <div class="editor-content" style="padding-bottom: var(--space-2xl);">
         <h2 class="step-title">Pilih Template</h2>
@@ -1187,7 +1210,7 @@ function renderTemplatePicker(app) {
           ${templates.map(tpl => `
             <div class="template-card" data-template="${tpl.id}">
               <div class="template-card-preview">
-                <span style="font-size: 2.5rem;">💝</span>
+                <span class="template-card-heart">${ICONS.heart}</span>
               </div>
               <div class="template-card-info">
                 <div class="template-card-name">${escapeHtml(tpl.name)}</div>

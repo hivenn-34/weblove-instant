@@ -186,6 +186,19 @@ class TemplateEngine {
     return this.getById(templateId)?.demoData || null;
   }
 
+  /**
+   * Map of template-relative asset path → bundler-resolved URL.
+   * Used by the editor preview to load demo assets correctly in both dev and
+   * build (instead of a hand-built /templates/<id>/ URL that the editor server
+   * does not serve).
+   */
+  getAssetUrlMap(templateId) {
+    const assets = this.templateAssets.get(templateId) || [];
+    const map = {};
+    for (const a of assets) map[a.path] = a.url;
+    return map;
+  }
+
   getDefaultData(templateId) {
     const schema = this.getSchema(templateId);
     if (!schema) return {};

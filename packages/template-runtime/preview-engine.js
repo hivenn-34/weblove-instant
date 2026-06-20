@@ -51,7 +51,7 @@ class PreviewEngine {
   async forceUpdate(templateId, formData, opts = {}) {
     if (!this.iframe) return;
 
-    const { demoData = {}, baseUrl = '' } = opts;
+    const { demoData = {}, baseUrl = '', assetMap = null } = opts;
 
     // Load template HTML if not cached
     let html = templateEngine.getTemplateHtml(templateId);
@@ -65,7 +65,7 @@ class PreviewEngine {
 
     // Build preview config — merges demo baseline with non-empty customer data,
     // strips __ internal keys, resolves relative asset paths to absolute URLs.
-    const config = buildPreviewConfig(formData || {}, demoData, { baseUrl });
+    const config = buildPreviewConfig(formData || {}, demoData, { baseUrl, assetMap });
 
     // Inject config into template
     const injectedHtml = injectConfig(html, config, {

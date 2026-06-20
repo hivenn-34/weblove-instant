@@ -89,7 +89,7 @@ export function buildFinalConfig(formData, assetMapping = {}) {
  * @returns {object} Config ready for injectConfig()
  */
 export function buildPreviewConfig(formData, demoData = {}, opts = {}) {
-  const { baseUrl = '' } = opts;
+  const { baseUrl = '', assetMap = null } = opts;
   const config = {};
 
   // 1. Baseline: demo data (non-internal keys, shallow copy)
@@ -104,10 +104,11 @@ export function buildPreviewConfig(formData, demoData = {}, opts = {}) {
     if (!isEmptyPreviewValue(v)) config[k] = v;
   }
 
-  // 3. Resolve relative paths to absolute URLs so they load inside srcdoc
-  if (baseUrl) {
+  // 3. Resolve relative paths to absolute URLs so they load inside srcdoc.
+  //    assetMap (bundler-resolved URLs) wins; baseUrl is the fallback.
+  if (baseUrl || assetMap) {
     for (const k of Object.keys(config)) {
-      config[k] = resolveAssetPaths(config[k], baseUrl);
+      config[k] = resolveAssetPaths(config[k], baseUrl, assetMap);
     }
   }
 
@@ -143,23 +144,26 @@ export function isEmptyPreviewValue(v) {
 
 // ── Path resolution helpers ────────────────────────────────────────────────
 
-function resolveAssetPaths(value, baseUrl) {
+function resolveAssetPaths(value, baseUrl, assetMap) {
   if (Array.isArray(value)) {
     return value.map(item =>
-      typeof item === 'string' ? resolveRelativePath(item, baseUrl) : item
+      typeof item === 'string' ? resolveRelativePath(item, baseUrl, assetMap) : item
       // Don't recurse into repeater objects — they have no image paths
     );
   }
-  if (typeof value === 'string') return resolveRelativePath(value, baseUrl);
+  if (typeof value === 'string') return resolveRelativePath(value, baseUrl, assetMap);
   return value;
 }
 
-function resolveRelativePath(str, baseUrl) {
+function resolveRelativePath(str, baseUrl, assetMap) {
   if (!str || !str.trim()) return str;
   const t = str.trim();
   // Already absolute: blob:, data:, http(s):// — leave as-is
   if (t.startsWith('blob:') || t.startsWith('data:') || /^https?:\/\//.test(t)) return str;
-  return baseUrl.replace(/\/$/, '') + '/' + t;
+  // Prefer bundler-resolved URL (works in dev + build inside srcdoc)
+  if (assetMap && assetMap[t]) return assetMap[t];
+  if (baseUrl) return baseUrl.replace(/\/$/, '') + '/' + t;
+  return str;
 }
 
 // ── Utilities used by buildFinalConfig ────────────────────────────────────

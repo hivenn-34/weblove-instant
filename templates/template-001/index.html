@@ -953,6 +953,14 @@ let isMuted          = false;
 let pinAttempts      = 0;
 let countdownInterval = null;
 let universeAnimId   = null;
+let selectedActivity = ''; // pilihan kencan penerima → disisipkan ke pesan WA
+
+// Build the WhatsApp message, appending the receiver's date choice if any.
+function endingWaMessage() {
+  const base = D.whatsappMessage || '';
+  if (!selectedActivity) return base;
+  return `${base}\n\nOh iya, aku pilih ajakan kencannya: ${selectedActivity} 😍`;
+}
 
 // ── HELPERS ──────────────────────────────────────────
 function esc(str) {
@@ -1022,6 +1030,10 @@ function init() {
 // same setup the normal navigation flow would for that section.
 function showPreviewSection(key) {
   switch (key) {
+    case 'pin':
+      // Show the PIN screen as the customer sees it (numpad works; entering the
+      // set PIN unlocks to countdown). Not bypassed, so the buyer can test it.
+      showSection('s-pin'); appPage = 'pin'; break;
     case 'countdown':
       showSection('s-countdown'); appPage = 'countdown'; startCountdown(); break;
     case 'scrapbook-open':
@@ -1409,6 +1421,7 @@ document.getElementById('btn-from-letter')?.addEventListener('click', () => {
 
 // ── ACTIVITY (4 choices, always rendered) ────────────
 function onActivitySelect(choice) {
+  selectedActivity = choice; // disisipkan ke pesan WA di ending
   const grid     = document.getElementById('activity-grid');
   const response = document.getElementById('activity-response');
   const cont     = document.getElementById('btn-to-universe');
@@ -2140,7 +2153,14 @@ function showEnding() {
   appPage = 'ending';
   const el = document.getElementById('s-ending');
   if (el) el.classList.add('active');
-  
+
+  // Refresh WA link so it carries the chosen date activity.
+  const wa = document.getElementById('ending-wa');
+  if (wa && D.whatsappNumber) {
+    wa.href = buildWaUrl(D.whatsappNumber, endingWaMessage());
+    wa.style.display = 'inline-flex';
+  }
+
   const clsBtn = document.getElementById('ending-close');
   if (clsBtn) {
     clsBtn.onclick = () => {

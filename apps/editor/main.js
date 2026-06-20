@@ -334,7 +334,7 @@ function getPreviewOptions() {
 // (and skips loading/PIN) instead of restarting from the beginning each time.
 const STEP_PREVIEW_SECTION = {
   1: 'intro',          // names, title, opening
-  2: 'countdown',      // PIN + special date
+  2: 'pin',            // PIN + special date — show the PIN screen (testable)
   3: 'scrapbook-1',    // gallery 1
   4: 'scrapbook-2',    // gallery 2
   5: 'universe',       // universe photos
@@ -589,19 +589,20 @@ function renderStep10(schema, title, desc) {
       <div class="order-cta-head">
         <span class="order-cta-heart">${ICONS.heart}</span>
         <div>
-          <div class="order-cta-title">Jadikan kejutanmu online 💝</div>
-          <div class="order-cta-sub">Kamu sudah merancangnya gratis. Tinggal 2 langkah biar jadi link rahasia yang bisa kamu kasih ke dia.</div>
+          <div class="order-cta-title">Tinggal selangkah bikin dia baper 💝</div>
+          <div class="order-cta-sub">Desainmu sudah jadi & gratis. Aktifkan biar berubah jadi <strong>link rahasia ber-PIN</strong> yang bisa langsung kamu kirim ke dia.</div>
         </div>
       </div>
       <ol class="order-steps">
-        <li><strong>Bayar paket</strong> di Lynk.id (biar website-nya dihosting & online).</li>
-        <li><strong>Chat admin</strong> di WhatsApp, lalu kirim file <strong>.loveku</strong> yang barusan diunduh.</li>
+        <li><strong>Bayar paket di Lynk.id</strong> — sekali bayar, website online selamanya.</li>
+        <li><strong>Konfirmasi + kirim file</strong> — chat admin di WhatsApp, kirim bukti bayar Lynk &amp; file <strong>.loveku</strong> ini.</li>
+        <li><strong>Duduk manis</strong> — website kamu online maks. 1×24 jam, tinggal kasih linknya 🎁</li>
       </ol>
       <div class="order-cta-actions">
-        <a href="${LOVEKU_LYNK_URL}" target="_blank" rel="noopener" class="btn btn-primary">Bayar di Lynk.id</a>
-        <a href="https://wa.me/${LOVEKU_ADMIN_WA}?text=${encodeURIComponent('Halo admin LoveKu, aku sudah merancang website-ku. Ini file .loveku-nya ya 💕')}" target="_blank" rel="noopener" class="btn btn-whatsapp">Chat Admin & Kirim File</a>
+        <a href="${LOVEKU_LYNK_URL}" target="_blank" rel="noopener" class="btn btn-primary">1. Bayar di Lynk.id</a>
+        <a href="https://wa.me/${LOVEKU_ADMIN_WA}?text=${encodeURIComponent('Halo admin LoveKu! Aku sudah bayar di Lynk.id dan sudah buat desain website-nya. Ini bukti bayar + file .loveku-ku ya 💕')}" target="_blank" rel="noopener" class="btn btn-whatsapp">2. Konfirmasi & Kirim ke Admin</a>
       </div>
-      <p class="order-cta-note">Website kamu online maksimal 1×24 jam setelah pembayaran &amp; file diterima.</p>
+      <p class="order-cta-note">Bayar dulu di Lynk.id, lalu konfirmasi ke admin sambil kirim file-nya. Dijamin aman 💖</p>
     </div>
   `;
 }

@@ -53,6 +53,10 @@ const ICONS = {
   heart: '<svg class="ic-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21S4 14.5 4 8.8C4 5.6 6.4 4 8.6 4c1.5 0 2.7.8 3.4 2 .7-1.2 1.9-2 3.4-2C17.6 4 20 5.6 20 8.8 20 14.5 12 21 12 21Z"/></svg>',
 };
 
+// Owner order links shown at the final step (edit these for production).
+const LOVEKU_LYNK_URL = 'https://lynk.id/loveku';
+const LOVEKU_ADMIN_WA = '6281234567890';
+
 /**
  * Create (or re-create) the draft store isolated to the given orderId+templateId.
  * Uses a session anchor in localStorage so the same draft survives page reloads
@@ -578,7 +582,26 @@ function renderStep10(schema, title, desc) {
           ${ICONS.download} Unduh Data Website
         </button>
       </div>
-      <p class="text-xs text-muted">File .loveku → kirim ke admin LoveKu via WhatsApp</p>
+      <p class="text-xs text-muted">Sudah diunduh? Lanjut 2 langkah di bawah biar website-nya online 👇</p>
+    </div>
+
+    <div class="order-cta">
+      <div class="order-cta-head">
+        <span class="order-cta-heart">${ICONS.heart}</span>
+        <div>
+          <div class="order-cta-title">Jadikan kejutanmu online 💝</div>
+          <div class="order-cta-sub">Kamu sudah merancangnya gratis. Tinggal 2 langkah biar jadi link rahasia yang bisa kamu kasih ke dia.</div>
+        </div>
+      </div>
+      <ol class="order-steps">
+        <li><strong>Bayar paket</strong> di Lynk.id (biar website-nya dihosting & online).</li>
+        <li><strong>Chat admin</strong> di WhatsApp, lalu kirim file <strong>.loveku</strong> yang barusan diunduh.</li>
+      </ol>
+      <div class="order-cta-actions">
+        <a href="${LOVEKU_LYNK_URL}" target="_blank" rel="noopener" class="btn btn-primary">Bayar di Lynk.id</a>
+        <a href="https://wa.me/${LOVEKU_ADMIN_WA}?text=${encodeURIComponent('Halo admin LoveKu, aku sudah merancang website-ku. Ini file .loveku-nya ya 💕')}" target="_blank" rel="noopener" class="btn btn-whatsapp">Chat Admin & Kirim File</a>
+      </div>
+      <p class="order-cta-note">Website kamu online maksimal 1×24 jam setelah pembayaran &amp; file diterima.</p>
     </div>
   `;
 }

@@ -836,6 +836,63 @@ body {
   padding: var(--space-2xl) var(--space-lg);
 }
 
+/* ---- Order CTA (final step selling) ---- */
+.order-cta {
+  margin-top: var(--space-md);
+  background: linear-gradient(160deg, #fff6f2, #ffeef4);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-md);
+}
+.order-cta-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+}
+.order-cta-heart { color: var(--color-primary); flex: none; }
+.order-cta-heart .ic-heart { width: 28px; height: 28px; }
+.order-cta-title {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.order-cta-sub {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  line-height: 1.5;
+}
+.order-steps {
+  text-align: left;
+  margin: var(--space-md) 0 var(--space-md) var(--space-lg);
+  padding: 0;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.7;
+}
+.order-steps li { margin-bottom: 4px; }
+.order-cta-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.order-cta-actions .btn { flex: 1; min-width: 150px; }
+.btn-whatsapp {
+  background: #25d366;
+  color: #fff;
+  border: none;
+}
+.btn-whatsapp:hover { filter: brightness(1.05); }
+.order-cta-note {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: var(--space-sm);
+  text-align: center;
+}
+
 .export-icon {
   margin-bottom: var(--space-md);
   color: var(--color-primary);

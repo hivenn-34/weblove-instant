@@ -7,15 +7,12 @@
   "scripts": {
     "dev:editor": "vite --config apps/editor/vite.config.js",
     "dev:studio": "vite --config apps/studio/vite.config.js",
-    "dev:landing": "vite --config apps/landing/vite.config.js",
     "test": "node --test tests/*.test.js",
-    "build": "npm run build:editor && npm run build:studio && npm run build:landing",
+    "build": "npm run build:editor && npm run build:studio",
     "build:editor": "vite build --config apps/editor/vite.config.js",
     "build:studio": "vite build --config apps/studio/vite.config.js",
-    "build:landing": "vite build --config apps/landing/vite.config.js",
     "preview:editor": "vite preview --config apps/editor/vite.config.js",
-    "preview:studio": "vite preview --config apps/studio/vite.config.js",
-    "preview:landing": "vite preview --config apps/landing/vite.config.js"
+    "preview:studio": "vite preview --config apps/studio/vite.config.js"
   },
   "dependencies": {
     "jszip": "^3.10.1"

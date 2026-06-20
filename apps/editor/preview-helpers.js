@@ -35,11 +35,13 @@ export function createPreviewDebounce(delay = 300) {
  * Accepts an optional `doc` parameter so tests can pass a mock document.
  */
 export function resolvePreviewTarget(doc = document) {
-  const sideIframe = doc.getElementById('preview-side-iframe');
-  if (sideIframe) return sideIframe;
+  // Prefer the mobile mini-preview when it's open (visible), so it updates live
+  // while editing on a phone. Otherwise fall back to the desktop side panel.
   const miniBody  = doc.getElementById('mini-preview-body');
   const miniIframe = doc.getElementById('mini-preview-iframe');
   if (miniIframe && miniBody && !miniBody.hidden) return miniIframe;
+  const sideIframe = doc.getElementById('preview-side-iframe');
+  if (sideIframe) return sideIframe;
   return null;
 }
 

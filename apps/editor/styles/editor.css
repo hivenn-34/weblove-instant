@@ -1054,6 +1054,11 @@ body {
   }
 }
 
+/* Desktop-only side preview; on phones we use the inline mini-preview instead. */
+.editor-preview-col {
+  display: none;
+}
+
 /* ---- Preview side panel (desktop) ---- */
 .preview-side-panel {
   display: flex;
@@ -1157,29 +1162,31 @@ body {
 
 /* ---- Mobile mini preview ---- */
 .mini-preview-container {
-  border-top: 1px solid var(--border-color);
-  background: var(--bg-card);
+  padding: 0 var(--space-md);
 }
 
 .mini-preview-toggle {
   width: 100%;
   padding: var(--space-sm) var(--space-md);
-  background: transparent;
-  border: none;
+  margin: var(--space-sm) 0;
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--border-radius-sm);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 8px;
   font-family: var(--font-main);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-primary);
   cursor: pointer;
-  min-height: 44px;
+  min-height: 48px;
   touch-action: manipulation;
 }
 
 .mini-preview-toggle:hover {
-  background: var(--bg-page);
+  filter: brightness(0.98);
 }
 
 .mini-preview-chevron {

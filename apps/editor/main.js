@@ -373,6 +373,9 @@ function schedulePreviewUpdate() {
     // Re-resolve inside callback — DOM may have changed during the 300 ms delay
     const target = resolvePreviewTarget();
     if (!target) return;
+    // Skip hidden iframes (e.g. mobile side panel, or mini-preview collapsed) so
+    // we never run the template (incl. 3D) off-screen — important on phones.
+    if (target.offsetParent === null) return;
     previewEngine.bindIframe(target);
     previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
       .catch(err => showPreviewError('preview-error', err));
@@ -408,9 +411,12 @@ function initPreviewPanel() {
     });
   }
 
-  // Trigger initial update for side panel (visible on desktop)
+  // Trigger initial update for side panel — desktop only. On phones the panel is
+  // hidden, so we skip it to avoid running the template (incl. 3D) in a hidden
+  // iframe; the mobile mini-preview updates on demand when opened.
+  const isDesktop = window.matchMedia('(min-width: 900px)').matches;
   const sideIframe = document.getElementById('preview-side-iframe');
-  if (sideIframe) {
+  if (sideIframe && isDesktop) {
     previewEngine.setVisible(true);
     previewEngine.bindIframe(sideIframe);
     previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
@@ -462,7 +468,7 @@ function renderFooter(schema) {
         ${isPreview ? `<button class="btn btn-primary btn-sm" id="btn-next">Lanjut ${ICONS.next}</button>` :
           isLast ? `<button class="btn btn-primary btn-sm" id="btn-export">${ICONS.download} Unduh Data</button>` :
           `<button class="btn btn-primary btn-sm" id="btn-next">Lanjut ${ICONS.next}</button>`}
-        ${currentStep >= 2 && currentStep < totalSteps - 1 ? `<button class="btn-icon" id="btn-preview-quick" title="Lihat preview" aria-label="Lihat preview">${ICONS.eye}</button>` : ''}
+        ${currentStep < totalSteps ? `<button class="btn-icon" id="btn-preview-quick" title="Lihat preview layar penuh" aria-label="Lihat preview layar penuh">${ICONS.eye}</button>` : ''}
       </div>
     </footer>
   `;

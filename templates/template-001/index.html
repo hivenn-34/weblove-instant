@@ -1006,6 +1006,16 @@ function init() {
   initMute();
   initPIN();
 
+  // Editor preview mode: skip loading + PIN, jump straight to the edited section.
+  // (window.__LOVEKU_PREVIEW__ is injected only by the editor, never in the final site.)
+  const pv = window.__LOVEKU_PREVIEW__;
+  if (pv && pv.mode) {
+    const loader = document.getElementById('s-loading');
+    if (loader) { loader.classList.remove('active'); loader.style.display = 'none'; }
+    showPreviewSection(pv.section || 'intro');
+    return;
+  }
+
   setTimeout(() => {
     const loader = document.getElementById('s-loading');
     loader.classList.remove('active');
@@ -1013,6 +1023,35 @@ function init() {
     showSection('s-intro');
     appPage = 'intro';
   }, 1200);
+}
+
+// Jump directly to a section in editor preview (no loading/PIN), running the
+// same setup the normal navigation flow would for that section.
+function showPreviewSection(key) {
+  switch (key) {
+    case 'countdown':
+      showSection('s-countdown'); appPage = 'countdown'; startCountdown(); break;
+    case 'scrapbook-open':
+      showSection('s-scrapbook-open'); appPage = 'scrapbook-open'; break;
+    case 'scrapbook1':
+      showSection('s-scrapbook'); scrapPage = 1; appPage = 'scrapbook-1'; break;
+    case 'scrapbook2':
+      showSection('s-scrapbook'); scrapPage = 2; appPage = 'scrapbook-2';
+      document.getElementById('page1')?.classList.add('flipped'); break;
+    case 'timeline':
+      showSection('s-timeline'); appPage = 'timeline'; renderTimeline(); break;
+    case 'love-letter':
+      showSection('s-love-letter'); appPage = 'love-letter'; break;
+    case 'activity':
+      showSection('s-activity'); appPage = 'activity'; break;
+    case 'universe':
+      enterUniverse(); break;
+    case 'ending':
+      showSection('s-ending'); appPage = 'ending'; break;
+    case 'intro':
+    default:
+      showSection('s-intro'); appPage = 'intro';
+  }
 }
 
 // ── APPLY CONFIG ─────────────────────────────────────

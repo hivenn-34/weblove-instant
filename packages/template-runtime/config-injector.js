@@ -18,8 +18,12 @@ import { safeJsonForScript } from '../core/sanitizer.js';
 export function injectConfig(html, config, options = {}) {
   const { title, assetBasePath = 'assets' } = options;
 
-  // 1. Create config script tag
-  const configScript = `<script>window.__LOVEKU_CONFIG__ = ${safeJsonForScript(config)};</script>`;
+  // 1. Create config script tag. options.preview (editor only) makes the template
+  //    skip loading/PIN and jump to the edited section — never set for final output.
+  const previewJs = options.preview
+    ? `window.__LOVEKU_PREVIEW__ = ${safeJsonForScript(options.preview)};`
+    : '';
+  const configScript = `<script>window.__LOVEKU_CONFIG__ = ${safeJsonForScript(config)};${previewJs}</script>`;
 
   // 2. Insert config before </head> or before first <script>
   let result = html;

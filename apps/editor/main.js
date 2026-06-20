@@ -322,8 +322,23 @@ function getPreviewOptions() {
     demoData: templateEngine.getDemoData(templateId) || {},
     baseUrl: `${origin}/templates/${templateId}`,
     assetMap,
+    previewSection: STEP_PREVIEW_SECTION[currentStep] || 'intro',
   };
 }
+
+// Wizard step → template section, so the preview jumps to what's being edited
+// (and skips loading/PIN) instead of restarting from the beginning each time.
+const STEP_PREVIEW_SECTION = {
+  1: 'intro',        // names, title, opening
+  2: 'countdown',    // PIN + special date
+  3: 'scrapbook1',   // gallery 1
+  4: 'scrapbook2',   // gallery 2
+  5: 'universe',     // universe photos
+  6: 'timeline',     // timeline
+  7: 'love-letter',  // love letter
+  8: 'activity',     // activity + music + whatsapp
+  9: 'ending',       // review
+};
 
 /**
  * Returns true when at least one required field has no customer-provided value,

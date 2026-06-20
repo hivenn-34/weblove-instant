@@ -51,7 +51,7 @@ class PreviewEngine {
   async forceUpdate(templateId, formData, opts = {}) {
     if (!this.iframe) return;
 
-    const { demoData = {}, baseUrl = '', assetMap = null } = opts;
+    const { demoData = {}, baseUrl = '', assetMap = null, previewSection = null } = opts;
 
     // Load template HTML if not cached
     let html = templateEngine.getTemplateHtml(templateId);
@@ -70,6 +70,7 @@ class PreviewEngine {
     // Inject config into template
     const injectedHtml = injectConfig(html, config, {
       title: config.mainTitle || formData?.mainTitle || 'Preview',
+      preview: previewSection ? { mode: true, section: previewSection } : null,
     });
 
     // Write to iframe — this is an intentional full reload of the template context.

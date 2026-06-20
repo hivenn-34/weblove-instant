@@ -23,6 +23,19 @@ const store = createStore('loveku-studio');
 let currentPage = 'dashboard';
 const pages = ['dashboard', 'import', 'projects', 'orders', 'templates', 'settings'];
 
+// Inline line icons (currentColor) — clean look, no emoji.
+const I = {
+  dashboard: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+  import: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
+  projects: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>',
+  orders: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M8 9h7M8 13h7M8 17h4"/></svg>',
+  templates: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+  settings: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+  heart: '<svg class="ic-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21S4 14.5 4 8.8C4 5.6 6.4 4 8.6 4c1.5 0 2.7.8 3.4 2 .7-1.2 1.9-2 3.4-2C17.6 4 20 5.6 20 8.8 20 14.5 12 21 12 21Z"/></svg>',
+  bolt: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg>',
+  trash: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m2 0v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7"/></svg>',
+};
+
 // ============================================
 // Init
 // ============================================
@@ -67,20 +80,20 @@ function render() {
 
 function renderSidebar() {
   const items = [
-    { key: 'dashboard', icon: '📊', label: 'Dashboard' },
-    { key: 'import', icon: '📥', label: 'Import Pesanan' },
-    { key: 'projects', icon: '📁', label: 'Projects' },
-    { key: 'orders', icon: '📒', label: 'Catat Order' },
-    { key: 'templates', icon: '🎨', label: 'Templates' },
-    { key: 'settings', icon: '⚙', label: 'Settings' },
+    { key: 'dashboard', icon: I.dashboard, label: 'Dashboard' },
+    { key: 'import', icon: I.import, label: 'Import Pesanan' },
+    { key: 'projects', icon: I.projects, label: 'Projects' },
+    { key: 'orders', icon: I.orders, label: 'Catat Order' },
+    { key: 'templates', icon: I.templates, label: 'Templates' },
+    { key: 'settings', icon: I.settings, label: 'Settings' },
   ];
   return `
     <aside class="studio-sidebar">
-      <div class="sidebar-logo"><span>♥</span> LoveKu Studio</div>
+      <div class="sidebar-logo"><span class="sidebar-logo-heart">${I.heart}</span> LoveKu Studio</div>
       <nav class="sidebar-nav">
         ${items.map(i => `
           <button class="sidebar-item ${currentPage === i.key ? 'active' : ''}" data-page="${i.key}">
-            <span class="sidebar-item-icon">${i.icon}</span> ${i.label}
+            <span class="sidebar-item-icon">${i.icon}</span> <span>${i.label}</span>
           </button>
         `).join('')}
       </nav>
@@ -137,7 +150,7 @@ function renderDashboard() {
       <div class="card-header">
         <div class="card-title">Aksi Cepat</div>
       </div>
-      <button class="btn btn-primary" data-page="import">📥 Import Pesanan Baru</button>
+      <button class="btn btn-primary" data-page="import">${I.import} Import Pesanan Baru</button>
     </div>
 
     ${projects.length > 0 ? `
@@ -155,7 +168,7 @@ function renderDashboard() {
                 <td>${escapeHtml(p.templateId)}</td>
                 <td>${p.status === 'generated' ? '<span class="badge badge-success">Selesai</span>' : '<span class="badge badge-warning">Pending</span>'}</td>
                 <td style="font-size:0.75rem;color:var(--text-muted)">${new Date(p.createdAt).toLocaleDateString('id')}</td>
-                <td><button class="btn btn-sm btn-primary btn-generate-quick" data-project="${p.id}">⚡ Generate</button></td>
+                <td><button class="btn btn-sm btn-primary btn-generate-quick" data-project="${p.id}">${I.bolt} Generate</button></td>
               </tr>
             `).join('')}
           </tbody>
@@ -172,7 +185,7 @@ function renderImport() {
     <p class="page-subtitle">Import file .loveku dari pelanggan</p>
     <div class="card">
       <div class="import-zone" id="import-zone">
-        <div class="import-zone-icon">📦</div>
+        <div class="import-zone-icon">${I.import}</div>
         <div class="import-zone-text">Drag & drop file .loveku ke sini</div>
         <div class="import-zone-hint">atau klik untuk memilih file</div>
         <input type="file" accept=".loveku,.zip" id="import-input" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
@@ -191,7 +204,7 @@ function renderProjects() {
     ${projects.length === 0 ? `
       <div class="card" style="text-align:center;padding:40px;">
         <p style="color:var(--text-muted)">Belum ada project. Import file .loveku untuk memulai.</p>
-        <button class="btn btn-primary" style="margin-top:16px;" data-page="import">📥 Import</button>
+        <button class="btn btn-primary" style="margin-top:16px;" data-page="import">${I.import} Import</button>
       </div>
     ` : `
       <div class="card">
@@ -208,8 +221,8 @@ function renderProjects() {
                   <td>
                     <div style="display:flex;gap:6px;">
                       <button class="btn btn-sm btn-secondary btn-preview-project" data-project="${p.id}">Preview</button>
-                      <button class="btn btn-sm btn-primary btn-generate-quick" data-project="${p.id}">⚡ Generate</button>
-                      <button class="btn btn-sm btn-secondary btn-delete-project" data-project="${p.id}">🗑</button>
+                      <button class="btn btn-sm btn-primary btn-generate-quick" data-project="${p.id}">${I.bolt} Generate</button>
+                      <button class="btn btn-sm btn-secondary btn-delete-project" data-project="${p.id}" aria-label="Hapus">${I.trash}</button>
                     </div>
                   </td>
                 </tr>
@@ -237,7 +250,7 @@ function renderOrders() {
       <div class="card" style="border-left:3px solid var(--color-warning);">
         <p style="font-size:0.8125rem;color:var(--text-secondary)">
           ⚠ URL Google Sheet belum diatur. Order tetap tersimpan lokal di HP/laptop ini.
-          Atur di <button class="btn btn-sm btn-secondary" data-page="settings">⚙ Settings</button> biar bisa kirim ke Google Sheet online.
+          Atur di <button class="btn btn-sm btn-secondary" data-page="settings">${I.settings} Settings</button> biar bisa kirim ke Google Sheet online.
         </p>
       </div>
     ` : ''}
@@ -270,7 +283,7 @@ function renderOrders() {
         </div>
         <div class="s-order-actions">
           <button class="btn btn-sm btn-primary btn-sync-order" data-order="${o.id}">☁ Kirim ke Sheet</button>
-          <button class="btn btn-sm btn-secondary btn-del-order" data-order="${o.id}">🗑 Hapus</button>
+          <button class="btn btn-sm btn-secondary btn-del-order" data-order="${o.id}">${I.trash} Hapus</button>
         </div>
       </div>
     `).join('')}
@@ -351,7 +364,7 @@ function renderSettings() {
       <p style="font-size:0.8125rem;color:var(--text-secondary);margin-top:8px;margin-bottom:12px">
         Hapus semua project dan asset dari browser ini.
       </p>
-      <button class="btn btn-danger" id="btn-clear-all">🗑 Hapus Semua Data</button>
+      <button class="btn btn-danger" id="btn-clear-all">${I.trash} Hapus Semua Data</button>
     </div>
   `;
 }
@@ -424,7 +437,7 @@ function mountOrders() {
     btn.addEventListener('click', async () => {
       const order = getOrderById(btn.dataset.order);
       if (!order) return;
-      btn.disabled = true; btn.textContent = '⏳ Mengirim...';
+      btn.disabled = true; btn.textContent = 'Mengirim…';
       await syncOrderToSheet(order);
       render();
     });
@@ -468,7 +481,7 @@ function mountImport() {
 
 async function handleImport(file) {
   const resultEl = document.getElementById('import-result');
-  resultEl.innerHTML = '<div class="card"><p>⏳ Membaca package...</p></div>';
+  resultEl.innerHTML = '<div class="card"><p>Membaca package…</p></div>';
 
   // stagingId stays set until saveProject() commits — catch block uses it to rollback
   let stagingId = null;
@@ -585,6 +598,9 @@ async function handleImport(file) {
     saveProject(project);
     stagingId = null; // clear so catch block won't delete new project's assets
 
+    // Auto-record an order on import (template auto-detected from the package).
+    recordOrderFromProject(project, { status: 'Baru', notes: 'Otomatis dari import .loveku' });
+
     // Phase 5: Best-effort removal of old project assets and records
     for (const old of oldProjects) {
       await assetManager.removeProjectAssets(old.id).catch(() => {});
@@ -609,8 +625,8 @@ async function handleImport(file) {
         ${warnings}
         <div style="margin-top:16px;display:flex;gap:8px;">
           <button class="btn btn-secondary btn-preview-project" data-project="${committedId}">Preview</button>
-          <button class="btn btn-primary btn-generate-quick" data-project="${committedId}">⚡ Generate Website</button>
-          <button class="btn btn-secondary" data-page="projects">📁 Lihat Projects</button>
+          <button class="btn btn-primary btn-generate-quick" data-project="${committedId}">${I.bolt} Generate Website</button>
+          <button class="btn btn-secondary" data-page="projects">${I.projects} Lihat Projects</button>
         </div>
       </div>
     `;
@@ -729,7 +745,7 @@ async function handleQuickGenerate(projectId) {
   if (!project) { showToast('error', 'Project tidak ditemukan'); return; }
 
   const btn = document.querySelector(`.btn-generate-quick[data-project="${projectId}"]`);
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Generating…'; }
 
   try {
     await hydrateProjectMedia(project);
@@ -762,7 +778,7 @@ async function handleQuickGenerate(projectId) {
   } catch (err) {
     showToast('error', `Generate gagal: ${err.message}`);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '⚡ Generate'; }
+    if (btn) { btn.disabled = false; btn.innerHTML = `${I.bolt} Generate`; }
   }
 }
 
@@ -808,7 +824,7 @@ function blankOrder() {
 }
 
 // Auto-record an order after a successful generate (no duplicate per orderId).
-function recordOrderFromProject(project) {
+function recordOrderFromProject(project, { status = 'Selesai', notes = 'Otomatis dari generate' } = {}) {
   const oid = project.orderId || project.id;
   if (getOrders().some(o => o.orderId === oid)) return;
   const fd = project.formData || {};
@@ -817,8 +833,8 @@ function recordOrderFromProject(project) {
     orderId: oid,
     buyerName: fd.senderName || '',
     templateId: project.templateId || '',
-    status: 'Selesai',
-    notes: 'Otomatis dari generate',
+    status,
+    notes,
   });
 }
 

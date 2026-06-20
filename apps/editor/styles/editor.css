@@ -436,6 +436,7 @@ body {
 
 /* ---- Audio Upload ---- */
 .audio-upload {
+  position: relative; /* contain the absolute file input to this box, not the page */
   background: var(--bg-page);
   border: 2px dashed var(--border-color);
   border-radius: var(--border-radius);
@@ -1207,65 +1208,32 @@ body {
   display: block;
 }
 
-/* ---- Mobile: live preview on top, form below (Android/iPhone) ---- */
+/* ---- Mobile: live preview on top, full natural page scroll (Android/iPhone) ---- */
 @media (max-width: 899px) {
-  .editor-app {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
-  }
-  .editor-header { flex-shrink: 0; }
-
+  /* Stack preview above the form; the whole page scrolls naturally so the form
+     is never cramped. Preview scrolls up out of view as you fill the form. */
   .editor-body {
-    flex: 1;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
   }
-
-  /* Preview pinned to the top */
   .editor-preview-col {
     display: flex;
     order: -1;
-    height: 42vh;
+    height: 45vh;
     flex-shrink: 0;
     border-bottom: 1px solid var(--border-color);
     background: var(--bg-page);
   }
+  .preview-side-panel { height: 100%; }
   .preview-side-iframe-wrap { padding: var(--space-sm); }
   .preview-side-iframe-wrap.mode-mobile iframe,
   .preview-side-iframe-wrap.mode-desktop iframe { width: 100%; height: 100%; }
 
-  /* Form fills the rest and scrolls; footer sits at the bottom */
-  .editor-form-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    background: var(--bg-card);
-  }
-  .progress-bar-container,
-  .step-indicator { flex-shrink: 0; }
   .editor-content {
-    flex: 1;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
     max-width: none;
     padding: var(--space-md);
-    padding-bottom: var(--space-md);
-  }
-  .editor-footer {
-    position: static;
-    left: auto; right: auto; bottom: auto;
-    transform: none;
-    max-width: none;
-    border-radius: 0;
-    flex-shrink: 0;
-    box-shadow: 0 -1px 6px rgba(120,70,80,0.08);
+    /* room so the fixed footer never covers the last field */
+    padding-bottom: calc(var(--footer-height) + var(--space-xl));
   }
 
   /* Top preview replaces the inline mini-preview on mobile */

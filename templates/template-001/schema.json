@@ -39,6 +39,8 @@
     { "key": "loveMessage",     "label": "Isi surat cinta",         "type": "textarea", "required": true, "default": "Kamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang tak ternilai. 💕", "maxLength": 500, "group": "loveletter" },
     { "key": "closingMessage",  "label": "Pesan penutup di ending", "type": "textarea", "required": true, "default": "Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari. 💕", "maxLength": 200, "group": "loveletter" },
 
+    { "key": "activityTitle",    "label": "Judul ajakan kegiatan",   "type": "text",     "default": "Kamu Mau Kita Ke Mana?", "maxLength": 50, "group": "activity" },
+    { "key": "activitySubtitle", "label": "Kalimat ajakan kegiatan", "type": "text",     "default": "Pilih salah satu kegiatan buat kita lakukan bareng", "maxLength": 80, "group": "activity" },
     { "key": "activityChoices", "label": "Empat pilihan kegiatan bersama", "type": "text_array", "count": 4, "required": true, "group": "activity",
       "default": ["Ngopi bareng ☕", "Nonton film 🎬", "Makan bareng 🍜", "Jalan-jalan 🌸"],
       "hints": ["Kegiatan pertama", "Kegiatan kedua", "Kegiatan ketiga", "Kegiatan keempat"],

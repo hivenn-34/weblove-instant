@@ -866,8 +866,8 @@
 <div id="s-activity" class="section">
   <div class="activity-inner">
     <div class="activity-icon"><svg fill="var(--text-main)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM8.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm7 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg></div>
-    <h2 class="activity-title title-font">Kamu Mau Kita Ke Mana?</h2>
-    <p class="activity-sub accent-font">Pilih salah satu kegiatan buat kita lakukan bareng</p>
+    <h2 class="activity-title title-font" id="act-title">Kamu Mau Kita Ke Mana?</h2>
+    <p class="activity-sub accent-font" id="act-sub">Pilih salah satu kegiatan buat kita lakukan bareng</p>
     <div class="activity-grid" id="activity-grid"></div>
     <p class="activity-response accent-font" id="activity-response"></p>
     <button class="btn-primary btn-continue" id="btn-to-universe">Masuk Universe 🌌</button>
@@ -935,6 +935,8 @@ const DEFAULTS = {
   loveLetterTitle:  'Untuk Kamu yang Selalu di Hatiku',
   loveMessage:      'Kamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang tak ternilai. 💕',
   closingMessage:   'Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari. 💕',
+  activityTitle:    'Kamu Mau Kita Ke Mana?',
+  activitySubtitle: 'Pilih salah satu kegiatan buat kita lakukan bareng',
   activityChoices:  ['Ngopi bareng ☕', 'Nonton film 🎬', 'Makan bareng 🍜', 'Jalan-jalan 🌸'],
   musicFile:        '',
   whatsappNumber:   '',
@@ -1106,6 +1108,8 @@ function applyConfig() {
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#CDB7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>`,
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FF6F9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></svg>`,
   ];
+  if(el('act-title')) el('act-title').textContent = D.activityTitle;
+  if(el('act-sub')) el('act-sub').textContent = D.activitySubtitle;
   const grid = el('activity-grid');
   if (grid) {
     const choices = (D.activityChoices || []).filter(c => String(c||'').trim());

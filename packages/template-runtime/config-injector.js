@@ -162,7 +162,11 @@ function resolveRelativePath(str, baseUrl, assetMap) {
   if (t.startsWith('blob:') || t.startsWith('data:') || /^https?:\/\//.test(t)) return str;
   // Prefer bundler-resolved URL (works in dev + build inside srcdoc)
   if (assetMap && assetMap[t]) return assetMap[t];
-  if (baseUrl) return baseUrl.replace(/\/$/, '') + '/' + t;
+  // Only rewrite strings that are genuinely relative asset paths — never plain
+  // text fields like names or titles (otherwise "Kak Reza" → baseUrl + "Kak Reza").
+  const looksLikeAsset = /^(\.?\/)?assets\//i.test(t)
+    || /\.(svg|png|jpe?g|webp|gif|avif|mp3|wav|ogg|m4a|aac)$/i.test(t);
+  if (looksLikeAsset && baseUrl) return baseUrl.replace(/\/$/, '') + '/' + t;
   return str;
 }
 

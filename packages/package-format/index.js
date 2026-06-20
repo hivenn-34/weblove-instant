@@ -1,7 +1,7 @@
 // ============================================
-// LoveKu - Package Format (.weblove)
+// LoveKu - Package Format (.loveku)
 // ============================================
-// Creates and reads .weblove packages (ZIP with custom extension).
+// Creates and reads .loveku packages (ZIP with custom extension).
 // Buyer exports this from Editor -> Owner imports into Studio.
 
 import JSZip from 'jszip';
@@ -24,11 +24,11 @@ const INTERACTIVE_FIELD_KEYS = new Set([
 ]);
 
 /**
- * Create a .weblove package from project data and assets.
+ * Create a .loveku package from project data and assets.
  * @param {object} projectData - Form data and metadata
  * @param {Array} assets - Array of { fieldKey, index, fileName, data, mimeType, type }
  * @param {object} manifest - Template manifest (without HTML source)
- * @returns {Blob} .weblove file (ZIP blob)
+ * @returns {Blob} .loveku file (ZIP blob)
  */
 export async function createPackage(projectData, assets = [], manifest) {
   const zip = new JSZip();
@@ -152,7 +152,7 @@ export async function createPackage(projectData, assets = [], manifest) {
 }
 
 /**
- * Read and validate a .weblove package.
+ * Read and validate a .loveku package.
  * @param {File|Blob|ArrayBuffer|Uint8Array} file
  * @returns {object} { project, manifest, assets[], warnings[], errors[], valid }
  */
@@ -166,7 +166,7 @@ export async function readPackage(file) {
   } catch (e) {
     return {
       valid: false,
-      errors: ['File tidak dapat dibaca. Mungkin rusak atau bukan file .weblove yang valid.'],
+      errors: ['File tidak dapat dibaca. Mungkin rusak atau bukan file .loveku yang valid.'],
       warnings,
     };
   }
@@ -249,7 +249,7 @@ export async function readPackage(file) {
 export function getPackageFileName(orderId, templateId) {
   const id = orderId || 'draft';
   const tpl = templateId || 'unknown';
-  return `${id}-${tpl}.weblove`;
+  return `${id}-${tpl}.loveku`;
 }
 
 /**

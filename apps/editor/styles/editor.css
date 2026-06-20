@@ -741,6 +741,19 @@ body {
   margin-bottom: var(--space-xs);
 }
 
+.template-card-cat {
+  display: inline-block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  background: var(--color-primary-light);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: var(--space-xs);
+}
+
 .template-card-desc {
   font-size: 0.8125rem;
   color: var(--text-secondary);

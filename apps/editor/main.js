@@ -27,7 +27,7 @@ let store = null;
 // State
 // ============================================
 let currentStep = 1;
-let totalSteps = 9;
+let totalSteps = 10;
 let orderId = '';
 let templateId = '';
 let selectedTemplate = null;
@@ -329,15 +329,16 @@ function getPreviewOptions() {
 // Wizard step → template section, so the preview jumps to what's being edited
 // (and skips loading/PIN) instead of restarting from the beginning each time.
 const STEP_PREVIEW_SECTION = {
-  1: 'intro',        // names, title, opening
-  2: 'countdown',    // PIN + special date
-  3: 'scrapbook1',   // gallery 1
-  4: 'scrapbook2',   // gallery 2
-  5: 'universe',     // universe photos
-  6: 'timeline',     // timeline
-  7: 'love-letter',  // love letter
-  8: 'activity',     // activity + music + whatsapp
-  9: 'ending',       // review
+  1: 'intro',          // names, title, opening
+  2: 'countdown',      // PIN + special date
+  3: 'scrapbook-1',    // gallery 1
+  4: 'scrapbook-2',    // gallery 2
+  5: 'universe',       // universe photos
+  6: 'timeline',       // timeline
+  7: 'love-letter',    // love letter
+  8: 'activity',       // activity
+  9: 'activity',       // music + whatsapp (stay in activity section for music preview or ending)
+  10: 'ending',        // review
 };
 
 /**
@@ -482,6 +483,7 @@ function renderCurrentStep(schema) {
     case 7: return renderStep7(schema, title, desc);
     case 8: return renderStep8(schema, title, desc);
     case 9: return renderStep9(schema, title, desc);
+    case 10: return renderStep10(schema, title, desc);
     default: return '<p>Langkah tidak ditemukan</p>';
   }
 }
@@ -521,13 +523,18 @@ function renderStep7(schema, title, desc) {
   return renderFieldGroups(schema, ['loveletter'], title, desc);
 }
 
-// Step 8: Kegiatan + Musik + WhatsApp
+// Step 8: Pilihan Kegiatan
 function renderStep8(schema, title, desc) {
-  return renderFieldGroups(schema, ['activity', 'music', 'whatsapp'], title, desc);
+  return renderFieldGroups(schema, ['activity'], title, desc);
 }
 
-// Step 9: Preview & Export
+// Step 9: Musik + WhatsApp
 function renderStep9(schema, title, desc) {
+  return renderFieldGroups(schema, ['music', 'whatsapp'], title, desc);
+}
+
+// Step 10: Preview & Export
+function renderStep10(schema, title, desc) {
   const validation = schema ? schemaValidator.validate(formData, schema) : { valid: true, errors: [] };
 
   const checks = [];
@@ -550,7 +557,7 @@ function renderStep9(schema, title, desc) {
       <div class="export-icon">${ICONS.download}</div>
       <div class="export-title">Data Website Siap Diunduh</div>
       <div class="export-desc">
-        Setelah diunduh, kirim file <strong>.weblove</strong> ke admin LoveKu melalui WhatsApp.
+        Setelah diunduh, kirim file <strong>.loveku</strong> ke admin LoveKu melalui WhatsApp.
       </div>
       <div class="export-checklist">
         ${checks.map(c => `
@@ -571,7 +578,7 @@ function renderStep9(schema, title, desc) {
           ${ICONS.download} Unduh Data Website
         </button>
       </div>
-      <p class="text-xs text-muted">File .weblove → kirim ke admin LoveKu via WhatsApp</p>
+      <p class="text-xs text-muted">File .loveku → kirim ke admin LoveKu via WhatsApp</p>
     </div>
   `;
 }
@@ -1192,7 +1199,7 @@ async function handleExport() {
     }
     projectData.formData = exportFormData;
 
-    // Create .weblove package
+    // Create .loveku package
     const blob = await createPackage(projectData, assetsForPackage, selectedTemplate);
     const fileName = getPackageFileName(orderId, templateId);
     downloadBlob(blob, fileName);
@@ -1228,6 +1235,7 @@ function renderTemplatePicker(app) {
                 <span class="template-card-heart">${ICONS.heart}</span>
               </div>
               <div class="template-card-info">
+                ${tpl.category ? `<div class="template-card-cat">${escapeHtml(tpl.categoryLabel || tpl.category)}</div>` : ''}
                 <div class="template-card-name">${escapeHtml(tpl.name)}</div>
                 <div class="template-card-desc">${escapeHtml(tpl.description || '')}</div>
               </div>

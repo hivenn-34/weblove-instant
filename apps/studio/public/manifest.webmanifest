@@ -1,7 +1,7 @@
 {
   "name": "LoveKu Studio",
   "short_name": "LoveKu Studio",
-  "description": "Tool internal LoveKu: import .weblove lalu generate website statis siap deploy.",
+  "description": "Tool internal LoveKu: import .loveku lalu generate website statis siap deploy.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

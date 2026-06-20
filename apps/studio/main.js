@@ -1,7 +1,7 @@
 // ============================================
 // LoveKu Studio — Main Entry Point
 // ============================================
-// Internal owner tool: Import .weblove → Preview → Generate → Deploy
+// Internal owner tool: Import .loveku → Preview → Generate → Deploy
 
 import './styles/studio.css';
 import { createStore, sanitizeForStorage } from '@core/store.js';
@@ -169,13 +169,13 @@ function renderDashboard() {
 function renderImport() {
   return `
     <h1 class="page-title">Import Pesanan</h1>
-    <p class="page-subtitle">Import file .weblove dari pelanggan</p>
+    <p class="page-subtitle">Import file .loveku dari pelanggan</p>
     <div class="card">
       <div class="import-zone" id="import-zone">
         <div class="import-zone-icon">📦</div>
-        <div class="import-zone-text">Drag & drop file .weblove ke sini</div>
+        <div class="import-zone-text">Drag & drop file .loveku ke sini</div>
         <div class="import-zone-hint">atau klik untuk memilih file</div>
-        <input type="file" accept=".weblove,.zip" id="import-input" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+        <input type="file" accept=".loveku,.zip" id="import-input" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
       </div>
     </div>
     <div id="import-result" style="margin-top:16px;"></div>
@@ -190,7 +190,7 @@ function renderProjects() {
     <p class="page-subtitle">${projects.length} pesanan</p>
     ${projects.length === 0 ? `
       <div class="card" style="text-align:center;padding:40px;">
-        <p style="color:var(--text-muted)">Belum ada project. Import file .weblove untuk memulai.</p>
+        <p style="color:var(--text-muted)">Belum ada project. Import file .loveku untuk memulai.</p>
         <button class="btn btn-primary" style="margin-top:16px;" data-page="import">📥 Import</button>
       </div>
     ` : `

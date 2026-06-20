@@ -337,11 +337,11 @@ const STEP_PREVIEW_SECTION = {
   2: 'pin',            // PIN + special date — show the PIN screen (testable)
   3: 'scrapbook-1',    // gallery 1
   4: 'scrapbook-2',    // gallery 2
-  5: 'universe',       // universe photos
-  6: 'timeline',       // timeline
-  7: 'love-letter',    // love letter
-  8: 'activity',       // activity
-  9: 'activity',       // music + whatsapp (stay in activity section for music preview or ending)
+  5: 'timeline',       // timeline
+  6: 'love-letter',    // love letter
+  7: 'activity',       // activity
+  8: 'universe',       // universe photos (near the end, like the website)
+  9: 'ending',         // music + whatsapp → ending (WA button lives here)
   10: 'ending',        // review
 };
 
@@ -411,12 +411,9 @@ function initPreviewPanel() {
     });
   }
 
-  // Trigger initial update for side panel — desktop only. On phones the panel is
-  // hidden, so we skip it to avoid running the template (incl. 3D) in a hidden
-  // iframe; the mobile mini-preview updates on demand when opened.
-  const isDesktop = window.matchMedia('(min-width: 900px)').matches;
+  // Render the live preview panel — top on mobile, side on desktop (both visible).
   const sideIframe = document.getElementById('preview-side-iframe');
-  if (sideIframe && isDesktop) {
+  if (sideIframe) {
     previewEngine.setVisible(true);
     previewEngine.bindIframe(sideIframe);
     previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
@@ -518,24 +515,24 @@ function renderStep4(schema, title, desc) {
   return renderFieldGroups(schema, ['page2'], title, desc);
 }
 
-// Step 5: Foto Universe
+// Step 5: Timeline (matches website order: universe is near the end)
 function renderStep5(schema, title, desc) {
-  return renderFieldGroups(schema, ['universe-photos'], title, desc);
-}
-
-// Step 6: Timeline
-function renderStep6(schema, title, desc) {
   return renderFieldGroups(schema, ['timeline'], title, desc);
 }
 
-// Step 7: Surat Cinta
-function renderStep7(schema, title, desc) {
+// Step 6: Surat Cinta
+function renderStep6(schema, title, desc) {
   return renderFieldGroups(schema, ['loveletter'], title, desc);
 }
 
-// Step 8: Pilihan Kegiatan
-function renderStep8(schema, title, desc) {
+// Step 7: Pilihan Kegiatan
+function renderStep7(schema, title, desc) {
   return renderFieldGroups(schema, ['activity'], title, desc);
+}
+
+// Step 8: Foto Universe (second-to-last section in the website flow)
+function renderStep8(schema, title, desc) {
+  return renderFieldGroups(schema, ['universe-photos'], title, desc);
 }
 
 // Step 9: Musik + WhatsApp

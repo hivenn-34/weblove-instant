@@ -1054,11 +1054,6 @@ body {
   }
 }
 
-/* Desktop-only side preview; on phones we use the inline mini-preview instead. */
-.editor-preview-col {
-  display: none;
-}
-
 /* ---- Preview side panel (desktop) ---- */
 .preview-side-panel {
   display: flex;
@@ -1210,6 +1205,71 @@ body {
   border-radius: var(--border-radius-sm);
   background: white;
   display: block;
+}
+
+/* ---- Mobile: live preview on top, form below (Android/iPhone) ---- */
+@media (max-width: 899px) {
+  .editor-app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .editor-header { flex-shrink: 0; }
+
+  .editor-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Preview pinned to the top */
+  .editor-preview-col {
+    display: flex;
+    order: -1;
+    height: 42vh;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-page);
+  }
+  .preview-side-iframe-wrap { padding: var(--space-sm); }
+  .preview-side-iframe-wrap.mode-mobile iframe,
+  .preview-side-iframe-wrap.mode-desktop iframe { width: 100%; height: 100%; }
+
+  /* Form fills the rest and scrolls; footer sits at the bottom */
+  .editor-form-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg-card);
+  }
+  .progress-bar-container,
+  .step-indicator { flex-shrink: 0; }
+  .editor-content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: none;
+    padding: var(--space-md);
+    padding-bottom: var(--space-md);
+  }
+  .editor-footer {
+    position: static;
+    left: auto; right: auto; bottom: auto;
+    transform: none;
+    max-width: none;
+    border-radius: 0;
+    flex-shrink: 0;
+    box-shadow: 0 -1px 6px rgba(120,70,80,0.08);
+  }
+
+  /* Top preview replaces the inline mini-preview on mobile */
+  .mini-preview-container { display: none; }
 }
 
 /* ---- Reduced motion ---- */

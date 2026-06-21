@@ -294,11 +294,16 @@ function render() {
         </div>
       </div>
     </div>
+    <div class="mobile-preview-hint hidden" id="mobile-preview-hint" role="status">
+      <span class="mph-text">Preview dulu… form terbuka otomatis</span>
+      <button class="btn btn-primary btn-sm" id="btn-fill-now">Isi Data Sekarang ↓</button>
+    </div>
     <div class="toast-container" id="toast-container"></div>
   `;
 
   mountCurrentStep(schema);
   initPreviewPanel();
+  initMobilePreviewIntro();
 }
 
 // ============================================
@@ -419,6 +424,71 @@ function initPreviewPanel() {
     previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
       .catch(err => showPreviewError('preview-error', err));
   }
+}
+
+// Module flag so the mobile preview intro runs once per page load, not on every
+// re-render (step change, image upload, etc.).
+let mobileIntroRan = false;
+
+/**
+ * Mobile only: on first open the preview fills the screen; after ~4s smoothly
+ * scrolls down to the form. A hint bar lets the user go down immediately. Any
+ * manual scroll/touch cancels the auto-scroll. Honors prefers-reduced-motion.
+ */
+function initMobilePreviewIntro() {
+  const hint = document.getElementById('mobile-preview-hint');
+  const isMobile = window.matchMedia('(max-width: 899px)').matches;
+
+  if (!isMobile || mobileIntroRan) {
+    if (hint) hint.classList.add('hidden');
+    return;
+  }
+  if (!hint) return;
+
+  mobileIntroRan = true;
+  hint.classList.remove('hidden');
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const formCol = document.querySelector('.editor-form-col');
+  let cancelled = false;
+  let timer = null;
+
+  const focusFirstField = () => {
+    const f = document.querySelector('#step-content input, #step-content textarea, #step-content select');
+    try { f && f.focus({ preventScroll: true }); } catch (_) { /* older browsers */ }
+  };
+
+  const goToForm = () => {
+    clearTimeout(timer);
+    hint.classList.add('hidden');
+    if (formCol) {
+      formCol.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+    setTimeout(focusFirstField, reduce ? 50 : 650);
+    cleanup();
+  };
+
+  const cancelAuto = () => { cancelled = true; clearTimeout(timer); };
+
+  const onScroll = () => {
+    if (!cancelled && window.scrollY > 8) cancelAuto();           // manual scroll → no auto
+    if (formCol && window.scrollY > formCol.offsetTop - 100) {    // reached the form
+      hint.classList.add('hidden');
+      cleanup();
+    }
+  };
+  const onTouch = () => cancelAuto();
+
+  function cleanup() {
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('touchstart', onTouch);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('touchstart', onTouch, { passive: true });
+  document.getElementById('btn-fill-now')?.addEventListener('click', goToForm);
+
+  timer = setTimeout(() => { if (!cancelled) goToForm(); }, 4000);
 }
 
 function renderHeader() {

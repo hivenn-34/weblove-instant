@@ -1208,6 +1208,11 @@ body {
   display: block;
 }
 
+/* Mobile-only first-open hint bar; hidden everywhere by default (shown in the
+   mobile media query below). Placed before the query so source order lets the
+   mobile rule win at equal specificity. */
+.mobile-preview-hint { display: none; }
+
 /* ---- Mobile: live preview on top, full natural page scroll (Android/iPhone) ---- */
 @media (max-width: 899px) {
   html, body { overflow-x: hidden; max-width: 100%; }
@@ -1217,8 +1222,8 @@ body {
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Header: keep on one line, never overflow */
-  .editor-header { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  /* Header: compact so the preview gets a big stage; never overflow */
+  .editor-header { padding: 6px 12px; gap: 8px; min-height: 0; }
   .editor-meta { min-width: 0; }
   .editor-meta-template,
   .editor-meta-order { overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
@@ -1230,16 +1235,22 @@ body {
     flex-direction: column;
   }
 
-  /* Preview on top — full width, no black gutter (column direction stretches
-     the panel; otherwise the iframe falls back to its 300px default width). */
+  /* Preview on top — nearly full-screen on first open, framed with a small
+     margin. Column direction stretches the panel so the iframe fills the width
+     (otherwise it falls back to its 300px default → black gutter). */
   .editor-preview-col {
     display: flex;
     flex-direction: column;
     order: -1;
-    height: 46vh;
+    height: 90dvh;
+    min-height: 90dvh;
     flex-shrink: 0;
+    margin: 10px;
+    border-radius: 16px;
+    overflow: hidden;
+    position: relative;
     background: #0d0d0f;
-    border-bottom: 1px solid var(--border-color);
+    border: 1px solid var(--border-color);
   }
   .preview-side-panel { width: 100%; height: 100%; min-width: 0; }
   .preview-side-toolbar { padding: 8px 12px; }
@@ -1272,6 +1283,24 @@ body {
 
   /* Top preview replaces the inline mini-preview on mobile */
   .mini-preview-container { display: none; }
+
+  /* First-open hint bar: sits over the nav footer during the preview intro */
+  .mobile-preview-hint {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 110;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    box-shadow: 0 -2px 10px rgba(120,70,80,0.1);
+  }
+  .mobile-preview-hint.hidden { display: none; }
+  .mph-text { font-size: 0.8125rem; color: var(--text-secondary); }
+  .mobile-preview-hint .btn { flex-shrink: 0; }
 }
 
 /* ---- Reduced motion ---- */

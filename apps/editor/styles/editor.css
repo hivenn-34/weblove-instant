@@ -1210,45 +1210,64 @@ body {
 
 /* ---- Mobile: live preview on top, full natural page scroll (Android/iPhone) ---- */
 @media (max-width: 899px) {
-  /* Stack preview above the form; the whole page scrolls naturally so the form
-     is never cramped. Preview scrolls up out of view as you fill the form. */
+  html, body { overflow-x: hidden; max-width: 100%; }
+
+  .editor-app {
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Header: keep on one line, never overflow */
+  .editor-header { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .editor-meta { min-width: 0; }
+  .editor-meta-template,
+  .editor-meta-order { overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+
+  /* Stack preview above the form; the page scrolls naturally so the form is
+     never cramped. Preview scrolls up out of view as you fill the form. */
   .editor-body {
     display: flex;
     flex-direction: column;
   }
+
+  /* Preview on top — full width, no black gutter (column direction stretches
+     the panel; otherwise the iframe falls back to its 300px default width). */
   .editor-preview-col {
     display: flex;
+    flex-direction: column;
     order: -1;
-    height: 48vh;
+    height: 46vh;
     flex-shrink: 0;
+    background: #0d0d0f;
     border-bottom: 1px solid var(--border-color);
-    background: #000;
   }
-  .preview-side-panel { height: 100%; }
-
-  /* Compact, clean preview header on phones */
-  .preview-side-toolbar { padding: 6px var(--space-md); }
+  .preview-side-panel { width: 100%; height: 100%; min-width: 0; }
+  .preview-side-toolbar { padding: 8px 12px; }
   .preview-mode-toggle { display: none; } /* phone preview is always mobile width */
 
-  /* iframe fills the pane edge-to-edge like a phone screen (no floating margins) */
-  .preview-side-iframe-wrap { padding: 0; }
+  .preview-side-iframe-wrap { padding: 0; width: 100%; display: block; }
   .preview-side-iframe-wrap.mode-mobile iframe,
   .preview-side-iframe-wrap.mode-desktop iframe {
     width: 100%;
+    max-width: 100%;
     height: 100%;
+    display: block;
     border: none;
     border-radius: 0;
   }
 
-  /* The numeric step dots overflow on small screens; the progress bar + footer
-     "Langkah X dari N" already communicate progress, so hide the dots on phones. */
+  /* Numeric step dots overflow on phones; progress bar + footer counter suffice. */
   .step-indicator { display: none; }
 
+  /* Form: nearly full width with comfy 12px side margins + clear gap under preview */
   .editor-content {
     max-width: none;
-    padding: var(--space-md);
-    /* room so the fixed footer never covers the last field */
-    padding-bottom: calc(var(--footer-height) + var(--space-xl));
+    padding: 20px 12px calc(var(--footer-height) + 24px);
+  }
+
+  /* Footer: comfy padding, above the safe area, never covering content */
+  .editor-footer {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   }
 
   /* Top preview replaces the inline mini-preview on mobile */

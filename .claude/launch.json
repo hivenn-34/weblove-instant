@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "editor",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:editor"],
+      "port": 3000
+    },
+    {
+      "name": "studio",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev:studio"],
+      "port": 3001
+    },
+    {
+      "name": "template-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),fs=require('fs'),p=require('path'),r='templates/template-001';h.createServer((q,s)=>{const f=p.join(r,q.url==='/'?'index.html':q.url);try{const d=fs.readFileSync(f);const m={'html':'text/html','svg':'image/svg+xml','js':'text/javascript','css':'text/css'}[f.split('.').pop()]||'application/octet-stream';s.writeHead(200,{'Content-Type':m});s.end(d)}catch(e){s.writeHead(404);s.end('not found')}}).listen(4445,()=>console.log('listening'))"],
+      "port": 4445
+    }
+  ]
+}

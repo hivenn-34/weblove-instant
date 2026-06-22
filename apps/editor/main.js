@@ -294,16 +294,11 @@ function render() {
         </div>
       </div>
     </div>
-    <div class="mobile-preview-hint hidden" id="mobile-preview-hint" role="status">
-      <span class="mph-text">Preview dulu… form terbuka otomatis</span>
-      <button class="btn btn-primary btn-sm" id="btn-fill-now">Isi Data Sekarang ↓</button>
-    </div>
     <div class="toast-container" id="toast-container"></div>
   `;
 
   mountCurrentStep(schema);
   initPreviewPanel();
-  initMobilePreviewIntro();
 }
 
 // ============================================
@@ -424,71 +419,112 @@ function initPreviewPanel() {
     previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
       .catch(err => showPreviewError('preview-error', err));
   }
+
+  // Mobile: shrink the preview to fit (no internal scroll, no black gutter).
+  initMobilePreviewScale();
 }
 
-// Module flag so the mobile preview intro runs once per page load, not on every
-// re-render (step change, image upload, etc.).
-let mobileIntroRan = false;
+// Mini preview uses a FIXED phone-viewport ratio (390×844) — a ratio only, never
+// the real page height. The box is fit by width budget AND a hard 48dvh cap.
+const PREVIEW_VW = 390;
+const PREVIEW_VH = 844;
+const PREVIEW_MAX_DVH = 0.48;     // box height ≤ 48dvh
+const PREVIEW_WIDTH_RATIO = 0.92; // box width budget ≈ 92% of container
+
+// Bound once: viewport listener (height/rotation) + ResizeObserver (container width).
+let previewScaleListenerBound = false;
+let previewResizeObserver = null;
+let _lastPreviewBox = '';
 
 /**
- * Mobile only: on first open the preview fills the screen; after ~4s smoothly
- * scrolls down to the form. A hint bar lets the user go down immediately. Any
- * manual scroll/touch cancels the auto-scroll. Honors prefers-reduced-motion.
+ * Mobile only: show ONE phone viewport as a miniature. The iframe is rendered at
+ * the fixed logical size 390×844 and shrunk with transform: scale() so only the
+ * first screen of the website is visible — never the full page (no scrollHeight
+ * read, no footer chase). Fit:
+ *   scaleValue = min(wrapperWidth / 390, wrapperHeight / 844)
+ * where wrapperWidth ≈ 92% of the container and wrapperHeight is capped at 48dvh.
+ * The wrapper is exactly 390·scale × 844·scale, centered, overflow:hidden. The
+ * iframe is non-interactive (pointer-events:none) + scrolling="no" → no inner
+ * scrollbar, no nested scroll.
+ *
+ * Desktop is untouched: off mobile widths the inline styles + scrolling attr are
+ * cleared so the existing desktop CSS (scrollable side panel) governs.
  */
-function initMobilePreviewIntro() {
-  const hint = document.getElementById('mobile-preview-hint');
-  const isMobile = window.matchMedia('(max-width: 899px)').matches;
+function applyMobilePreviewScale() {
+  const iframe = document.getElementById('preview-side-iframe');
+  const wrap = document.getElementById('preview-side-wrap');
+  if (!iframe || !wrap) return;
 
-  if (!isMobile || mobileIntroRan) {
-    if (hint) hint.classList.add('hidden');
+  const isMobile = window.matchMedia('(max-width: 899px)').matches;
+  if (!isMobile) {
+    iframe.style.cssText = '';
+    wrap.style.cssText = '';
+    iframe.removeAttribute('scrolling'); // restore scrollable desktop preview
+    _lastPreviewBox = '';
     return;
   }
-  if (!hint) return;
 
-  mobileIntroRan = true;
-  hint.classList.remove('hidden');
+  // Width budget ≈ 92% of the container; height budget ≤ 48dvh.
+  const col = document.getElementById('editor-preview-col');
+  const containerW = (col ? col.clientWidth : window.innerWidth);
+  const availW = containerW * PREVIEW_WIDTH_RATIO;
+  const availH = (window.innerHeight || PREVIEW_VH) * PREVIEW_MAX_DVH;
 
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const formCol = document.querySelector('.editor-form-col');
-  let cancelled = false;
-  let timer = null;
+  // Fit the fixed 390×844 viewport into the budget (bounded by width AND height).
+  const scaleValue = Math.min(availW / PREVIEW_VW, availH / PREVIEW_VH);
+  const boxW = Math.round(PREVIEW_VW * scaleValue);
+  const boxH = Math.round(PREVIEW_VH * scaleValue);
 
-  const focusFirstField = () => {
-    const f = document.querySelector('#step-content input, #step-content textarea, #step-content select');
-    try { f && f.focus({ preventScroll: true }); } catch (_) { /* older browsers */ }
-  };
+  // Skip redundant writes so the ResizeObserver can't churn (guards re-entrancy).
+  const key = `${boxW}x${boxH}`;
+  if (key === _lastPreviewBox) return;
+  _lastPreviewBox = key;
 
-  const goToForm = () => {
-    clearTimeout(timer);
-    hint.classList.add('hidden');
-    if (formCol) {
-      formCol.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  // Iframe = the logical phone viewport, shrunk from the top-left corner.
+  iframe.style.width = PREVIEW_VW + 'px';
+  iframe.style.height = PREVIEW_VH + 'px';
+  iframe.style.border = 'none';
+  iframe.style.transformOrigin = 'top left';
+  iframe.style.transform = `scale(${scaleValue})`;
+  iframe.style.pointerEvents = 'none';    // non-interactive → no nested scroll
+  iframe.setAttribute('scrolling', 'no'); // no internal scrollbar
+
+  // Wrapper = exactly the scaled box: centered, clipped.
+  wrap.style.width = boxW + 'px';
+  wrap.style.height = boxH + 'px';
+  wrap.style.margin = '0 auto';
+  wrap.style.overflow = 'hidden';
+  wrap.style.borderRadius = '14px';
+}
+
+/**
+ * Applies the fit now and binds a single ResizeObserver on the preview container
+ * so it auto-refits when the container width changes (rotation, layout shifts) —
+ * lighter and more reliable than rAF/timeout guesses. A viewport listener still
+ * covers height-only changes (mobile URL bar show/hide) the observer can't see.
+ */
+function initMobilePreviewScale() {
+  applyMobilePreviewScale();
+
+  const col = document.getElementById('editor-preview-col');
+  if (col && typeof ResizeObserver !== 'undefined') {
+    if (!previewResizeObserver) {
+      previewResizeObserver = new ResizeObserver(() => applyMobilePreviewScale());
+    } else {
+      previewResizeObserver.disconnect();
     }
-    setTimeout(focusFirstField, reduce ? 50 : 650);
-    cleanup();
-  };
-
-  const cancelAuto = () => { cancelled = true; clearTimeout(timer); };
-
-  const onScroll = () => {
-    if (!cancelled && window.scrollY > 8) cancelAuto();           // manual scroll → no auto
-    if (formCol && window.scrollY > formCol.offsetTop - 100) {    // reached the form
-      hint.classList.add('hidden');
-      cleanup();
-    }
-  };
-  const onTouch = () => cancelAuto();
-
-  function cleanup() {
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('touchstart', onTouch);
+    previewResizeObserver.observe(col);
+  } else {
+    // No ResizeObserver: a single late pass in case the column width wasn't final.
+    setTimeout(applyMobilePreviewScale, 60);
   }
 
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('touchstart', onTouch, { passive: true });
-  document.getElementById('btn-fill-now')?.addEventListener('click', goToForm);
-
-  timer = setTimeout(() => { if (!cancelled) goToForm(); }, 4000);
+  if (!previewScaleListenerBound) {
+    previewScaleListenerBound = true;
+    const reapply = () => applyMobilePreviewScale();
+    window.addEventListener('resize', reapply, { passive: true });
+    window.addEventListener('orientationchange', reapply, { passive: true });
+  }
 }
 
 function renderHeader() {
@@ -500,7 +536,6 @@ function renderHeader() {
         <div class="editor-meta-template">${templateName}</div>
         <div class="editor-meta-order">${escapeHtml(orderId)}</div>
       </div>
-      <div class="editor-save-status" id="save-status">✓ Tersimpan</div>
     </header>
   `;
 }

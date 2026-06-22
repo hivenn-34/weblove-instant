@@ -454,8 +454,27 @@ tr:hover td { background: var(--bg-page); }
     -webkit-overflow-scrolling: touch;
   }
   .sidebar-item { width: auto; white-space: nowrap; padding: 8px 12px; }
-  .studio-main { margin-left: 0; padding: 16px; }
+  .studio-main { margin-left: 0; padding: 14px 12px; max-width: 100%; }
   .generate-layout { grid-template-columns: 1fr; }
+
+  /* Tidy + comfortable taps on phones (360–430px) */
+  html, body { overflow-x: hidden; max-width: 100%; }
+  .page-title { font-size: 1.2rem; }
+  .page-subtitle { margin-bottom: 16px; }
+  .card { padding: 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Import zone: lighter padding so it fits without dominating the screen */
+  .import-zone { padding: 28px 16px; }
+  .import-zone-icon .ic { width: 34px; height: 34px; }
+
+  /* Bigger, even tap targets */
+  .btn { min-height: 40px; }
+  .btn-sm { min-height: 36px; }
+
+  /* Order cards: action buttons share the row evenly */
+  .s-order-actions { gap: 10px; }
+  .s-order-actions .btn { flex: 1; justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

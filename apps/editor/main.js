@@ -424,12 +424,16 @@ function initPreviewPanel() {
   initMobilePreviewScale();
 }
 
-// Mini preview uses a FIXED phone-viewport ratio (390×844) — a ratio only, never
-// the real page height. The box is fit by width budget AND a hard 48dvh cap.
-const PREVIEW_VW = 390;
-const PREVIEW_VH = 844;
-const PREVIEW_MAX_DVH = 0.48;     // box height ≤ 48dvh
-const PREVIEW_WIDTH_RATIO = 0.92; // box width budget ≈ 92% of container
+// Inline mini preview: a clean phone-screen WINDOW. The template's first viewport
+// (intro section) is rendered at logical 390 wide and shown at ~92% container
+// width (readable, near 1:1), then the visible band is CLIPPED to ~300–360px
+// (capped at 55dvh) — a tidy crop, never a full-page shrink. The crop is centered
+// on the viewport middle (where the intro card sits) so there is no empty gutter.
+const PREVIEW_VW = 390;           // logical phone width (ratio base)
+const PREVIEW_VH = 844;           // logical phone height (one viewport)
+const PREVIEW_WIDTH_RATIO = 0.92; // box width ≈ 92% of container, centered
+const PREVIEW_IDEAL_H = 340;      // box height target (300–360 band)
+const PREVIEW_MAX_DVH = 0.55;     // …never taller than 55dvh on short screens
 
 // Bound once: viewport listener (height/rotation) + ResizeObserver (container width).
 let previewScaleListenerBound = false;
@@ -437,15 +441,12 @@ let previewResizeObserver = null;
 let _lastPreviewBox = '';
 
 /**
- * Mobile only: show ONE phone viewport as a miniature. The iframe is rendered at
- * the fixed logical size 390×844 and shrunk with transform: scale() so only the
- * first screen of the website is visible — never the full page (no scrollHeight
- * read, no footer chase). Fit:
- *   scaleValue = min(wrapperWidth / 390, wrapperHeight / 844)
- * where wrapperWidth ≈ 92% of the container and wrapperHeight is capped at 48dvh.
- * The wrapper is exactly 390·scale × 844·scale, centered, overflow:hidden. The
- * iframe is non-interactive (pointer-events:none) + scrolling="no" → no inner
- * scrollbar, no nested scroll.
+ * Mobile only: render the first template viewport (390 wide) at ~92% container
+ * width — readable, not 1:1-tiny — then clip a centered band to ~300–360px tall
+ * (≤55dvh). Only the first screen shows; the page is never measured (no
+ * scrollHeight) nor shrunk whole. The iframe is non-interactive
+ * (pointer-events:none) + scrolling="no", so there is no inner scrollbar and no
+ * nested scroll; the wrapper overflow:hidden clips the crop.
  *
  * Desktop is untouched: off mobile widths the inline styles + scrolling attr are
  * cleared so the existing desktop CSS (scrollable side panel) governs.
@@ -464,37 +465,45 @@ function applyMobilePreviewScale() {
     return;
   }
 
-  // Width budget ≈ 92% of the container; height budget ≤ 48dvh.
   const col = document.getElementById('editor-preview-col');
   const containerW = (col ? col.clientWidth : window.innerWidth);
-  const availW = containerW * PREVIEW_WIDTH_RATIO;
-  const availH = (window.innerHeight || PREVIEW_VH) * PREVIEW_MAX_DVH;
+  const innerH = window.innerHeight || PREVIEW_VH;
 
-  // Fit the fixed 390×844 viewport into the budget (bounded by width AND height).
-  const scaleValue = Math.min(availW / PREVIEW_VW, availH / PREVIEW_VH);
-  const boxW = Math.round(PREVIEW_VW * scaleValue);
-  const boxH = Math.round(PREVIEW_VH * scaleValue);
+  // Width-driven scale → phone rendered at ~92% container (readable, near 1:1).
+  const scale = Math.min((PREVIEW_WIDTH_RATIO * containerW) / PREVIEW_VW, 1);
+  const boxW = Math.round(PREVIEW_VW * scale);
+
+  // Clip height to the 300–360 band, ≤55dvh, and never beyond the scaled page.
+  const scaledH = PREVIEW_VH * scale;
+  const boxH = Math.round(Math.min(PREVIEW_IDEAL_H, innerH * PREVIEW_MAX_DVH, scaledH));
+
+  // Center the crop on the viewport middle (the intro card) → no empty gutter.
+  const offset = Math.max(0, Math.round((scaledH - boxH) / 2));
 
   // Skip redundant writes so the ResizeObserver can't churn (guards re-entrancy).
-  const key = `${boxW}x${boxH}`;
+  const key = `${boxW}x${boxH}x${offset}`;
   if (key === _lastPreviewBox) return;
   _lastPreviewBox = key;
 
-  // Iframe = the logical phone viewport, shrunk from the top-left corner.
-  iframe.style.width = PREVIEW_VW + 'px';
-  iframe.style.height = PREVIEW_VH + 'px';
-  iframe.style.border = 'none';
-  iframe.style.transformOrigin = 'top left';
-  iframe.style.transform = `scale(${scaleValue})`;
-  iframe.style.pointerEvents = 'none';    // non-interactive → no nested scroll
-  iframe.setAttribute('scrolling', 'no'); // no internal scrollbar
-
-  // Wrapper = exactly the scaled box: centered, clipped.
+  // Wrapper = the visible crop window: centered, clipped.
+  wrap.style.position = 'relative';
   wrap.style.width = boxW + 'px';
   wrap.style.height = boxH + 'px';
   wrap.style.margin = '0 auto';
   wrap.style.overflow = 'hidden';
   wrap.style.borderRadius = '14px';
+
+  // Iframe = full phone viewport, shifted up so its middle shows, then scaled.
+  iframe.style.position = 'absolute';
+  iframe.style.top = (-offset) + 'px';
+  iframe.style.left = '0';
+  iframe.style.width = PREVIEW_VW + 'px';
+  iframe.style.height = PREVIEW_VH + 'px';
+  iframe.style.border = 'none';
+  iframe.style.transformOrigin = 'top left';
+  iframe.style.transform = `scale(${scale})`;
+  iframe.style.pointerEvents = 'none';    // non-interactive → no nested scroll
+  iframe.setAttribute('scrolling', 'no'); // no internal scrollbar
 }
 
 /**

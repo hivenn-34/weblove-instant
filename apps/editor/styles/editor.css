@@ -201,16 +201,18 @@ body {
   padding: var(--space-md) var(--space-md) 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
+.step-indicator::-webkit-scrollbar { display: none; }
 
 .step-dot {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6875rem;
+  font-size: 0.5625rem;
   font-weight: 600;
   flex-shrink: 0;
   background: var(--border-color);
@@ -230,7 +232,7 @@ body {
 }
 
 .step-connector {
-  width: 20px;
+  width: 10px;
   height: 2px;
   background: var(--border-color);
   flex-shrink: 0;
@@ -993,8 +995,9 @@ body {
   }
 
   .editor-form-col {
-    width: 40%;
-    min-width: 300px;
+    width: 42%;
+    min-width: 360px;
+    max-width: 560px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1007,8 +1010,15 @@ body {
     overflow-y: auto;
     max-width: none;
     margin: 0;
-    padding: var(--space-lg);
-    padding-bottom: var(--space-lg);
+    padding: var(--space-xl) var(--space-xl) var(--space-lg);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+  }
+  .editor-content::-webkit-scrollbar { width: 8px; }
+  .editor-content::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 99px;
+    border: 2px solid var(--bg-card);
   }
 
   .editor-footer {
@@ -1029,6 +1039,18 @@ body {
     flex-direction: column;
     overflow: hidden;
     background: var(--bg-page);
+  }
+
+  /* Room around the centered phone so its soft shadow isn't clipped */
+  .editor-preview-col .preview-side-iframe-wrap {
+    padding: var(--space-xl);
+  }
+  /* Desktop only: dress the live preview as a clean phone device */
+  .editor-preview-col .preview-side-iframe-wrap.mode-mobile iframe {
+    max-height: 740px;
+    border-radius: 28px;
+    border: 6px solid #fff;
+    box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-color);
   }
 
   .mini-preview-container {
@@ -1110,8 +1132,8 @@ body {
 }
 
 .preview-side-iframe-wrap.mode-mobile iframe {
-  width: 375px;
-  max-width: 100%;
+  width: 360px;
+  max-width: 92%;
   height: 100%;
 }
 
@@ -1221,10 +1243,10 @@ body {
     flex-direction: column;
   }
 
-  /* Preview on top — a light, deploy-ready frame that hugs the miniature.
-     A fixed 390×844 phone viewport is rendered then shrunk with transform: scale()
-     into a box capped at 48dvh (centered, clipped to the first viewport only);
-     sizing is set inline by applyMobilePreviewScale(), re-fitted via ResizeObserver. */
+  /* Preview on top — a light frame that hugs the crop window. The first template
+     viewport renders at ~92% container width and a centered band (~300–360px,
+     ≤55dvh) is clipped out; sizing is set inline by applyMobilePreviewScale(),
+     re-fitted via ResizeObserver. */
   .editor-preview-col {
     display: flex;
     flex-direction: column;
@@ -1243,11 +1265,11 @@ body {
   .preview-side-toolbar { padding: 8px 12px; }
   .preview-mode-toggle { display: none; } /* phone preview is always mobile width */
 
-  /* Wrapper size + iframe size/transform are set inline by applyMobilePreviewScale()
-     (wrapper = the scaled box; iframe = logical viewport · scale). Keep CSS out of
-     its way (no fixed width/height here). flex:none so the inline height wins
-     (otherwise flex min-height:auto would expand to the iframe). overflow:hidden
-     belts-and-braces with the inline rule so no scrollbar can leak. */
+  /* Wrapper = the crop window; iframe = full phone viewport (absolutely
+     positioned, shifted up + scaled). Both are sized inline by
+     applyMobilePreviewScale(). Keep CSS out of its way (no fixed width/height).
+     flex:none so the inline height wins; overflow:hidden belts-and-braces with
+     the inline rule so no scrollbar can leak. */
   .preview-side-iframe-wrap {
     display: block;
     flex: none;
@@ -1258,6 +1280,21 @@ body {
   .preview-side-iframe-wrap iframe {
     display: block;
     background: white;
+  }
+
+  /* Fullscreen preview (overlay): follow the phone width responsively — no fixed
+     375px device lock, edge-to-edge — and let the template's own page scroll
+     (single scrollbar, no double scroll). The "Kembali ke editor" toolbar stays
+     pinned above. Desktop keeps the centered phone-frame look (untouched). */
+  .preview-overlay .preview-iframe-wrap {
+    padding: 0;
+  }
+  .preview-overlay .preview-iframe-wrap.mode-mobile iframe {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
   }
 
   /* Numeric step dots overflow on phones; progress bar + footer counter suffice. */

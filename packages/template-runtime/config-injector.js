@@ -24,15 +24,18 @@ export function injectConfig(html, config, options = {}) {
     ? `window.__LOVEKU_PREVIEW__ = ${safeJsonForScript(options.preview)};`
     : '';
   const configScript = `<script>window.__LOVEKU_CONFIG__ = ${safeJsonForScript(config)};${previewJs}</script>`;
+  const previewStyle = options.preview?.kind === 'inline'
+    ? `<style id="loveku-inline-preview-contract">html,body,*{scrollbar-width:none!important}*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}</style>`
+    : '';
 
   // 2. Insert config before </head> or before first <script>
   let result = html;
 
   if (result.includes('</head>')) {
-    result = result.replace('</head>', `${configScript}\n</head>`);
+    result = result.replace('</head>', `${previewStyle}${configScript}\n</head>`);
   } else {
     // Fallback: insert before first script tag
-    result = result.replace(/<script/, `${configScript}\n<script`);
+    result = result.replace(/<script/, `${previewStyle}${configScript}\n<script`);
   }
 
   // 3. Remove Firebase scripts if still present

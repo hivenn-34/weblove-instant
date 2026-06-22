@@ -9,6 +9,7 @@ const {
   getFocusableElements,
   handleFocusTrap,
   createOverlayKeyHandler,
+  renderPreviewViewport,
 } = await import('../apps/editor/preview-helpers.js');
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -66,32 +67,36 @@ test('resolvePreviewTarget: mengembalikan side iframe ketika ada (desktop)', () 
     'Side panel iframe harus diprioritaskan');
 });
 
-test('resolvePreviewTarget: mengembalikan mini iframe ketika side tidak ada dan mini terbuka', () => {
-  const miniIframe = { id: 'preview-mini-iframe' };
-  const miniBody   = { hidden: false };
-  const mockDoc = {
-    getElementById: id => ({
-      'preview-side-iframe': null,
-      'mini-preview-body':   miniBody,
-      'mini-preview-iframe': miniIframe,
-    }[id] ?? null),
-  };
-  assert.strictEqual(resolvePreviewTarget(mockDoc), miniIframe,
-    'Mini iframe harus dikembalikan saat side tidak ada dan mini terbuka');
+test('resolvePreviewTarget: mengembalikan null ketika shared iframe tidak ada', () => {
+  assert.equal(resolvePreviewTarget({ getElementById: () => null }), null);
 });
 
-test('resolvePreviewTarget: mengembalikan null ketika mini preview tertutup (hidden)', () => {
-  const miniIframe = { id: 'preview-mini-iframe' };
-  const miniBody   = { hidden: true };  // collapsed
-  const mockDoc = {
-    getElementById: id => ({
-      'preview-side-iframe': null,
-      'mini-preview-body':   miniBody,
-      'mini-preview-iframe': miniIframe,
-    }[id] ?? null),
-  };
-  assert.equal(resolvePreviewTarget(mockDoc), null,
-    'Harus null ketika mini preview tertutup');
+test('inline preview: mini-HP interaktif tanpa scrollbar (mockup, bukan scaling JS)', () => {
+  // Inline preview kini mockup HP yang BISA diklik (buyer bisa tap tombol di
+  // dalamnya), tetap tanpa scrollbar internal (scrolling=no), dan tidak ada
+  // perhitungan layout/scaling di JS (computeInlinePreviewLayout sudah dihapus).
+  const inline = renderPreviewViewport({
+    id: 'preview-side-iframe', wrapperId: 'preview-side-wrap', kind: 'inline', title: 'Preview',
+  });
+
+  assert.match(inline, /data-preview-kind="inline"/);
+  assert.match(inline, /scrolling="no"/, 'Inline tetap tanpa scrollbar internal');
+  assert.doesNotMatch(inline, /tabindex="-1"/, 'Inline kini interaktif — tidak di-blok dari fokus');
+  assert.doesNotMatch(inline, /aria-hidden="true"/, 'Inline kini interaktif — tidak disembunyikan dari a11y');
+});
+
+test('preview viewport: inline tanpa scrollbar, fullscreen scroll normal', () => {
+  const inline = renderPreviewViewport({
+    id: 'inline-frame', wrapperId: 'inline-wrap', kind: 'inline', title: 'Inline',
+  });
+  const fullscreen = renderPreviewViewport({
+    id: 'fullscreen-frame', wrapperId: 'fullscreen-wrap', kind: 'fullscreen', title: 'Fullscreen',
+  });
+
+  assert.match(inline, /template-preview--inline/);
+  assert.match(inline, /scrolling="no"/);
+  assert.match(fullscreen, /template-preview--fullscreen/);
+  assert.doesNotMatch(fullscreen, /scrolling="no"/);
 });
 
 // ════════════════════════════════════════════════════════════════════════════

@@ -185,6 +185,10 @@ body {
   width: 100%;
 }
 
+.progress-summary {
+  display: none;
+}
+
 .progress-bar-fill {
   height: 100%;
   background: var(--color-primary);
@@ -246,7 +250,7 @@ body {
 .editor-content {
   flex: 1;
   padding: var(--space-md);
-  padding-bottom: calc(var(--footer-height) + var(--space-lg));
+  padding-bottom: var(--space-lg);
   max-width: 600px;
   margin: 0 auto;
   width: 100%;
@@ -607,15 +611,18 @@ body {
 
 /* ---- Footer Navigation ---- */
 .editor-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
+  position: static;
   background: var(--bg-card);
   border-top: 1px solid var(--border-color);
   padding: var(--space-sm) var(--space-md);
-  height: var(--footer-height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.footer-nav-row {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -624,8 +631,18 @@ body {
 
 .footer-left,
 .footer-right {
+  flex: 1;
   display: flex;
   gap: var(--space-sm);
+}
+
+.footer-right {
+  justify-content: flex-end;
+}
+
+.footer-nav-spacer {
+  display: block;
+  width: 96px;
 }
 
 .footer-center {
@@ -761,6 +778,8 @@ body {
   background: var(--bg-page);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .preview-toolbar {
@@ -799,29 +818,110 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
-.preview-iframe-wrap {
+.template-preview {
+  min-width: 0;
+  background: #fff;
+}
+
+.footer-preview-button {
+  width: 100%;
+  min-height: 40px;
+}
+
+.template-preview iframe {
+  display: block;
+  border: 0;
+  background: #fff;
+}
+
+/* Inline preview = mockup iPhone (bezel hitam + Dynamic Island), non-interaktif.
+   Template dirender pada viewport HP asli (390×844) lalu di-scale utuh —
+   bukan di-crop — dan dibingkai frame HP biar terbaca seperti perangkat asli,
+   bukan kotak datar. Satu layar (1 dvh) per section. */
+.template-preview--inline {
+  --ph-w: 390;        /* lebar viewport HP logis */
+  --ph-h: 844;        /* tinggi viewport HP logis (1 layar) */
+  --ph-scale: 0.32;   /* faktor perkecilan (override per breakpoint) */
+  --bezel: 5px;       /* tebal bingkai (bezel tipis ala iPhone 15) */
+  --frame-radius: 48px;
+  --island-h: 20px;   /* tinggi Dynamic Island */
+  position: relative;
+  width: calc(var(--ph-w) * 1px * var(--ph-scale) + var(--bezel) * 2);
+  height: calc(var(--ph-h) * 1px * var(--ph-scale) + var(--bezel) * 2);
+  flex: none;
+  margin: 0 auto;
+  padding: var(--bezel);
+  overflow: hidden;
+  border-radius: var(--frame-radius);
+  background: #0a0a0c;
+  /* Rail titanium (3 ring tipis) + bayangan perangkat */
+  box-shadow: 0 0 0 1.5px #dadae0, 0 0 0 3px #9a9aa2, 0 0 0 4px #5f5f66,
+              0 24px 48px rgba(40,20,30,0.34);
+  pointer-events: auto;
+}
+
+/* Dynamic Island pill — purely decorative, must not block taps on the screen */
+.template-preview--inline::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--bezel) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  height: var(--island-h);
+  background: #000;
+  border-radius: 999px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Camera lens dot inside the Dynamic Island (right side) — the iPhone tell */
+.template-preview--inline::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--bezel) + 8px + (var(--island-h) - 9px) / 2);
+  left: auto;
+  right: calc(50% - 13%);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #3a4f72 0%, #0a1322 55%, #000 100%);
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Pakai `zoom` (bukan transform: scale) supaya konten di-render ulang tajam,
+   bukan tekstur yang diperkecil (yang bikin burem). Iframe statis di dalam
+   padding bezel sehingga otomatis ter-center. */
+.template-preview--inline iframe {
+  display: block;
+  width: calc(var(--ph-w) * 1px);
+  height: calc(var(--ph-h) * 1px);
+  zoom: var(--ph-scale);
+  border: 0;
+  border-radius: calc(42px / var(--ph-scale));
+  background: #fff;
+  pointer-events: auto;
+}
+
+.template-preview--fullscreen {
   flex: 1;
+  min-height: 0;
   display: flex;
   justify-content: center;
   padding: var(--space-md);
   overflow: hidden;
 }
 
-.preview-iframe-wrap iframe {
+.template-preview--fullscreen iframe {
+  width: min(100%, 430px);
+  height: 100%;
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-sm);
-  background: white;
 }
 
-.preview-iframe-wrap.mode-mobile iframe {
-  width: 375px;
-  max-width: 100%;
-  height: 100%;
-}
-
-.preview-iframe-wrap.mode-desktop iframe {
+.template-preview--fullscreen.mode-desktop iframe {
   width: 100%;
-  height: 100%;
 }
 
 /* ---- Export Summary ---- */
@@ -968,14 +1068,6 @@ body {
     padding-bottom: calc(var(--footer-height) + var(--space-xl));
   }
 
-  .editor-footer {
-    max-width: 700px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-radius: var(--border-radius) var(--border-radius) 0 0;
-    box-shadow: var(--shadow-lg);
-  }
-
   .image-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   }
@@ -1041,20 +1133,13 @@ body {
     background: var(--bg-page);
   }
 
-  /* Room around the centered phone so its soft shadow isn't clipped */
-  .editor-preview-col .preview-side-iframe-wrap {
-    padding: var(--space-xl);
-  }
-  /* Desktop only: dress the live preview as a clean phone device */
-  .editor-preview-col .preview-side-iframe-wrap.mode-mobile iframe {
-    max-height: 740px;
-    border-radius: 28px;
-    border: 6px solid #fff;
-    box-shadow: var(--shadow-lg), 0 0 0 1px var(--border-color);
-  }
-
-  .mini-preview-container {
-    display: none;
+  /* Desktop: mockup HP lebih besar, ruang banyak di kolom kanan. */
+  .editor-preview-col .template-preview--inline {
+    --ph-scale: 0.62;
+    --bezel: 10px;
+    --frame-radius: 60px;
+    --island-h: 20px;
+    margin: auto;
   }
 
   .step-indicator {
@@ -1075,87 +1160,54 @@ body {
   height: 100%;
 }
 
-.preview-side-toolbar {
-  display: flex;
+.preview-live-indicator {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--space-sm) var(--space-md);
-  background: var(--bg-card);
-  border-bottom: 1px solid var(--border-color);
-  flex-shrink: 0;
+  gap: 5px;
+  color: #3c7a54;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-.preview-side-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
+.preview-live-indicator > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4caf6a;
+  box-shadow: 0 0 0 3px rgba(76, 175, 106, 0.13);
 }
 
-.preview-side-controls {
+.preview-side-stage {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.preview-side-fullscreen {
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  border-radius: var(--border-radius-sm);
-  cursor: pointer;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-secondary);
-}
-
-.preview-side-fullscreen:hover {
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  overflow: hidden;
   background: var(--bg-page);
 }
 
-.preview-side-iframe-wrap {
-  flex: 1;
+.mini-preview-header {
   display: flex;
-  justify-content: center;
   align-items: center;
-  padding: var(--space-md);
-  overflow: hidden;
-}
-
-.preview-side-iframe-wrap iframe {
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  background: white;
-}
-
-.preview-side-iframe-wrap.mode-mobile iframe {
-  width: 360px;
-  max-width: 92%;
-  height: 100%;
-}
-
-.preview-side-iframe-wrap.mode-desktop iframe {
-  width: 100%;
-  height: 100%;
-}
-
-/* ---- Demo mode badge in preview toolbar ---- */
-.preview-demo-badge {
-  display: inline-block;
-  padding: 2px 7px;
-  background: #fffbe6;
-  border: 1px solid #f0c848;
-  color: #7a6000;
-  font-size: 0.65rem;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  border-radius: 4px;
-  cursor: help;
-  flex-shrink: 0;
+}
+
+.preview-side-iframe-wrap {
+  align-self: center;
+}
+
+/* "Buka tampilan live" — CTA di bawah mini-HP untuk preview penuh & interaktif */
+.preview-open-full {
+  width: 100%;
+  max-width: 240px;
+  margin: 12px auto 2px;
+  align-self: center;
 }
 
 /* ---- Preview error message ---- */
@@ -1169,58 +1221,6 @@ body {
   border: 1px solid var(--color-error);
 }
 
-/* ---- Mobile mini preview ---- */
-.mini-preview-container {
-  padding: 0 var(--space-md);
-}
-
-.mini-preview-toggle {
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  margin: var(--space-sm) 0;
-  background: var(--color-primary-light);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--border-radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-family: var(--font-main);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--color-primary);
-  cursor: pointer;
-  min-height: 48px;
-  touch-action: manipulation;
-}
-
-.mini-preview-toggle:hover {
-  filter: brightness(0.98);
-}
-
-.mini-preview-chevron {
-  font-size: 0.75rem;
-  transition: transform 0.2s ease;
-}
-
-.mini-preview-toggle[aria-expanded="true"] .mini-preview-chevron {
-  transform: rotate(180deg);
-}
-
-.mini-preview-body {
-  /* Extra bottom padding so the fixed footer doesn't cover the iframe on mobile */
-  padding: var(--space-sm) var(--space-md) calc(var(--footer-height) + var(--space-md));
-}
-
-.mini-preview-iframe {
-  width: 100%;
-  height: 360px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--border-radius-sm);
-  background: white;
-  display: block;
-}
-
 /* ---- Mobile: live preview on top, full natural page scroll (Android/iPhone) ---- */
 @media (max-width: 899px) {
   html, body { overflow-x: hidden; max-width: 100%; }
@@ -1231,7 +1231,7 @@ body {
   }
 
   /* Header: compact so the preview gets a big stage; never overflow */
-  .editor-header { padding: 6px 12px; gap: 8px; min-height: 0; }
+  .editor-header { padding: 6px 12px; gap: 8px; height: 44px; min-height: 44px; }
   .editor-meta { min-width: 0; }
   .editor-meta-template,
   .editor-meta-order { overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
@@ -1243,55 +1243,47 @@ body {
     flex-direction: column;
   }
 
-  /* Preview on top — a light frame that hugs the crop window. The first template
-     viewport renders at ~92% container width and a centered band (~300–360px,
-     ≤55dvh) is clipped out; sizing is set inline by applyMobilePreviewScale(),
-     re-fitted via ResizeObserver. */
+  /* Preview on top. The helper supplies a consistent 260-320px crop. */
+  /* Preview-col bukan kartu lebar — cukup area transparan yang men-tengahkan
+     mini-HP. Tak ada gutter kosong yang janggal; HP-nya yang jadi fokus. */
   .editor-preview-col {
     display: flex;
     flex-direction: column;
     order: -1;
     height: auto;
     flex-shrink: 0;
-    margin: 10px;
-    border-radius: 16px;
-    overflow: hidden;
+    margin: 10px 0 12px;
+    overflow: visible;
     position: relative;
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow-sm);
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
-  .preview-side-panel { width: 100%; min-width: 0; padding-bottom: 12px; }
-  .preview-side-toolbar { padding: 8px 12px; }
+  .preview-side-panel { width: 100%; min-width: 0; }
   .preview-mode-toggle { display: none; } /* phone preview is always mobile width */
 
-  /* Wrapper = the crop window; iframe = full phone viewport (absolutely
-     positioned, shifted up + scaled). Both are sized inline by
-     applyMobilePreviewScale(). Keep CSS out of its way (no fixed width/height).
-     flex:none so the inline height wins; overflow:hidden belts-and-braces with
-     the inline rule so no scrollbar can leak. */
-  .preview-side-iframe-wrap {
-    display: block;
-    flex: none;
-    padding: 0;
-    overflow: hidden;
-    background: var(--bg-card);
+  /* Header mini di atas, mini-HP di tengah. overflow visible biar bayangan
+     & sisi frame HP tidak ke-clip (sebelumnya kepotong di samping). */
+  .preview-side-stage {
+    gap: 8px;
+    padding: 6px 16px 16px;
+    align-items: center;
+    overflow: visible;
+    background: transparent;
   }
-  .preview-side-iframe-wrap iframe {
-    display: block;
-    background: white;
+  .mini-preview-header { width: 100%; }
+
+  .template-preview--inline {
+    --ph-scale: 0.6;
   }
 
-  /* Fullscreen preview (overlay): follow the phone width responsively — no fixed
-     375px device lock, edge-to-edge — and let the template's own page scroll
-     (single scrollbar, no double scroll). The "Kembali ke editor" toolbar stays
-     pinned above. Desktop keeps the centered phone-frame look (untouched). */
-  .preview-overlay .preview-iframe-wrap {
+  /* Fullscreen follows the real phone width and keeps scrolling inside the
+     template only, while the editor page behind the overlay is locked. */
+  .preview-overlay .template-preview--fullscreen {
     padding: 0;
   }
-  .preview-overlay .preview-iframe-wrap.mode-mobile iframe {
+  .preview-overlay .template-preview--fullscreen iframe {
     width: 100%;
-    max-width: 100%;
     height: 100%;
     border: none;
     border-radius: 0;
@@ -1300,19 +1292,31 @@ body {
   /* Numeric step dots overflow on phones; progress bar + footer counter suffice. */
   .step-indicator { display: none; }
 
+  .progress-summary {
+    display: block;
+    padding: 10px 12px 6px;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
   /* Form: nearly full width with comfy 12px side margins + clear gap under preview */
   .editor-content {
     max-width: none;
-    padding: 20px 12px calc(var(--footer-height) + 24px);
+    padding: 20px 12px;
   }
 
-  /* Footer: comfy padding, above the safe area, never covering content */
+  /* Navigation follows the form in normal flow and cannot cover the preview. */
   .editor-footer {
+    position: static;
+    height: auto;
+    min-height: var(--footer-height);
+    margin-top: 14px;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   }
 
-  /* Top preview replaces the inline mini-preview on mobile */
-  .mini-preview-container { display: none; }
+  /* "Langkah X dari Y" sudah tampil di .progress-summary — jangan dobel di footer. */
+  .footer-step-text { display: none; }
 }
 
 /* ---- Reduced motion ---- */
@@ -1320,9 +1324,5 @@ body {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .mini-preview-chevron {
-    transition: none;
   }
 }

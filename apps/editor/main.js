@@ -18,6 +18,7 @@ import {
   resolvePreviewTarget,
   showPreviewError,
   createOverlayKeyHandler,
+  renderPreviewViewport,
 } from './preview-helpers.js';
 
 // Store is created lazily in init() — key is isolated per orderId+templateId
@@ -143,6 +144,15 @@ async function init() {
     }
   });
 
+  // Reverse bridge: the live preview reports its active section when the buyer
+  // navigates inside it → move the wizard to the matching step (two-way sync).
+  window.addEventListener('message', (ev) => {
+    const m = ev && ev.data;
+    if (!m || m.type !== 'loveku:section-changed' || typeof m.section !== 'string') return;
+    const step = SECTION_TO_STEP[m.section];
+    if (step) syncStepFromPreview(step);
+  });
+
   render();
 }
 
@@ -157,13 +167,7 @@ function triggerAutosave() {
     store.set('currentStep', currentStep);
     store.save();
     hasUnsavedChanges = false;
-    updateSaveStatus('Tersimpan');
   }, 1000);
-}
-
-function updateSaveStatus(text) {
-  const el = document.getElementById('save-status');
-  if (el) el.textContent = `✓ ${text}`;
 }
 
 async function rebuildAssetBlobUrlsFromIndexedDB() {
@@ -244,51 +248,41 @@ function render() {
   }
 
   const schema = templateEngine.getSchema(templateId);
-  const progress = calculateProgress(schema);
+  const currentShell = app.querySelector('[data-editor-shell]');
+  const needsShell = !currentShell || currentShell.dataset.templateId !== templateId;
 
-  app.innerHTML = `
-    <div class="editor-app">
+  if (needsShell) {
+    app.innerHTML = `
+    <div class="editor-app" data-editor-shell data-template-id="${escapeHtml(templateId)}">
       ${renderHeader()}
       <div class="editor-body">
         <div class="editor-form-col">
-          <div class="progress-bar-container">
-            <div class="progress-bar-fill" style="width: ${progress}%"></div>
-          </div>
-          ${renderStepIndicator()}
-          <div class="editor-content" id="step-content">
-            ${renderCurrentStep(schema)}
-          </div>
-          <div class="mini-preview-container" id="mini-preview-container">
-            <button class="mini-preview-toggle" id="mini-preview-toggle"
-              aria-expanded="false" aria-controls="mini-preview-body">
-              <span>${ICONS.eye} Lihat Preview</span>
-              <span class="mini-preview-chevron" aria-hidden="true">▼</span>
-            </button>
-            <div id="mini-preview-body" hidden>
-              <div class="preview-error" id="preview-error-mini" hidden></div>
-              <iframe id="mini-preview-iframe" sandbox="allow-scripts"
-                title="Mini preview website" class="mini-preview-iframe"></iframe>
+          <div class="editor-progress">
+            <div class="progress-summary">Langkah ${currentStep} dari ${totalSteps}</div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill"></div>
             </div>
           </div>
-          ${renderFooter(schema)}
+          ${renderStepIndicator()}
+          <div class="editor-content" id="step-content"></div>
+          <footer class="editor-footer"></footer>
         </div>
         <div class="editor-preview-col" id="editor-preview-col">
           <div class="preview-side-panel">
-            <div class="preview-side-toolbar">
-              <span class="preview-side-title">Preview Langsung</span>
-              ${hasDemoFallback() ? '<span class="preview-demo-badge" title="Preview menggunakan contoh demo untuk field yang belum diisi. Data contoh tidak masuk export.">demo</span>' : ''}
-              <div class="preview-side-controls">
-                <div class="preview-mode-toggle">
-                  <button class="preview-mode-btn active" data-mode="mobile" aria-label="Mode HP">${ICONS.phone} HP</button>
-                  <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">${ICONS.monitor}</button>
-                </div>
-                <button class="preview-side-fullscreen" id="btn-side-fullscreen" aria-label="Buka layar penuh">${ICONS.expand}</button>
-              </div>
-            </div>
             <div class="preview-error" id="preview-error" hidden></div>
-            <div class="preview-side-iframe-wrap mode-mobile" id="preview-side-wrap">
-              <iframe id="preview-side-iframe" sandbox="allow-scripts"
-                title="Preview website"></iframe>
+            <div class="preview-side-stage">
+              <div class="mini-preview-header">
+                <span>Pratinjau</span>
+                <span class="preview-live-indicator"><span aria-hidden="true"></span>contoh tampilan</span>
+              </div>
+              ${renderPreviewViewport({
+                id: 'preview-side-iframe',
+                wrapperId: 'preview-side-wrap',
+                kind: 'inline',
+                title: 'Preview website',
+                className: 'preview-side-iframe-wrap',
+              })}
+              <button class="btn btn-primary btn-sm preview-open-full" id="btn-open-full">${ICONS.expand} Buka tampilan live</button>
             </div>
           </div>
         </div>
@@ -296,14 +290,85 @@ function render() {
     </div>
     <div class="toast-container" id="toast-container"></div>
   `;
+  }
 
+  updateEditorStep(schema);
+  if (needsShell) initPreviewPanel();
+}
+
+function updateEditorStep(schema) {
+  const progress = Math.round((currentStep / totalSteps) * 100);
+  const summary = document.querySelector('.progress-summary');
+  const progressFill = document.querySelector('.progress-bar-fill');
+  const indicator = document.querySelector('.step-indicator');
+  const content = document.getElementById('step-content');
+  const footer = document.querySelector('.editor-footer');
+
+  if (summary) summary.textContent = `Langkah ${currentStep} dari ${totalSteps}`;
+  if (progressFill) progressFill.style.width = `${progress}%`;
+  if (indicator) indicator.outerHTML = renderStepIndicator();
+  if (content) content.innerHTML = renderCurrentStep(schema);
+  if (footer) footer.outerHTML = renderFooter(schema);
   mountCurrentStep(schema);
-  initPreviewPanel();
 }
 
 // ============================================
 // Live Preview
 // ============================================
+
+/**
+ * Maps each wizard step to the template section the preview should show.
+ * currentStep is the single source of truth — the preview always follows it.
+ * Section keys match template-001's showPreviewSection() cases.
+ */
+const STEP_PREVIEW_SECTIONS = {
+  1: 'intro',        // Nama & pembuka
+  2: 'pin',          // PIN & tanggal spesial
+  3: 'scrapbook-1',  // Foto kenangan pertama
+  4: 'scrapbook-2',  // Foto kenangan kedua
+  5: 'timeline',     // Timeline
+  6: 'love-letter',  // Surat cinta
+  7: 'activity',     // Pilihan kegiatan
+  8: 'universe',     // Foto universe
+  9: 'ending',       // Musik + WhatsApp
+  10: 'ending',      // Preview & export
+};
+
+function sectionForStep(step) {
+  return STEP_PREVIEW_SECTIONS[step] || 'intro';
+}
+
+/**
+ * Reverse map: when the buyer navigates INSIDE the live preview (taps
+ * "Buka Kejutannya", the PIN pad, "Lanjut", etc.), the template tells us which
+ * section it moved to and the wizard jumps to the matching step. Sections with
+ * no dedicated step (countdown, scrapbook-open) fall back to the nearest step.
+ */
+const SECTION_TO_STEP = {
+  'intro': 1,
+  'pin': 2, 'countdown': 2,
+  'scrapbook-open': 3, 'scrapbook-1': 3,
+  'scrapbook-2': 4,
+  'timeline': 5,
+  'love-letter': 6,
+  'activity': 7,
+  'universe': 8,
+  'ending': 9,
+};
+
+/**
+ * Apply a step change that originated from the preview itself.
+ * Re-renders the form for that step WITHOUT pushing a section command back to
+ * the iframe (it is already there) — avoids a ping-pong loop.
+ */
+function syncStepFromPreview(step) {
+  if (step < 1 || step > totalSteps || step === currentStep) return;
+  _previewDebounce.cancel();
+  currentStep = step;
+  store.set('currentStep', currentStep);
+  store.save();
+  render();
+}
 
 /**
  * Build options for forceUpdate:
@@ -312,8 +377,9 @@ function render() {
  *             so they load correctly inside iframe srcdoc (null origin)
  *
  * Demo data is ONLY used in preview — never stored in formData, never exported.
+ * Section defaults to the current step so a srcdoc reload lands on the right page.
  */
-function getPreviewOptions() {
+function getPreviewOptions({ kind = 'inline', section = sectionForStep(currentStep) } = {}) {
   const origin = window.location.origin;
   // Bundler-resolved asset URLs (absolute) so demo photos load inside the
   // preview srcdoc in both dev and build — the editor server does not serve /templates.
@@ -326,24 +392,10 @@ function getPreviewOptions() {
     demoData: templateEngine.getDemoData(templateId) || {},
     baseUrl: `${origin}/templates/${templateId}`,
     assetMap,
-    previewSection: STEP_PREVIEW_SECTION[currentStep] || 'intro',
+    previewSection: section,
+    previewKind: kind,
   };
 }
-
-// Wizard step → template section, so the preview jumps to what's being edited
-// (and skips loading/PIN) instead of restarting from the beginning each time.
-const STEP_PREVIEW_SECTION = {
-  1: 'intro',          // names, title, opening
-  2: 'pin',            // PIN + special date — show the PIN screen (testable)
-  3: 'scrapbook-1',    // gallery 1
-  4: 'scrapbook-2',    // gallery 2
-  5: 'timeline',       // timeline
-  6: 'love-letter',    // love letter
-  7: 'activity',       // activity
-  8: 'universe',       // universe photos (near the end, like the website)
-  9: 'ending',         // music + whatsapp → ending (WA button lives here)
-  10: 'ending',        // review
-};
 
 /**
  * Returns true when at least one required field has no customer-provided value,
@@ -373,8 +425,7 @@ function schedulePreviewUpdate() {
     // Re-resolve inside callback — DOM may have changed during the 300 ms delay
     const target = resolvePreviewTarget();
     if (!target) return;
-    // Skip hidden iframes (e.g. mobile side panel, or mini-preview collapsed) so
-    // we never run the template (incl. 3D) off-screen — important on phones.
+    // Skip a hidden preview so expensive template effects never run off-screen.
     if (target.offsetParent === null) return;
     previewEngine.bindIframe(target);
     previewEngine.forceUpdate(templateId, formData, getPreviewOptions())
@@ -385,33 +436,7 @@ function schedulePreviewUpdate() {
 function initPreviewPanel() {
   if (!selectedTemplate || !templateId) return;
 
-  // Side panel mode toggle (desktop)
-  document.querySelectorAll('.preview-side-panel .preview-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.preview-side-panel .preview-mode-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const wrap = document.getElementById('preview-side-wrap');
-      if (wrap) wrap.className = `preview-side-iframe-wrap mode-${btn.dataset.mode}`;
-    });
-  });
-
-  // Fullscreen button from side panel
-  document.getElementById('btn-side-fullscreen')?.addEventListener('click', (e) => openPreview(e.currentTarget));
-
-  // Mobile mini preview toggle
-  const toggleBtn = document.getElementById('mini-preview-toggle');
-  const miniBody = document.getElementById('mini-preview-body');
-  if (toggleBtn && miniBody) {
-    toggleBtn.addEventListener('click', () => {
-      const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-      const nowOpen = !expanded;
-      toggleBtn.setAttribute('aria-expanded', String(nowOpen));
-      miniBody.hidden = !nowOpen;
-      if (nowOpen) schedulePreviewUpdate();
-    });
-  }
-
-  // Render the live preview panel — top on mobile, side on desktop (both visible).
+  // The mini preview iframe is mounted once and remains stable across all steps.
   const sideIframe = document.getElementById('preview-side-iframe');
   if (sideIframe) {
     previewEngine.setVisible(true);
@@ -420,120 +445,8 @@ function initPreviewPanel() {
       .catch(err => showPreviewError('preview-error', err));
   }
 
-  // Mobile: shrink the preview to fit (no internal scroll, no black gutter).
-  initMobilePreviewScale();
-}
-
-// Inline mini preview: a clean phone-screen WINDOW. The template's first viewport
-// (intro section) is rendered at logical 390 wide and shown at ~92% container
-// width (readable, near 1:1), then the visible band is CLIPPED to ~300–360px
-// (capped at 55dvh) — a tidy crop, never a full-page shrink. The crop is centered
-// on the viewport middle (where the intro card sits) so there is no empty gutter.
-const PREVIEW_VW = 390;           // logical phone width (ratio base)
-const PREVIEW_VH = 844;           // logical phone height (one viewport)
-const PREVIEW_WIDTH_RATIO = 0.92; // box width ≈ 92% of container, centered
-const PREVIEW_IDEAL_H = 340;      // box height target (300–360 band)
-const PREVIEW_MAX_DVH = 0.55;     // …never taller than 55dvh on short screens
-
-// Bound once: viewport listener (height/rotation) + ResizeObserver (container width).
-let previewScaleListenerBound = false;
-let previewResizeObserver = null;
-let _lastPreviewBox = '';
-
-/**
- * Mobile only: render the first template viewport (390 wide) at ~92% container
- * width — readable, not 1:1-tiny — then clip a centered band to ~300–360px tall
- * (≤55dvh). Only the first screen shows; the page is never measured (no
- * scrollHeight) nor shrunk whole. The iframe is non-interactive
- * (pointer-events:none) + scrolling="no", so there is no inner scrollbar and no
- * nested scroll; the wrapper overflow:hidden clips the crop.
- *
- * Desktop is untouched: off mobile widths the inline styles + scrolling attr are
- * cleared so the existing desktop CSS (scrollable side panel) governs.
- */
-function applyMobilePreviewScale() {
-  const iframe = document.getElementById('preview-side-iframe');
-  const wrap = document.getElementById('preview-side-wrap');
-  if (!iframe || !wrap) return;
-
-  const isMobile = window.matchMedia('(max-width: 899px)').matches;
-  if (!isMobile) {
-    iframe.style.cssText = '';
-    wrap.style.cssText = '';
-    iframe.removeAttribute('scrolling'); // restore scrollable desktop preview
-    _lastPreviewBox = '';
-    return;
-  }
-
-  const col = document.getElementById('editor-preview-col');
-  const containerW = (col ? col.clientWidth : window.innerWidth);
-  const innerH = window.innerHeight || PREVIEW_VH;
-
-  // Width-driven scale → phone rendered at ~92% container (readable, near 1:1).
-  const scale = Math.min((PREVIEW_WIDTH_RATIO * containerW) / PREVIEW_VW, 1);
-  const boxW = Math.round(PREVIEW_VW * scale);
-
-  // Clip height to the 300–360 band, ≤55dvh, and never beyond the scaled page.
-  const scaledH = PREVIEW_VH * scale;
-  const boxH = Math.round(Math.min(PREVIEW_IDEAL_H, innerH * PREVIEW_MAX_DVH, scaledH));
-
-  // Center the crop on the viewport middle (the intro card) → no empty gutter.
-  const offset = Math.max(0, Math.round((scaledH - boxH) / 2));
-
-  // Skip redundant writes so the ResizeObserver can't churn (guards re-entrancy).
-  const key = `${boxW}x${boxH}x${offset}`;
-  if (key === _lastPreviewBox) return;
-  _lastPreviewBox = key;
-
-  // Wrapper = the visible crop window: centered, clipped.
-  wrap.style.position = 'relative';
-  wrap.style.width = boxW + 'px';
-  wrap.style.height = boxH + 'px';
-  wrap.style.margin = '0 auto';
-  wrap.style.overflow = 'hidden';
-  wrap.style.borderRadius = '14px';
-
-  // Iframe = full phone viewport, shifted up so its middle shows, then scaled.
-  iframe.style.position = 'absolute';
-  iframe.style.top = (-offset) + 'px';
-  iframe.style.left = '0';
-  iframe.style.width = PREVIEW_VW + 'px';
-  iframe.style.height = PREVIEW_VH + 'px';
-  iframe.style.border = 'none';
-  iframe.style.transformOrigin = 'top left';
-  iframe.style.transform = `scale(${scale})`;
-  iframe.style.pointerEvents = 'none';    // non-interactive → no nested scroll
-  iframe.setAttribute('scrolling', 'no'); // no internal scrollbar
-}
-
-/**
- * Applies the fit now and binds a single ResizeObserver on the preview container
- * so it auto-refits when the container width changes (rotation, layout shifts) —
- * lighter and more reliable than rAF/timeout guesses. A viewport listener still
- * covers height-only changes (mobile URL bar show/hide) the observer can't see.
- */
-function initMobilePreviewScale() {
-  applyMobilePreviewScale();
-
-  const col = document.getElementById('editor-preview-col');
-  if (col && typeof ResizeObserver !== 'undefined') {
-    if (!previewResizeObserver) {
-      previewResizeObserver = new ResizeObserver(() => applyMobilePreviewScale());
-    } else {
-      previewResizeObserver.disconnect();
-    }
-    previewResizeObserver.observe(col);
-  } else {
-    // No ResizeObserver: a single late pass in case the column width wasn't final.
-    setTimeout(applyMobilePreviewScale, 60);
-  }
-
-  if (!previewScaleListenerBound) {
-    previewScaleListenerBound = true;
-    const reapply = () => applyMobilePreviewScale();
-    window.addEventListener('resize', reapply, { passive: true });
-    window.addEventListener('orientationchange', reapply, { passive: true });
-  }
+  // "Buka tampilan live" — opens the full, comfortably-sized interactive preview.
+  document.getElementById('btn-open-full')?.addEventListener('click', (e) => openPreview(e.currentTarget));
 }
 
 function renderHeader() {
@@ -563,24 +476,23 @@ function renderStepIndicator() {
 
 function renderFooter(schema) {
   const isFirst = currentStep === 1;
-  const isLast = currentStep === totalSteps; // step 9
-  const isPreview = currentStep === (totalSteps - 1); // step 8 triggers preview mode
-  const canExport = !isLast || isExportReady(schema);
+  const isLast = currentStep === totalSteps;
 
   return `
     <footer class="editor-footer">
-      <div class="footer-left">
-        ${!isFirst ? `<button class="btn btn-secondary btn-sm" id="btn-prev">${ICONS.back} Kembali</button>` : '<div></div>'}
-      </div>
-      <div class="footer-center">
-        <div class="footer-step-text">Langkah ${currentStep} dari ${totalSteps}</div>
-      </div>
-      <div class="footer-right">
-        ${isPreview ? `<button class="btn btn-primary btn-sm" id="btn-next">Lanjut ${ICONS.next}</button>` :
-          isLast ? `<button class="btn btn-primary btn-sm" id="btn-export">${ICONS.download} Unduh Data</button>` :
+      <div class="footer-nav-row">
+        <div class="footer-left">
+          ${!isFirst ? `<button class="btn btn-secondary btn-sm" id="btn-prev">${ICONS.back} Kembali</button>` : '<span class="footer-nav-spacer"></span>'}
+        </div>
+        <div class="footer-center">
+          <div class="footer-step-text">Langkah ${currentStep} dari ${totalSteps}</div>
+        </div>
+        <div class="footer-right">
+          ${isLast ? '<span class="footer-nav-spacer"></span>' :
           `<button class="btn btn-primary btn-sm" id="btn-next">Lanjut ${ICONS.next}</button>`}
-        ${currentStep < totalSteps ? `<button class="btn-icon" id="btn-preview-quick" title="Lihat preview layar penuh" aria-label="Lihat preview layar penuh">${ICONS.eye}</button>` : ''}
+        </div>
       </div>
+      ${isLast ? '' : `<button class="btn btn-secondary btn-sm footer-preview-button" id="btn-preview-quick">${ICONS.eye} Lihat Preview</button>`}
     </footer>
   `;
 }
@@ -1204,10 +1116,12 @@ function goToStep(step) {
   store.set('currentStep', currentStep);
   store.save();
   render();
+  // Move the live preview to this step's section — lightweight postMessage, no iframe reload.
+  previewEngine.setPreviewSection(sectionForStep(currentStep));
   // Scroll form column (desktop) or page (mobile) to top
   const formCol = document.querySelector('.editor-form-col');
-  if (formCol && formCol.scrollTo) formCol.scrollTo({ top: 0, behavior: 'smooth' });
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (formCol && formCol.scrollTo) formCol.scrollTo({ top: 0, behavior: 'auto' });
+  window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 // ============================================
@@ -1216,6 +1130,7 @@ function goToStep(step) {
 function openPreview(triggerEl) {
   const app = document.getElementById('app');
   const returnFocusEl = (triggerEl instanceof Element) ? triggerEl : document.activeElement;
+  const returnScroll = { x: window.scrollX, y: window.scrollY };
 
   const overlay = document.createElement('div');
   overlay.className = 'preview-overlay';
@@ -1232,9 +1147,13 @@ function openPreview(triggerEl) {
         <button class="preview-mode-btn" data-mode="desktop" aria-label="Mode Desktop">${ICONS.monitor}</button>
       </div>
     </div>
-    <div class="preview-iframe-wrap mode-mobile" id="preview-wrap">
-      <iframe id="preview-iframe" sandbox="allow-scripts" title="Preview website"></iframe>
-    </div>
+    ${renderPreviewViewport({
+      id: 'preview-iframe',
+      wrapperId: 'preview-wrap',
+      kind: 'fullscreen',
+      title: 'Preview website',
+      className: 'preview-iframe-wrap mode-mobile',
+    })}
   `;
 
   app.appendChild(overlay);
@@ -1242,14 +1161,22 @@ function openPreview(triggerEl) {
   const iframe = document.getElementById('preview-iframe');
   previewEngine.setVisible(true);
   previewEngine.bindIframe(iframe);
-  previewEngine.forceUpdate(templateId, formData, getPreviewOptions()).catch(() => {});
+  previewEngine.forceUpdate(templateId, formData, getPreviewOptions({
+    kind: 'fullscreen',
+    section: sectionForStep(currentStep),
+  })).catch(() => {});
+
+  const previousBodyOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
 
   // closeOverlay must be declared before createOverlayKeyHandler captures it
   let keyHandler;
   function closeOverlay() {
     document.removeEventListener('keydown', keyHandler);
+    document.body.style.overflow = previousBodyOverflow;
     overlay.remove();
-    returnFocusEl?.focus();
+    returnFocusEl?.focus({ preventScroll: true });
+    window.scrollTo(returnScroll.x, returnScroll.y);
     // Restore side panel preview after closing fullscreen
     const sideIframe = document.getElementById('preview-side-iframe');
     if (sideIframe) {
@@ -1269,7 +1196,9 @@ function openPreview(triggerEl) {
       overlay.querySelectorAll('.preview-mode-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       const wrap = document.getElementById('preview-wrap');
-      if (wrap) wrap.className = `preview-iframe-wrap mode-${btn.dataset.mode}`;
+      if (wrap) {
+        wrap.className = `template-preview template-preview--fullscreen preview-iframe-wrap mode-${btn.dataset.mode}`;
+      }
     });
   });
 

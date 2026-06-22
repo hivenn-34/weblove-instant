@@ -14,12 +14,42 @@ class PreviewEngine {
     this.debounceTimer = null;
     this.isVisible = true;
     this.mode = 'mobile'; // 'mobile' | 'desktop'
+    this.desiredSection = null; // last section requested by the editor (step sync)
+    this._boundIframe = null;   // iframe we attached the load listener to
   }
 
   bindIframe(iframe) {
+    // Attach the load listener once per iframe element. After every srcdoc
+    // reload we re-post the desired section so the preview never falls back to
+    // the intro when a data-triggered reload races with a step change.
+    if (this._boundIframe !== iframe) {
+      this._boundIframe = iframe;
+      iframe.addEventListener('load', () => {
+        if (this.desiredSection) this._postSection(this.desiredSection);
+      });
+    }
     this.iframe = iframe;
     // Sandbox: allow scripts but NOT same-origin (security)
     iframe.setAttribute('sandbox', 'allow-scripts');
+  }
+
+  /**
+   * Switch the preview to a template section without rewriting srcdoc.
+   * Lightweight: posts a message the template handles in preview mode.
+   * Used on every wizard step change (Lanjut/Kembali).
+   */
+  setPreviewSection(section) {
+    if (!section) return;
+    this.desiredSection = section;
+    this._postSection(section);
+  }
+
+  _postSection(section) {
+    const w = this.iframe && this.iframe.contentWindow;
+    if (!w) return;
+    try {
+      w.postMessage({ type: 'loveku:preview-section', section }, '*');
+    } catch (_) { /* sandboxed iframe not ready yet — load listener will retry */ }
   }
 
   /**
@@ -51,7 +81,17 @@ class PreviewEngine {
   async forceUpdate(templateId, formData, opts = {}) {
     if (!this.iframe) return;
 
-    const { demoData = {}, baseUrl = '', assetMap = null, previewSection = null } = opts;
+    const {
+      demoData = {},
+      baseUrl = '',
+      assetMap = null,
+      previewSection = null,
+      previewKind = 'inline',
+    } = opts;
+
+    // Keep the post-load target in sync with what we inject, so a data-triggered
+    // reload re-lands on the active step's section.
+    if (previewSection) this.desiredSection = previewSection;
 
     // Load template HTML if not cached
     let html = templateEngine.getTemplateHtml(templateId);
@@ -70,7 +110,9 @@ class PreviewEngine {
     // Inject config into template
     const injectedHtml = injectConfig(html, config, {
       title: config.mainTitle || formData?.mainTitle || 'Preview',
-      preview: previewSection ? { mode: true, section: previewSection } : null,
+      preview: previewSection
+        ? { mode: true, section: previewSection, kind: previewKind }
+        : null,
     });
 
     // Write to iframe — this is an intentional full reload of the template context.

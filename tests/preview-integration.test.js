@@ -35,6 +35,7 @@ const {
   buildPreviewConfig,
   buildFinalConfig,
   isEmptyPreviewValue,
+  injectConfig,
 } = await import('../packages/template-runtime/config-injector.js');
 
 const { createPreviewDebounce } = await import('../apps/editor/preview-helpers.js');
@@ -290,4 +291,19 @@ test('P18: apps/studio/vite.config.js ada', () => {
     existsSync(resolve(root, 'apps/studio/vite.config.js')),
     'apps/studio/vite.config.js tidak ditemukan'
   );
+});
+
+test('P19: kontrak scrollbar hanya diinjeksi untuk inline preview', () => {
+  const html = '<!doctype html><html><head><title>Test</title></head><body></body></html>';
+  const inline = injectConfig(html, {}, {
+    preview: { mode: true, section: 'intro', kind: 'inline' },
+  });
+  const fullscreen = injectConfig(html, {}, {
+    preview: { mode: true, section: 'intro', kind: 'fullscreen' },
+  });
+  const finalOutput = injectConfig(html, {});
+
+  assert.match(inline, /loveku-inline-preview-contract/);
+  assert.doesNotMatch(fullscreen, /loveku-inline-preview-contract/);
+  assert.doesNotMatch(finalOutput, /loveku-inline-preview-contract/);
 });

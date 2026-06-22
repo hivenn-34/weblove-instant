@@ -27,22 +27,31 @@ export function createPreviewDebounce(delay = 300) {
 }
 
 /**
+ * Shared iframe viewport used by both inline and fullscreen preview surfaces.
+ */
+export function renderPreviewViewport({ id, wrapperId, kind, title, className = '' }) {
+  const isInline = kind === 'inline';
+  // Inline is now an interactive mini-phone: no internal scrollbar (scrolling=no)
+  // but clickable, so buyers can tap "Buka Kejutannya", the PIN pad, etc.
+  const iframeAttrs = isInline
+    ? ' scrolling="no"'
+    : '';
+  return `
+    <div class="template-preview template-preview--${kind} ${className}" id="${wrapperId}" data-preview-kind="${kind}">
+      <iframe id="${id}" sandbox="allow-scripts" title="${title}"${iframeAttrs}></iframe>
+    </div>
+  `;
+}
+
+/**
  * Resolves which iframe should receive the next live-preview update.
- * Desktop: side panel iframe (#preview-side-iframe) — always preferred.
- * Mobile:  mini preview iframe (#mini-preview-iframe) when its body is visible.
- * Returns null when no suitable target is found.
+ * The same side iframe appears above the form on mobile and beside it on
+ * desktop, so there is only one live preview target to synchronize.
  *
  * Accepts an optional `doc` parameter so tests can pass a mock document.
  */
 export function resolvePreviewTarget(doc = document) {
-  // Prefer the mobile mini-preview when it's open (visible), so it updates live
-  // while editing on a phone. Otherwise fall back to the desktop side panel.
-  const miniBody  = doc.getElementById('mini-preview-body');
-  const miniIframe = doc.getElementById('mini-preview-iframe');
-  if (miniIframe && miniBody && !miniBody.hidden) return miniIframe;
-  const sideIframe = doc.getElementById('preview-side-iframe');
-  if (sideIframe) return sideIframe;
-  return null;
+  return doc.getElementById('preview-side-iframe') || null;
 }
 
 /**

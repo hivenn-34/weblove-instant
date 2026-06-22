@@ -6,7 +6,7 @@
   <title>💝 Sweet Love Scrapbook</title>
   <meta name="description" content="Buku kenangan cinta kita yang paling indah">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@500;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     /* ═══════════════════════════════════════════
        PALETTE — Sweet Love Scrapbook
@@ -24,19 +24,22 @@
       --text-main: #382932;
       --text-soft: #745E68;
       --white: #FFFFFF;
+      --opening-card-width: 90%;
+      --opening-cta-width: 76%;
+      --opening-cta-height: 60px;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       background: var(--cream);
       color: var(--text-main);
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    h1, h2, h3, .title-font { font-family: 'Pacifico', cursive; font-weight: normal; }
+    h1, h2, h3, .title-font { font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.01em; }
     .accent-font { font-family: 'Caveat', cursive; }
 
     /* ── SECTION BASE ──────────────────────────── */
@@ -73,7 +76,7 @@
       border: none;
       border-radius: 99px;
       padding: 16px 36px;
-      font-family: 'Pacifico', cursive;
+      font-family: 'Fraunces', serif;
       font-size: 1.1rem;
       box-shadow: 0 8px 24px rgba(255, 111, 159, 0.4);
       transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -87,6 +90,7 @@
       transform: translateY(-4px) scale(1.05);
       box-shadow: 0 12px 32px rgba(255, 111, 159, 0.6);
     }
+    .btn-ic { width: 1.15em; height: 1.15em; flex: none; vertical-align: -0.18em; }
     .btn-primary:active {
       transform: translateY(2px) scale(0.98);
       box-shadow: 0 4px 12px rgba(255, 111, 159, 0.3);
@@ -128,7 +132,7 @@
       position: relative;
       width: 100%; max-width: 420px;
       display: flex; justify-content: center; align-items: center;
-      padding: 24px 0 20px;
+      padding: clamp(14px, 3dvh, 24px) 0 clamp(12px, 2.5dvh, 20px);
     }
     /* Stacked paper layers behind main card */
     .intro-paper {
@@ -196,11 +200,10 @@
     .scrapbook-cover {
       background: var(--white);
       border-radius: 24px;
-      padding: 34px 26px 30px;
+      padding: clamp(26px, 4dvh, 34px) clamp(20px, 6vw, 26px) clamp(24px, 3.5dvh, 30px);
       text-align: center;
-      width: 88%;
-      max-width: 360px;
-      max-height: 82dvh;
+      width: var(--opening-card-width);
+      max-width: 368px;
       box-shadow: 0 20px 50px rgba(116, 94, 104, 0.1), inset 0 0 0 4px var(--pink-soft);
       position: relative; z-index: 3;
       animation: cardFloat 6s ease-in-out infinite;
@@ -220,14 +223,48 @@
     .intro-title { font-size: clamp(1.8rem, 7vw, 2.6rem); color: var(--cherry); line-height: 1.15; margin-bottom: 10px; }
     .intro-sub { font-size: clamp(1rem, 4vw, 1.2rem); color: var(--pink-primary); margin-bottom: 14px; }
     .intro-from { font-size: 0.95rem; color: var(--text-soft); margin-bottom: 20px; }
-    /* Premium CTA — medium, proportional: ≤80% card width, ~66px tall */
+    /* Welcome bubble — auto greeting near the top of the intro screen.
+       Wrapper handles centering so the inner fade-up (translateY) never fights it. */
+    .welcome-bubble-wrap {
+      position: absolute;
+      top: max(46px, calc(env(safe-area-inset-top) + 32px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: max-content;
+      max-width: 90%;
+      pointer-events: none;
+    }
+    .welcome-bubble {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--white);
+      color: var(--text-main);
+      padding: 7px 15px 7px 7px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(116,94,104,0.18), inset 0 0 0 1.5px var(--pink-soft);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.2;
+      max-width: 100%;
+    }
+    .welcome-bubble-ava {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cherry), var(--pink-primary));
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+    }
+    .welcome-bubble-ava svg { width: 15px; height: 15px; fill: #fff; }
+    .welcome-bubble-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Opening CTA contract: proportional to the card and never oversized. */
     #btn-enter {
       background: linear-gradient(135deg, var(--cherry) 0%, var(--pink-primary) 100%);
       box-shadow: 0 8px 28px rgba(232,69,103,0.38), 0 2px 6px rgba(232,69,103,0.18);
       animation: ctaPulse 2.4s ease-in-out infinite;
-      max-width: 80%;
-      min-height: 66px;
-      padding: 10px 26px;
+      width: var(--opening-cta-width);
+      max-width: 260px;
+      min-height: var(--opening-cta-height);
+      padding: 10px 18px;
       font-size: 0.98rem;
       line-height: 1.25;
     }
@@ -297,7 +334,7 @@
       border: 2px solid var(--pink-soft);
       border-radius: 14px;
       height: clamp(48px, 13vw, 56px); min-width: 0;
-      font-family: 'Pacifico', cursive;
+      font-family: 'Fraunces', serif;
       font-size: 1.45rem;
       color: var(--cherry);
       cursor: pointer;
@@ -313,7 +350,7 @@
       background: var(--pink-soft);
     }
     .pin-key.key-del {
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 1.05rem; color: var(--text-soft);
     }
     .pin-key.key-ok {
@@ -473,7 +510,7 @@
       content: ''; position: absolute; left: -7px; top: 16px;
       width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; border-right: 10px solid var(--white);
     }
-    .tl-date { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.8rem; color: var(--pink-primary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
+    .tl-date { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 0.8rem; color: var(--pink-primary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; }
     .tl-title { font-size: 1.6rem; color: var(--cherry); margin-bottom: 8px; line-height: 1.2; }
     .tl-story { font-size: 1rem; color: var(--text-main); line-height: 1.6; }
 
@@ -523,7 +560,7 @@
     .activity-btn {
       background: var(--white); border: 2px solid var(--lavender);
       border-radius: 20px; padding: 20px 10px 16px; color: var(--text-main);
-      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.95rem;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.95rem;
       cursor: pointer; transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
       box-shadow: 0 6px 0 var(--lavender);
       display: flex; flex-direction: column; align-items: center; gap: 10px;
@@ -554,7 +591,7 @@
       position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
       background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(12px);
       border: 2px solid rgba(255, 255, 255, 0.4); color: var(--white);
-      padding: 14px 32px; border-radius: 99px; font-family: 'Pacifico', cursive;
+      padding: 14px 32px; border-radius: 99px; font-family: 'Fraunces', serif;
       font-size: 1.1rem; cursor: pointer; z-index: 20; transition: all 0.3s; white-space: nowrap;
       box-shadow: 0 8px 24px rgba(0,0,0,0.1);
     }
@@ -597,7 +634,7 @@
     .wa-btn {
       display: inline-flex; align-items: center; gap: 10px;
       background: #25d366; color: #fff; text-decoration: none;
-      padding: 16px 32px; border-radius: 99px; font-family: 'Nunito', sans-serif; font-weight: 800;
+      padding: 16px 32px; border-radius: 99px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
       font-size: 1rem; box-shadow: 0 8px 24px rgba(37,211,102,0.4);
       transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
@@ -606,7 +643,7 @@
     .replay-btn {
       background: transparent; border: 2px solid var(--pink-soft);
       color: var(--text-soft); padding: 12px 28px; border-radius: 99px;
-      font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.3s;
     }
     .replay-btn:hover { border-color: var(--pink-primary); color: var(--pink-primary); background: var(--pink-light); }
 
@@ -654,8 +691,48 @@
     }
 
     /* ═══════════════════════════════════════════
-       PREFERS-REDUCED-MOTION
+       ANIMASI & MOTION UI (NEW)
        ═══════════════════════════════════════════ */
+    .anim-hidden { opacity: 0; pointer-events: none; }
+    
+    .anim-fade-up.in-view {
+      animation: animFadeUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; pointer-events: auto;
+    }
+    @keyframes animFadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    .anim-pop.in-view {
+      animation: animPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; pointer-events: auto;
+    }
+    @keyframes animPop { 0% { opacity: 0; transform: scale(0.8); } 70% { transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+
+    .anim-slide-left.in-view {
+      animation: animSlideLeft 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; pointer-events: auto;
+    }
+    @keyframes animSlideLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: translateX(0); } }
+
+    .anim-polaroid.in-view {
+      animation: animPolaroid 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; pointer-events: auto;
+    }
+    @keyframes animPolaroid { 0% { opacity: 0; transform: scale(1.1) rotate(0deg) translateY(30px); } 100% { opacity: 1; transform: rotate(var(--rot)) scale(1) translateY(0); } }
+
+    .anim-grow.in-view {
+      animation: animGrow 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes animGrow { from { transform: scaleY(0); transform-origin: top; opacity: 0; } to { transform: scaleY(1); transform-origin: top; opacity: 1; } }
+
+    /* Stagger delays */
+    .del-1 { animation-delay: 0.1s !important; }
+    .del-2 { animation-delay: 0.2s !important; }
+    .del-3 { animation-delay: 0.3s !important; }
+    .del-4 { animation-delay: 0.4s !important; }
+    .del-5 { animation-delay: 0.5s !important; }
+
+    /* Fix timeline item animation to work with observer */
+    .tl-item { opacity: 0; transform: translateX(-20px); animation: none; }
+    .tl-item.in-view { animation: tlIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .timeline-list::before { opacity: 0; transform-origin: top; }
+    .timeline-list.in-view::before { animation: animGrow 0.8s ease-out forwards; }
+    
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -710,28 +787,35 @@
 <div id="s-loading" class="section active bg-pattern-dot">
   <div class="loading-inner">
     <div class="loading-heart"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
-    <div class="loading-text accent-font">Menyiapkan sesuatu yang spesial...</div>
+    <div class="loading-text accent-font">Menyiapkan sesuatu untukmu…</div>
     <div class="loading-dots"><span></span><span></span><span></span></div>
   </div>
 </div>
 
 <!-- ── SECTION 2: INTRO ──────────────────────────── -->
 <div id="s-intro" class="section">
+  <!-- Welcome bubble: greeting that pops in automatically before the gift is opened -->
+  <div class="welcome-bubble-wrap">
+    <div class="welcome-bubble anim-hidden anim-fade-up del-3" role="status">
+      <span class="welcome-bubble-ava" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></span>
+      <span class="welcome-bubble-text" id="welcome-bubble-text">Hai sayang 💕</span>
+    </div>
+  </div>
   <div class="intro-canvas">
     <!-- Paper layers behind -->
-    <div class="intro-paper intro-paper-1"></div>
-    <div class="intro-paper intro-paper-2"></div>
+    <div class="intro-paper intro-paper-1 anim-hidden anim-fade-up del-1"></div>
+    <div class="intro-paper intro-paper-2 anim-hidden anim-fade-up del-2"></div>
     <!-- Polaroid peek top-right -->
-    <div class="intro-polaroid-peek" aria-hidden="true">
+    <div class="intro-polaroid-peek anim-hidden anim-fade-up del-3" aria-hidden="true">
       <div class="peek-img"></div>
     </div>
     <!-- Cherry decoration bottom-left -->
-    <div class="intro-cherry" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34"><circle cx="10" cy="25" r="8" fill="#E84567"/><circle cx="7.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><circle cx="26" cy="25" r="8" fill="#E84567"/><circle cx="23.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><path d="M10 17 Q10 9 18 5 Q26 9 26 17" fill="none" stroke="#4A8A3A" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="18" cy="6.5" rx="5.5" ry="3" fill="#5BAA44" transform="rotate(-15 18 6.5)"/></svg></div>
+    <div class="intro-cherry anim-hidden anim-fade-up del-4" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34"><circle cx="10" cy="25" r="8" fill="#E84567"/><circle cx="7.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><circle cx="26" cy="25" r="8" fill="#E84567"/><circle cx="23.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><path d="M10 17 Q10 9 18 5 Q26 9 26 17" fill="none" stroke="#4A8A3A" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="18" cy="6.5" rx="5.5" ry="3" fill="#5BAA44" transform="rotate(-15 18 6.5)"/></svg></div>
     <!-- Small heart floats -->
     <div class="intro-heart-deco h1" aria-hidden="true"><svg viewBox="0 0 20 18" xmlns="http://www.w3.org/2000/svg"><path d="M10 16.5 Q5 11 2.5 8 Q0 5 0 3.5 Q0 0 3.5 0 Q6 0 10 4.5 Q14 0 16.5 0 Q20 0 20 3.5 Q20 5 17.5 8 Q15 11 10 16.5Z" fill="currentColor"/></svg></div>
     <div class="intro-heart-deco h2" aria-hidden="true"><svg viewBox="0 0 20 18" xmlns="http://www.w3.org/2000/svg"><path d="M10 16.5 Q5 11 2.5 8 Q0 5 0 3.5 Q0 0 3.5 0 Q6 0 10 4.5 Q14 0 16.5 0 Q20 0 20 3.5 Q20 5 17.5 8 Q15 11 10 16.5Z" fill="currentColor"/></svg></div>
     <!-- Main card -->
-    <div class="scrapbook-cover">
+    <div class="scrapbook-cover anim-hidden anim-pop del-4">
       <div class="tape-deco top"></div>
       <div class="sparkle-deco sticker tl"><svg fill="var(--butter)" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg></div>
       <div class="sticker br"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
@@ -746,7 +830,7 @@
 
 <!-- ── SECTION 3: PIN ────────────────────────────── -->
 <div id="s-pin" class="section bg-pattern-notebook">
-  <div class="pin-modal">
+  <div class="pin-modal anim-hidden anim-pop del-1">
     <div class="pin-icon-wrap">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="30" height="30">
         <circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/>
@@ -756,7 +840,7 @@
       </svg>
     </div>
     <h2 class="pin-title title-font">Masukkan PIN</h2>
-    <p class="pin-sub accent-font" id="pin-sub">Khusus untuk kamu</p>
+    <p class="pin-sub accent-font" id="pin-sub">Hanya untukmu</p>
     <!-- Hidden input — logic preserved -->
     <input type="password" id="pin-input" class="pin-input" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="PIN" tabindex="-1">
     <!-- Dot display -->
@@ -786,31 +870,31 @@
 <!-- ── SECTION 4: COUNTDOWN ─────────────────────── -->
 <div id="s-countdown" class="section">
   <div class="countdown-inner">
-    <div class="countdown-icon"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
-    <h2 class="countdown-title title-font" id="cd-title">Hari Spesial Kita</h2>
-    <p class="countdown-sub accent-font" id="cd-sub">Menghitung waktu...</p>
+    <div class="countdown-icon anim-hidden anim-fade-up del-1"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+    <h2 class="countdown-title title-font anim-hidden anim-fade-up del-2" id="cd-title">Hari Istimewa Kita</h2>
+    <p class="countdown-sub accent-font anim-hidden anim-fade-up del-3" id="cd-sub">Menghitung menuju harinya…</p>
     <div class="countdown-badges" id="cd-grid">
-      <div class="badge-item"><div class="badge-num title-font" id="cd-d">0</div><div class="badge-label">Hari</div></div>
-      <div class="badge-item"><div class="badge-num title-font" id="cd-h">0</div><div class="badge-label">Jam</div></div>
-      <div class="badge-item"><div class="badge-num title-font" id="cd-m">0</div><div class="badge-label">Menit</div></div>
-      <div class="badge-item"><div class="badge-num title-font" id="cd-s">0</div><div class="badge-label">Detik</div></div>
+      <div class="badge-item anim-hidden anim-pop del-2"><div class="badge-num title-font" id="cd-d">0</div><div class="badge-label">Hari</div></div>
+      <div class="badge-item anim-hidden anim-pop del-3"><div class="badge-num title-font" id="cd-h">0</div><div class="badge-label">Jam</div></div>
+      <div class="badge-item anim-hidden anim-pop del-4"><div class="badge-num title-font" id="cd-m">0</div><div class="badge-label">Menit</div></div>
+      <div class="badge-item anim-hidden anim-pop del-5"><div class="badge-num title-font" id="cd-s">0</div><div class="badge-label">Detik</div></div>
     </div>
     <div class="countdown-label accent-font" id="cd-label"></div>
     <div class="nav-bottom">
-      <button class="btn-primary" id="btn-from-countdown">Lihat Kenangan Kita 📖</button>
+      <button class="btn-primary" id="btn-from-countdown">Lihat Kenangan Kita</button>
     </div>
   </div>
 </div>
 
 <!-- ── SECTION 5: SCRAPBOOK PEMBUKA ─────────────── -->
 <div id="s-scrapbook-open" class="section">
-  <div class="paper-sheet">
+  <div class="paper-sheet anim-hidden anim-fade-up del-1">
     <div class="tape-deco top"></div>
     <div class="scrap-open-deco"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-book"></use></svg></div>
     <h2 class="scrap-open-title title-font" id="scrap-open-title">Kenangan Kita</h2>
     <p class="scrap-open-names accent-font" id="scrap-open-names"></p>
     <div style="margin-top:24px;">
-      <button class="btn-primary" id="btn-open-scrapbook">Buka Kenangan 💕</button>
+      <button class="btn-primary" id="btn-open-scrapbook">Buka Kenangan</button>
     </div>
   </div>
 </div>
@@ -825,7 +909,7 @@
   </div>
   <div class="nav-bottom">
     <div class="scrap-page-indicator accent-font" style="text-align:center; margin-bottom:8px; color:var(--text-soft); font-size:1.1rem;">Halaman 1 dari 2</div>
-    <button class="btn-primary" id="btn-scrap1-next">Lanjut ke Halaman 2 📖</button>
+    <button class="btn-primary" id="btn-scrap1-next">Lanjut</button>
   </div>
 </div>
 
@@ -839,7 +923,7 @@
   </div>
   <div class="nav-bottom">
     <div class="scrap-page-indicator accent-font" style="text-align:center; margin-bottom:8px; color:var(--text-soft); font-size:1.1rem;">Halaman 2 dari 2</div>
-    <button class="btn-primary" id="btn-scrap2-next">Lihat Perjalanan Kita 💕</button>
+    <button class="btn-primary" id="btn-scrap2-next">Lihat Perjalanan Kita</button>
   </div>
 </div>
 
@@ -848,24 +932,24 @@
   <div class="tl-header">
     <div class="tl-header-icon"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
     <h2 class="tl-header-title title-font">Perjalanan Kita</h2>
-    <p class="tl-header-sub accent-font">Setiap momen bersama adalah kenangan indah</p>
+    <p class="tl-header-sub accent-font">Setiap langkah kita, satu cerita</p>
   </div>
   <div class="timeline-list" id="timeline-list"></div>
   <div class="nav-bottom">
-    <button class="btn-primary" id="btn-from-timeline">Baca Suratnya 💌</button>
+    <button class="btn-primary" id="btn-from-timeline">Baca Surat untukmu</button>
   </div>
 </div>
 
 <!-- ── SECTION 9: SURAT CINTA ────────────────────── -->
 <div id="s-love-letter" class="section">
-  <div class="letter-card">
-    <div class="letter-icon"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-envelope"></use></svg></div>
-    <h2 class="letter-title title-font" id="letter-title">Untuk Kamu</h2>
-    <div class="letter-body" id="letter-body"></div>
-    <div class="letter-from accent-font" id="letter-from"></div>
+  <div class="letter-card anim-hidden anim-fade-up del-1">
+    <div class="letter-icon anim-hidden anim-fade-up del-2"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-envelope"></use></svg></div>
+    <h2 class="letter-title title-font anim-hidden anim-fade-up del-3" id="letter-title">Untuk Kamu</h2>
+    <div class="letter-body anim-hidden anim-fade-up del-4" id="letter-body"></div>
+    <div class="letter-from accent-font anim-hidden anim-fade-up del-5" id="letter-from"></div>
   </div>
   <div class="nav-bottom">
-    <button class="btn-primary" id="btn-from-letter">Pilih Kegiatan 💑</button>
+    <button class="btn-primary" id="btn-from-letter">Lanjut</button>
   </div>
 </div>
 
@@ -873,18 +957,18 @@
 <div id="s-activity" class="section">
   <div class="activity-inner">
     <div class="activity-icon"><svg fill="var(--text-main)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM8.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm7 0a1.5 1.5 0 100-3 1.5 1.5 0 000 3zm-3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/></svg></div>
-    <h2 class="activity-title title-font" id="act-title">Kamu Mau Kita Ke Mana?</h2>
-    <p class="activity-sub accent-font" id="act-sub">Pilih salah satu kegiatan buat kita lakukan bareng</p>
+    <h2 class="activity-title title-font" id="act-title">Mau ke mana kita nanti?</h2>
+    <p class="activity-sub accent-font" id="act-sub">Pilih satu, sisanya biar aku yang rencanakan</p>
     <div class="activity-grid" id="activity-grid"></div>
     <p class="activity-response accent-font" id="activity-response"></p>
-    <button class="btn-primary btn-continue" id="btn-to-universe">Masuk Universe 🌌</button>
+    <button class="btn-primary btn-continue" id="btn-to-universe"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/><path d="M18 4.5v3M16.5 6h3"/></svg> Masuk ke Semesta Kita</button>
   </div>
 </div>
 
 <!-- ── SECTION 11: UNIVERSE (THREE.JS) ───────────── -->
 <div id="s-universe">
   <canvas id="u-canvas"></canvas>
-  <button class="universe-end-btn" id="universe-end-btn">💌 Pesan Penutup</button>
+  <button class="universe-end-btn" id="universe-end-btn"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg> Pesan Penutup</button>
 </div>
 
 <!-- ── SECTION 12+13: ENDING + WHATSAPP ──────────── -->
@@ -920,34 +1004,34 @@
 const DEFAULTS = {
   senderName:       '',
   receiverName:     '',
-  mainTitle:        'CINTA KITA',
-  subTitle:         'Spesial buat kamu',
-  btnText:          'BUKA HADIAHNYA 🎁',
+  mainTitle:        'Cinta Kita',
+  subTitle:         'Sebuah kado kecil untukmu',
+  btnText:          'Buka Kejutannya',
   pin:              '1234',
   pinHint:          '',
-  pinWrongMessages: ['Hmm bukan itu sayang 😊', 'Coba ingat lagi ya...', 'Satu kali lagi, pasti bisa!'],
+  pinWrongMessages: ['Sepertinya bukan itu…', 'Coba ingat-ingat lagi ya', 'Tenang, coba sekali lagi'],
   specialDate:      '',
   page1Photos:      ['assets/fallbacks/placeholder-1.svg','assets/fallbacks/placeholder-2.svg','assets/fallbacks/placeholder-3.svg','assets/fallbacks/placeholder-4.svg'],
   page1Header:      'Kenangan Kita',
-  page1Caption:     'Setiap detik sama kamu tuh berharga banget buat aku. 💖',
+  page1Caption:     'Setiap waktu bersamamu selalu berharga buatku.',
   page2Photos:      ['assets/fallbacks/placeholder-5.svg','assets/fallbacks/placeholder-6.svg','assets/fallbacks/placeholder-7.svg','assets/fallbacks/placeholder-8.svg'],
   page2Header:      'Selamanya Kita',
-  page2Caption:     'Kamu adalah rumah yang selalu aku rindu. 💕',
+  page2Caption:     'Bersamamu, aku merasa seperti di rumah.',
   universePhotos:   ['assets/fallbacks/placeholder-1.svg','assets/fallbacks/placeholder-2.svg','assets/fallbacks/placeholder-3.svg','assets/fallbacks/placeholder-4.svg','assets/fallbacks/placeholder-5.svg','assets/fallbacks/placeholder-6.svg'],
   timeline: [
-    { date: 'Awal cerita kita', title: 'Pertama Ketemu', story: 'Saat itulah segalanya dimulai...' },
-    { date: 'Momen tak terlupakan', title: 'Jatuh Hati', story: 'Tanpa disadari, aku sudah terlalu sayang...' },
-    { date: 'Selamanya', title: 'Kita Bersama', story: 'Dan cerita ini masih terus berlanjut...' }
+    { date: 'Awal cerita kita', title: 'Pertama Bertemu', story: 'Dari sinilah semuanya bermula.' },
+    { date: 'Momen tak terlupakan', title: 'Mulai Jatuh Hati', story: 'Pelan-pelan, kamu jadi yang paling berarti.' },
+    { date: 'Sampai sekarang', title: 'Terus Bersama', story: 'Dan ceritanya masih terus berjalan.' }
   ],
-  loveLetterTitle:  'Untuk Kamu yang Selalu di Hatiku',
-  loveMessage:      'Kamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang tak ternilai. 💕',
-  closingMessage:   'Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari. 💕',
-  activityTitle:    'Kamu Mau Kita Ke Mana?',
-  activitySubtitle: 'Pilih salah satu kegiatan buat kita lakukan bareng',
-  activityChoices:  ['Ngopi bareng ☕', 'Nonton film 🎬', 'Makan bareng 🍜', 'Jalan-jalan 🌸'],
+  loveLetterTitle:  'Untukmu, yang selalu di hati',
+  loveMessage:      'Terima kasih sudah jadi bagian paling indah dalam hari-hariku. Bersamamu, hal sederhana pun terasa istimewa.',
+  closingMessage:   'Terima kasih sudah ada. Kamu alasan aku tersenyum setiap hari.',
+  activityTitle:    'Mau ke mana kita nanti?',
+  activitySubtitle: 'Pilih satu, sisanya biar aku yang rencanakan',
+  activityChoices:  ['Ngopi bareng', 'Nonton film', 'Makan bareng', 'Jalan-jalan'],
   musicFile:        '',
   whatsappNumber:   '',
-  whatsappMessage:  'Haii! Aku udah lihat website-nya dan aku suka banget! 💕',
+  whatsappMessage:  'Halo, aku baru lihat website-nya. Manis banget, terima kasih ya.',
 };
 
 const CONFIG = window.__LOVEKU_CONFIG__ || {};
@@ -963,6 +1047,82 @@ let pinAttempts      = 0;
 let countdownInterval = null;
 let universeAnimId   = null;
 let selectedActivity = ''; // pilihan kencan penerima → disisipkan ke pesan WA
+
+// ── AUDIO FX (Web Audio API) ─────────────────────────
+const SoundFX = (() => {
+  let ctx = null;
+  const init = () => {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  };
+  
+  const playOsc = (type, freq, sweep, duration, vol) => {
+    if (!ctx) return;
+    init();
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (sweep) osc.frequency.exponentialRampToValueAtTime(sweep, ctx.currentTime + duration);
+      
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+      
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch(e){}
+  };
+
+  return {
+    init,
+    click: () => playOsc('sine', 600, 300, 0.1, 0.3),
+    tick: () => playOsc('triangle', 1200, 800, 0.05, 0.1),
+    pop: () => { playOsc('sine', 400, 600, 0.1, 0.4); setTimeout(()=>playOsc('sine', 600, 900, 0.15, 0.4), 80); },
+    error: () => playOsc('sawtooth', 200, 100, 0.3, 0.2),
+    chime: () => {
+      playOsc('sine', 523.25, 0, 0.15, 0.2);
+      setTimeout(() => playOsc('sine', 659.25, 0, 0.15, 0.2), 100);
+      setTimeout(() => playOsc('sine', 783.99, 0, 0.3, 0.2), 200);
+    }
+  };
+})();
+
+// Bind sound on touch/click across the document
+document.addEventListener('pointerdown', (e) => {
+  SoundFX.init(); // Must init on first user interaction
+  const t = e.target;
+  if (t.closest('.btn-primary') || t.closest('.wa-btn')) SoundFX.click();
+  else if (t.closest('.pin-key') && !t.closest('.key-ok')) SoundFX.tick();
+  else if (t.closest('.key-ok')) {} // logic handles success/error
+  else if (t.closest('.activity-btn')) SoundFX.pop();
+  else if (t.closest('.polaroid') || t.closest('.replay-btn')) SoundFX.click();
+}, { passive: true });
+
+// ── OBSERVER ANIMASI ─────────────────────────────────
+const initObserver = () => {
+  if (!window.IntersectionObserver) {
+    document.querySelectorAll('.anim-hidden').forEach(el => el.classList.remove('anim-hidden'));
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        // observer.unobserve(entry.target); // keep it observed if we want to re-trigger, but usually once is enough
+      }
+    });
+  }, { threshold: 0.1, rootMargin: "0px 0px -20px 0px" });
+
+  document.querySelectorAll('.anim-hidden, .tl-item, .timeline-list').forEach(el => observer.observe(el));
+};
+
 
 // Build the WhatsApp message, appending the receiver's date choice if any.
 function endingWaMessage() {
@@ -990,19 +1150,40 @@ function buildWaUrl(num, msg) {
   return 'https://wa.me/' + n + '?text=' + encodeURIComponent(msg || '');
 }
 
+// Reveal scroll-animation elements the instant their section is shown.
+// The IntersectionObserver only fires on real scrolling, so it leaves content
+// invisible (opacity:0) in two cases: the editor preview (sections are jumped,
+// not scrolled) and any element created after init (e.g. timeline items).
+// Revealing on section-show makes content reliably appear in both the live
+// site and the editor preview, while keeping the entrance animation.
+function revealIn(root) {
+  if (!root) return;
+  root.querySelectorAll('.anim-hidden, .tl-item, .timeline-list').forEach(el => el.classList.add('in-view'));
+}
+
+// Tell the editor which section is active (preview mode only) so the wizard
+// step can follow when the buyer navigates inside the live preview.
+function reportSection(id) {
+  if (!window.__LOVEKU_PREVIEW__ || !id || id === 's-loading') return;
+  try {
+    parent.postMessage({ type: 'loveku:section-changed', section: id.replace(/^s-/, '') }, '*');
+  } catch (_) { /* not embedded */ }
+}
+
 function showSection(id) {
   document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
   const el = document.getElementById(id);
-  if (el) el.classList.add('active');
+  if (el) { el.classList.add('active'); revealIn(el); }
   // Universe is outside .section system
   const uv = document.getElementById('s-universe');
   if (uv) uv.style.display = (id === 's-universe') ? 'block' : 'none';
+  reportSection(id);
 }
 
 function transition(toFn, label) {
   const ov = document.getElementById('overlay');
   const ot = document.getElementById('overlay-text');
-  if (ot) ot.textContent = label || 'SEBENTAR LAGI...';
+  if (ot) ot.textContent = label || 'Sebentar ya…';
   ov.classList.add('active');
   setTimeout(() => {
     toFn();
@@ -1023,6 +1204,14 @@ function init() {
     const loader = document.getElementById('s-loading');
     if (loader) { loader.classList.remove('active'); loader.style.display = 'none'; }
     showPreviewSection(pv.section || 'intro');
+    // Editor bridge: switch sections live as the wizard step changes, without
+    // reloading the iframe. Only active in preview mode — never in the final site.
+    window.addEventListener('message', function (ev) {
+      const m = ev && ev.data;
+      if (m && m.type === 'loveku:preview-section' && typeof m.section === 'string') {
+        showPreviewSection(m.section);
+      }
+    });
     return;
   }
 
@@ -1032,6 +1221,7 @@ function init() {
     setTimeout(() => { loader.style.display = 'none'; }, 500);
     showSection('s-intro');
     appPage = 'intro';
+    initObserver();
   }, 1200);
 }
 
@@ -1078,6 +1268,7 @@ function applyConfig() {
   if(el('intro-sub')) el('intro-sub').textContent   = D.subTitle;
   if(el('intro-from')) el('intro-from').textContent  = D.senderName ? 'Dari ' + D.senderName + ' 🌹' : '';
   if(el('btn-enter')) el('btn-enter').innerHTML     = D.btnText;
+  if(el('welcome-bubble-text')) el('welcome-bubble-text').textContent = D.receiverName ? ('Hai ' + D.receiverName + ' 💕') : 'Hai sayang 💕';
 
   // Scrapbook pembuka
   if(el('scrap-open-title')) el('scrap-open-title').textContent = D.mainTitle;
@@ -1095,14 +1286,14 @@ function applyConfig() {
   const rots2 = [2,-3,1,-4];
   const mkPhoto = (url, rot) => {
     const escaped = esc(url);
-    return `<div class="polaroid" style="--rot:${rot}deg"><img src="${escaped}" alt="kenangan" loading="lazy" onerror="this.parentNode.innerHTML='<div class=polaroid-placeholder>📸</div>'"></div>`;
+    return `<div class="polaroid anim-hidden anim-polaroid" style="--rot:${rot}deg"><img src="${escaped}" alt="kenangan" loading="lazy" onerror="this.parentNode.innerHTML='<div class=polaroid-placeholder>📸</div>'"></div>`;
   };
   if(el('grid-page1')) el('grid-page1').innerHTML = (D.page1Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots1[i] ?? 0)).join('');
   if(el('grid-page2')) el('grid-page2').innerHTML = (D.page2Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots2[i] ?? 0)).join('');
 
   // PIN receiver
   const pinSub = el('pin-sub');
-  if (pinSub && D.receiverName) pinSub.textContent = 'Khusus untuk ' + D.receiverName;
+  if (pinSub && D.receiverName) pinSub.textContent = 'Hanya untuk ' + D.receiverName;
 
   // Music
   const audio = el('bg-music');
@@ -1121,7 +1312,7 @@ function applyConfig() {
   if (grid) {
     const choices = (D.activityChoices || []).filter(c => String(c||'').trim());
     grid.innerHTML = choices.slice(0,4).map((c,i) =>
-      `<button class="activity-btn" data-idx="${i}" data-choice="${esc(c)}">` +
+      `<button class="activity-btn anim-hidden anim-pop del-${i+1}" data-idx="${i}" data-choice="${esc(c)}">` +
       `<span class="activity-icon-svg" aria-hidden="true">${ACTIVITY_ICONS[i] || ''}</span>` +
       `<span>${esc(c)}</span></button>`
     ).join('');
@@ -1213,15 +1404,17 @@ function initPIN() {
     if (val === String(D.pin)) {
       if(errorEl) errorEl.textContent = '';
       if(attEl)   attEl.textContent   = '';
+      SoundFX.chime();
       transition(() => {
         showSection('s-countdown');
         appPage = 'countdown';
         startCountdown();
         setTimeout(playMusic, 600);
-      }, 'MEMBUKA...');
+      }, 'Membuka…');
     } else {
       pinAttempts++;
       if (input) input.value = '';
+      SoundFX.error();
       // Flash dots red then clear
       renderDots(true);
       setTimeout(() => renderDots(), 420);
@@ -1324,7 +1517,7 @@ function startCountdown() {
       const elapsedDays = Math.floor(elapsed / 86400000);
       if (grid) grid.style.display = 'none';
       if (elapsedDays === 0) {
-        if (titleEl) titleEl.textContent = '🎉 Hari Spesial Sudah Tiba!';
+        if (titleEl) titleEl.textContent = 'Hari Istimewa Itu Telah Tiba';
         if (labelEl) labelEl.textContent = 'Hari ini adalah hari istimewa kita 💕';
       } else if (elapsedDays < 365) {
         if (titleEl) titleEl.textContent = 'Sudah Bersama';
@@ -1349,7 +1542,7 @@ function startCountdown() {
     if (hEl) hEl.textContent = h;
     if (mEl) mEl.textContent = m;
     if (sEl) sEl.textContent = s;
-    if (titleEl) titleEl.textContent = 'Menuju Hari Spesial Kita';
+    if (titleEl) titleEl.textContent = 'Menuju Hari Istimewa Kita';
     if (labelEl) labelEl.textContent = '💝 Setiap detik terasa berharga';
   };
 
@@ -1363,7 +1556,7 @@ document.getElementById('btn-from-countdown')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-scrapbook-open');
     appPage = 'scrapbook-open';
-  }, 'MEMBUKA KENANGAN...');
+  }, 'Membuka kenangan…');
 });
 
 // ── SCRAPBOOK PEMBUKA ────────────────────────────────
@@ -1371,7 +1564,7 @@ document.getElementById('btn-open-scrapbook')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-scrapbook-1');
     appPage = 'scrapbook-1';
-  }, 'MEMBUKA BUKU...');
+  }, 'Membuka…');
 });
 
 // ── SCRAPBOOK NAVIGASI (per halaman) ─────────────────
@@ -1413,13 +1606,16 @@ function renderTimeline() {
         </div>
       </div>`;
   }).join('');
+  // Timeline items are created on demand — the init observer never saw them,
+  // so reveal them here or they stay invisible (opacity:0).
+  revealIn(list);
 }
 
 document.getElementById('btn-from-timeline')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-love-letter');
     appPage = 'love-letter';
-  }, 'MEMBUKA SURAT...');
+  }, 'Membuka surat…');
 });
 
 // ── SURAT CINTA ──────────────────────────────────────
@@ -1427,7 +1623,7 @@ document.getElementById('btn-from-letter')?.addEventListener('click', () => {
   transition(() => {
     showSection('s-activity');
     appPage = 'activity';
-  }, 'MEMILIH KEGIATAN...');
+  }, 'Sebentar…');
 });
 
 // ── ACTIVITY (4 choices, always rendered) ────────────
@@ -1486,13 +1682,14 @@ function enterUniverse() {
   appPage = 'universe';
   const overlay = document.getElementById('overlay');
   const ot = document.getElementById('overlay-text');
-  if (ot) ot.textContent = 'MEMASUKI SEMESTA CINTA...';
+  if (ot) ot.textContent = 'Memasuki semesta…';
   overlay.classList.add('active');
 
   setTimeout(() => {
     document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
     const uv = document.getElementById('s-universe');
     if (uv) uv.style.display = 'block';
+    reportSection('s-universe');
 
     try {
       if (!window.THREE) throw new Error('Three.js not loaded');
@@ -1516,7 +1713,7 @@ function enterUniverse() {
             ${phHtml}
             <div class="universe-fallback-title title-font" style="color:#FFF1E6; font-size:clamp(2rem,6vw,2.8rem); margin-bottom:12px; text-shadow: 0 2px 10px rgba(212,175,55,0.5);">${esc(D.receiverName || D.mainTitle)}</div>
             <div class="universe-fallback-msg" style="color:#FDF8FF; margin-bottom: 32px; font-size:1.1rem; line-height:1.6; max-width:400px; opacity:0.9;">${esc(D.loveMessage)}</div>
-            <button class="btn-primary" id="fallback-end" style="background:linear-gradient(45deg, #d4af37, #fdd835); color:#fff; box-shadow:0 4px 15px rgba(212,175,55,0.4); border:1px solid #fff;">💌 Buka Pesan Terakhir</button>
+            <button class="btn-primary" id="fallback-end" style="background:linear-gradient(45deg, #d4af37, #fdd835); color:#fff; box-shadow:0 4px 15px rgba(212,175,55,0.4); border:1px solid #fff;">Buka Pesan Terakhir</button>
           </div>
         </div>`;
         document.getElementById('fallback-end')?.addEventListener('click', () => {
@@ -2138,7 +2335,7 @@ function initUniverse() {
   const fTimer = setTimeout(() => {
     const endBtn = document.getElementById('universe-end-btn');
     if (endBtn) {
-      endBtn.innerHTML = '💌 Buka Pesan Terakhir';
+      endBtn.innerHTML = 'Buka Pesan Terakhir';
       endBtn.style.display = 'block';
       endBtn.style.opacity = '1';
       endBtn.style.transition = 'opacity 2s';

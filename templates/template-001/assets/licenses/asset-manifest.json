@@ -205,6 +205,15 @@
       "commercialUse": true,
       "attributionRequired": false,
       "origin": "handmade"
-    }
+    },
+    { "file": "audio-ui/ui-tap.wav",          "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/notif.wav",           "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated", "note": "Generic two-tone bell — not any brand notification sound." },
+    { "file": "audio-ui/pin-success.wav",     "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/pin-error.wav",       "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/page-flip.wav",       "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/envelope-open.wav",   "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/activity-select.wav", "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/ending-sparkle.wav",  "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated" },
+    { "file": "audio-ui/demo-music.wav",      "source": "LoveKu Original (synthesized)", "generator": "scripts/gen-template001-sfx.mjs", "license": "Proprietary (CC0-equivalent)", "commercialUse": true, "attributionRequired": false, "origin": "generated", "note": "DEMO/EDITOR ONLY — not bundled in the customer package; the customer uploads their own music." }
   ]
 }

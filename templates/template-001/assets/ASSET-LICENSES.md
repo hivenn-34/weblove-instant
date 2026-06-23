@@ -67,6 +67,38 @@ Purpose: Shown when customer has not yet uploaded their own photos.
 
 ---
 
+## 4. UI Sound Effects + demo music (LoveKu Original, synthesized)
+
+**License:** Proprietary — LoveKu internal asset (CC0-equivalent for our use)
+**Source:** Generated programmatically (additive synthesis) by `scripts/gen-template001-sfx.mjs`
+**Third-party samples:** None. No branded sounds (no WhatsApp/iPhone/etc.). No hotlink.
+**Attribution:** None required. Reproducible: `node scripts/gen-template001-sfx.mjs`
+
+| File | Purpose |
+|------|---------|
+| `audio-ui/ui-tap.wav` | Soft UI tap |
+| `audio-ui/notif.wav` | Generic notification "ting" (not a brand sound) |
+| `audio-ui/pin-success.wav` | PIN correct chime |
+| `audio-ui/pin-error.wav` | PIN wrong (soft) |
+| `audio-ui/page-flip.wav` | Scrapbook page flip |
+| `audio-ui/envelope-open.wav` | Letter envelope open |
+| `audio-ui/activity-select.wav` | Activity choice pop |
+| `audio-ui/ending-sparkle.wav` | Ending shimmer |
+| `audio-ui/demo-music.wav` | DEMO/EDITOR ONLY pad loop — **not** shipped in the customer package |
+
+Total SFX ≈ 156 KB (under the 250 KB budget). Demo music is excluded from the
+UI/SFX budget and from the customer package (customers upload their own track).
+
+## 5. Inline sticker symbols (index.html)
+
+The cute sticker symbols injected at runtime (`sticker-butterfly`, `sticker-daisy`,
+`sticker-bow`, `sticker-cherry`, `sticker-spark`, plus reused `icon-heart`) are
+defined inline in `index.html` as SVG `<symbol>`s. They are derived from the
+handmade decoration SVGs listed in section 2 (LoveKu Original) and carry the same
+license. No third-party origin.
+
+---
+
 ## Customer-supplied assets (runtime)
 
 Photos and music are uploaded by the customer at runtime via the LoveKu Editor. These are stored in the customer's `.loveku` package and are NOT bundled with the template. License responsibility for those assets lies with the customer.

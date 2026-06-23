@@ -1,0 +1,49 @@
+- `[/]` **Global Styles & Assets**
+  - `[ ]` Reduce floating particles (hearts, petals, dust) opacity/quantity by 60-70%.
+  - `[ ]` Ensure particles have correct `z-index` so they don't cover text/buttons.
+  - `[ ]` Remove UI emojis and use local SVG icons (`lock.svg`, `mail.svg`, `calendar-heart.svg`, `coffee.svg`, `ticket.svg`, `map-pin.svg`).
+  - `[ ]` Update font weights to 400-500, adjust `line-height` for readability, reduce glows.
+- `[ ]` **Intro Section (`#s-intro`)**
+  - `[ ]` Remove fake WhatsApp notification.
+  - `[ ]` New layout: one polaroid, main letter card, receiver label, title, subtitle, sender name, button.
+  - `[ ]` Desktop: 2-column or centered, max width 900-1000px, remove white back panel.
+  - `[ ]` Decorations: Max 2 small decorations (wax seal/button, tape).
+  - `[ ]` Update copy.
+- `[ ]` **PIN Section (`#s-pin`)**
+  - `[ ]` Replace emojis with SVGs (`lock.svg`, check/heart, backspace).
+  - `[ ]` Reduce glow, remove petals over numpad, solid premium modal.
+  - `[ ]` Update copy.
+- `[ ]` **Countdown Section (`#s-countdown`)**
+  - `[ ]` CSS grid for badges (2x2 mobile, 4 columns desktop). Reduce empty padding.
+  - `[ ]` Styling like calendar/tickets with `calendar-heart.svg`.
+  - `[ ]` Update copy.
+- `[ ]` **Scrapbook Opening (`#s-scrapbook-open`)**
+  - `[ ]` Real album cover look: couple name, date, peeking photo, paper texture, one label/stamp, one button.
+  - `[ ]` Remove emojis.
+  - `[ ]` Update copy.
+- `[ ]` **Scrapbook Pages 1 & 2 (`.scrapbook-page-section`)**
+  - `[ ]` Differentiate layout `.layout-s6` and `.layout-s7`.
+  - `[ ]` Move "Lanjut" CTA from fixed bottom to flow.
+  - `[ ]` Use 1 local SVG deco per polaroid, no covering faces. Remove particles over photos.
+  - `[ ]` Handle empty captions without empty space.
+  - `[ ]` Update copy.
+- `[ ]` **Timeline Section (`#s-timeline`)**
+  - `[ ]` Styling like memos/diary.
+  - `[ ]` Move CTA to the end (not fixed).
+  - `[ ]` Particles behind text.
+  - `[ ]` Update copy.
+- `[ ]` **Letter Section (`#s-love-letter`)**
+  - `[ ]` Move CTA to the end.
+  - `[ ]` Font weight 400-500, preserve line breaks, less line-height.
+  - `[ ]` Simple envelope SVG, no particles over text.
+  - `[ ]` Update copy.
+- `[ ]` **Activity Section (`#s-activity`)**
+  - `[ ]` Replace emojis with `coffee.svg`, `ticket.svg`, `utensils` (if exists, or similar), `map-pin.svg`.
+  - `[ ]` Compact buttons, keep selected state.
+  - `[ ]` Update copy.
+- `[ ]` **Ending Section (`#s-ending`)**
+  - `[ ]` Drastically reduce hearts/petals, compact card, no deco over text.
+  - `[ ]` Main WA CTA green but less glow. Use WA icon.
+  - `[ ]` Update copy.
+- `[ ]` **Tests**
+  - `[ ]` Take screenshots and verify all constraints.

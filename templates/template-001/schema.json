@@ -6,7 +6,7 @@
     { "key": "subTitle",     "label": "Kalimat pembuka",      "type": "text",                   "default": "Spesial buat kamu", "maxLength": 60, "group": "identity" },
     { "key": "btnText",      "label": "Teks tombol masuk",    "type": "text",                   "default": "BUKA HADIAHNYA 🎁", "maxLength": 40, "group": "identity" },
 
-    { "key": "pin",               "label": "PIN rahasia (4–8 angka)",  "type": "text",       "required": true, "default": "", "placeholder": "Contoh: 1402", "hint": "Isi 4 sampai 8 angka saja (mis. tanggal jadian). Penerima memasukkan PIN ini untuk membuka website.", "maxLength": 8, "inputMode": "numeric", "group": "secret" },
+    { "key": "pin",               "label": "PIN rahasia",             "type": "text",       "required": true, "default": "", "placeholder": "Contoh: 1402 atau tanggal jadian", "hint": "PIN wajib diisi. Penerima harus memasukkan PIN ini untuk membuka website.", "maxLength": 10, "group": "secret" },
     { "key": "pinHint",           "label": "Petunjuk PIN (opsional)", "type": "text",                         "default": "", "placeholder": "Contoh: tanggal pertama ketemu", "maxLength": 80, "group": "secret" },
     { "key": "pinWrongMessages",  "label": "Pesan ketika PIN salah",  "type": "text_array", "count": 3,       "default": ["Hmm bukan itu sayang 😊", "Coba ingat lagi ya...", "Satu kali lagi, pasti bisa!"], "group": "secret" },
     { "key": "specialDate",       "label": "Tanggal spesial kita",    "type": "date",       "required": true, "default": "", "hint": "Tanggal ini ditampilkan sebagai countdown (jika belum tiba) atau kenangan bersama (jika sudah lewat).", "group": "secret" },
@@ -15,13 +15,11 @@
       "hints": ["Foto pertama bersama", "Foto favorit kalian", "Foto jalan-jalan bersama", "Foto momen lucu"] },
     { "key": "page1Header",  "label": "Judul halaman kenangan 1", "type": "text",         "default": "Kenangan Kita",  "maxLength": 30, "group": "page1" },
     { "key": "page1Caption", "label": "Keterangan halaman 1",     "type": "textarea",     "default": "Setiap detik sama kamu tuh berharga banget buat aku. 💖", "maxLength": 120, "group": "page1" },
-    { "key": "page1PhotoCaptions", "label": "Caption tiap foto (opsional)", "type": "text_array", "count": 4, "default": ["","","",""], "group": "page1", "hints": ["Caption foto 1","Caption foto 2","Caption foto 3","Caption foto 4"], "hint": "Opsional — boleh dikosongkan. Muncul kecil di bawah tiap foto." },
 
     { "key": "page2Photos",  "label": "4 foto kenangan kedua",    "type": "image_array", "count": 4, "required": true, "accept": "image/*", "aspectRatio": 0.75, "group": "page2",
       "hints": ["Foto kenangan tak terlupakan", "Foto momen romantis", "Foto bersama yang spesial", "Foto terbaru kalian"] },
-    { "key": "page2Header",  "label": "Judul halaman kenangan 2", "type": "text",         "default": "Cerita yang Masih Berjalan", "maxLength": 30, "group": "page2" },
-    { "key": "page2Caption", "label": "Keterangan halaman 2",     "type": "textarea",     "default": "Sama kamu, hal biasa pun terasa lebih gampang dijalani.", "maxLength": 120, "group": "page2" },
-    { "key": "page2PhotoCaptions", "label": "Caption tiap foto (opsional)", "type": "text_array", "count": 4, "default": ["","","",""], "group": "page2", "hints": ["Caption foto 1","Caption foto 2","Caption foto 3","Caption foto 4"], "hint": "Opsional — boleh dikosongkan. Muncul kecil di bawah tiap foto." },
+    { "key": "page2Header",  "label": "Judul halaman kenangan 2", "type": "text",         "default": "Selamanya Kita", "maxLength": 30, "group": "page2" },
+    { "key": "page2Caption", "label": "Keterangan halaman 2",     "type": "textarea",     "default": "Kamu adalah rumah yang selalu aku rindu. 💕", "maxLength": 120, "group": "page2" },
 
     { "key": "universePhotos", "label": "6 foto untuk scene Universe",  "type": "image_array", "count": 6, "required": true, "accept": "image/*", "aspectRatio": 0.75, "group": "universe-photos",
       "hints": ["Foto spesial 1", "Foto spesial 2", "Foto spesial 3", "Foto spesial 4", "Foto spesial 5", "Foto spesial 6"],
@@ -38,8 +36,8 @@
     },
 
     { "key": "loveLetterTitle", "label": "Judul surat cinta",       "type": "text",     "default": "Untuk Kamu yang Selalu di Hatiku", "maxLength": 60,  "group": "loveletter" },
-    { "key": "loveMessage",     "label": "Isi surat cinta",         "type": "textarea", "required": true, "default": "Aku tidak selalu pandai mengatakan semuanya tepat waktu. Tapi aku ingin kamu tahu: kehadiranmu membuat banyak hari biasa terasa lebih ringan. Terima kasih untuk cerita, tawa, dan hal-hal kecil yang mungkin tidak selalu sempat kita simpan.", "maxLength": 500, "group": "loveletter" },
-    { "key": "closingMessage",  "label": "Pesan penutup di ending", "type": "textarea", "required": true, "default": "Halaman ini selesai, tapi semoga cerita kita belum.", "maxLength": 200, "group": "loveletter" },
+    { "key": "loveMessage",     "label": "Isi surat cinta",         "type": "textarea", "required": true, "default": "Kamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang tak ternilai. 💕", "maxLength": 500, "group": "loveletter" },
+    { "key": "closingMessage",  "label": "Pesan penutup di ending", "type": "textarea", "required": true, "default": "Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari. 💕", "maxLength": 200, "group": "loveletter" },
 
     { "key": "activityTitle",    "label": "Judul ajakan kegiatan",   "type": "text",     "default": "Kamu Mau Kita Ke Mana?", "maxLength": 50, "group": "activity" },
     { "key": "activitySubtitle", "label": "Kalimat ajakan kegiatan", "type": "text",     "default": "Pilih salah satu kegiatan buat kita lakukan bareng", "maxLength": 80, "group": "activity" },

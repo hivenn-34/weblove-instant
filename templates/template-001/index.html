@@ -6,7 +6,13 @@
   <title>💝 Sweet Love Scrapbook</title>
   <meta name="description" content="Buku kenangan cinta kita yang paling indah">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- GSAP & Plugins -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <!-- Lottie Web -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
   <style>
     /* ═══════════════════════════════════════════
        PALETTE — Sweet Love Scrapbook
@@ -109,7 +115,8 @@
       animation: heartPulse 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
     }
     @keyframes heartPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.2); } }
-    .loading-text { font-size: 1.8rem; color: var(--cherry); margin-top: 16px; opacity: 0.9; }
+    .loading-text { font-size: 1.8rem; color: var(--cherry); margin-top: 16px; opacity: 0.9; animation: pulseText 2s ease-in-out infinite; }
+    @keyframes pulseText { 0%, 100% { opacity: 0.7; transform: scale(0.98); } 50% { opacity: 1; transform: scale(1); } }
     .loading-dots { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
     .loading-dots span { width: 10px; height: 10px; background: var(--pink-primary); border-radius: 50%; animation: db 1.2s ease-in-out infinite; }
     .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -120,6 +127,30 @@
       position: absolute; animation: sparkleFloat 3s infinite ease-in-out alternate;
     }
     @keyframes sparkleFloat { 0% { transform: translateY(0) scale(1); } 100% { transform: translateY(-10px) scale(1.1); } }
+
+    /* ═══════════════════════════════════════════
+       GLOBAL PARTICLES (MANTAP MANTAP)
+       ═══════════════════════════════════════════ */
+    #global-particles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 5000; overflow: hidden;
+    }
+    .global-particle {
+      position: absolute; bottom: -50px;
+      opacity: 0;
+      animation: globalFloat var(--speed) linear infinite, globalSway var(--sway-speed) ease-in-out infinite alternate;
+      filter: drop-shadow(0 2px 5px rgba(255, 111, 159, 0.35));
+    }
+    .global-particle svg { width: 100%; height: 100%; display: block; }
+    @keyframes globalFloat {
+      0% { transform: translateY(0) scale(0.5); opacity: 0; }
+      10% { opacity: 0.6; }
+      80% { opacity: 0.45; }
+      100% { transform: translateY(-120vh) scale(1.4); opacity: 0; }
+    }
+    @keyframes globalSway {
+      0% { margin-left: -20px; }
+      100% { margin-left: 20px; }
+    }
 
     /* ═══════════════════════════════════════════
        2. INTRO
@@ -219,6 +250,22 @@
     .sticker { position: absolute; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
     .sticker.tl { top: -20px; left: -10px; width: 60px; height: 60px; transform: rotate(-15deg); }
     .sticker.br { bottom: -15px; right: -10px; width: 50px; height: 50px; transform: rotate(10deg); }
+
+    /* ── DECO STICKER LAYER (cute SVG, consistent on every device) ── */
+    .sticker-layer { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .deco-sticker { position: absolute; opacity: 0; will-change: transform;
+      filter: drop-shadow(0 3px 5px rgba(232,69,103,0.18));
+      animation: stickerIn .6s ease forwards, stickerFloat var(--f,5s) ease-in-out infinite; }
+    .deco-sticker svg { width: 100%; height: 100%; display: block; }
+    .deco-sticker.sway   { animation: stickerIn .6s ease forwards, stickerSway var(--f,6s) ease-in-out infinite alternate; }
+    .deco-sticker.wiggle { animation: stickerIn .6s ease forwards, stickerWiggle var(--f,4s) ease-in-out infinite; }
+    @keyframes stickerIn { to { opacity: var(--o, .82); } }
+    @keyframes stickerFloat  { 0%,100% { transform: translateY(0) rotate(var(--r,0deg)); } 50% { transform: translateY(-9px) rotate(var(--r,0deg)); } }
+    @keyframes stickerSway   { 0% { transform: translateX(-6px) rotate(var(--r,0deg)); } 100% { transform: translateX(6px) rotate(var(--r,0deg)); } }
+    @keyframes stickerWiggle { 0%,100% { transform: rotate(calc(var(--r,0deg) - 6deg)); } 50% { transform: rotate(calc(var(--r,0deg) + 6deg)); } }
+    @media (prefers-reduced-motion: reduce) {
+      .deco-sticker, .deco-sticker.sway, .deco-sticker.wiggle { animation: stickerIn .6s ease forwards !important; }
+    }
     .intro-for { font-size: clamp(1.05rem, 4.5vw, 1.35rem); color: var(--text-soft); margin-bottom: 6px; }
     .intro-title { font-size: clamp(1.8rem, 7vw, 2.6rem); color: var(--cherry); line-height: 1.15; margin-bottom: 10px; }
     .intro-sub { font-size: clamp(1rem, 4vw, 1.2rem); color: var(--pink-primary); margin-bottom: 14px; }
@@ -339,15 +386,15 @@
       color: var(--cherry);
       cursor: pointer;
       box-shadow: 0 5px 0 var(--pink-soft);
-      transition: transform 0.08s, box-shadow 0.08s, background 0.08s;
+      transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1), background 0.15s;
       display: flex; align-items: center; justify-content: center;
       -webkit-tap-highlight-color: transparent;
       user-select: none; touch-action: manipulation;
     }
     .pin-key:active, .pin-key.pressed {
-      transform: translateY(4px);
+      transform: scale(0.92) translateY(2px);
       box-shadow: 0 1px 0 var(--pink-soft);
-      background: var(--pink-soft);
+      background: #f1ced9; /* slightly darker pink for ripple effect */
     }
     .pin-key.key-del {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -447,15 +494,18 @@
     
     /* Layout S6 */
     .layout-s6 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .layout-s6 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 85%; margin: 0 auto; transform: rotate(-2deg); }
+    .layout-s6 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 85%; margin: 0 auto; transform: rotate(-2deg); z-index: 2; }
+    .layout-s6 .polaroid:nth-child(2) { transform: rotate(-4deg) translateY(-10px); z-index: 3; }
+    .layout-s6 .polaroid:nth-child(3) { transform: rotate(5deg) translateY(10px); z-index: 1; }
+    .layout-s6 .polaroid:nth-child(4) { grid-column: 1 / 3; width: 85%; margin: 0 auto; transform: rotate(3deg); z-index: 4; }
     
     /* Layout S7 */
     .layout-s7 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; padding-bottom: 20px; }
     .layout-s7 .polaroid { position: relative; }
-    .layout-s7 .polaroid:nth-child(1) { grid-column: 1 / 3; width: 90%; margin: 0 auto; transform: rotate(3deg); z-index: 2; }
-    .layout-s7 .polaroid:nth-child(2) { margin-top: -40px; transform: rotate(-5deg); z-index: 3; }
-    .layout-s7 .polaroid:nth-child(3) { margin-top: -20px; transform: rotate(4deg); z-index: 1; }
-    .layout-s7 .polaroid:nth-child(4) { grid-column: 1 / 3; width: 75%; margin-left: 20%; margin-top: -50px; transform: rotate(-3deg); z-index: 4; }
+    .layout-s7 .polaroid:nth-child(1) { transform: rotate(4deg); z-index: 2; }
+    .layout-s7 .polaroid:nth-child(2) { transform: rotate(-5deg); z-index: 3; }
+    .layout-s7 .polaroid:nth-child(3) { grid-column: 1 / 3; width: 80%; margin: -20px auto 0; transform: rotate(2deg); z-index: 1; }
+    .layout-s7 .polaroid:nth-child(4) { grid-column: 1 / 3; width: 85%; margin: -30px auto 0; transform: rotate(-3deg); z-index: 4; }
 
     .polaroid {
       background: var(--white); padding: 8px 8px 32px;
@@ -740,9 +790,373 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    /* ═══════════════════════════════════════════
+       VVIP ATMOSPHERE — Fase 1 (global, additive)
+       ═══════════════════════════════════════════ */
+
+    /* #9 Liquid mesh — base canvas under everything */
+    body {
+      background:
+        radial-gradient(42% 50% at 18% 22%, rgba(205,183,255,0.40), transparent 60%),
+        radial-gradient(46% 54% at 82% 26%, rgba(255,231,163,0.38), transparent 60%),
+        radial-gradient(52% 60% at 60% 88%, rgba(255,158,192,0.42), transparent 60%),
+        linear-gradient(160deg, #fff8f4, #ffe9f1);
+      background-size: 170% 170%, 170% 170%, 170% 170%, 100% 100%;
+      animation: vvip-mesh 22s ease-in-out infinite;
+    }
+    @keyframes vvip-mesh {
+      0%,100% { background-position: 0% 50%, 100% 50%, 50% 100%, 0 0; }
+      50%     { background-position: 100% 50%, 0% 50%, 40% 0%, 0 0; }
+    }
+
+    /* #9 Intro becomes living mesh */
+    #s-intro {
+      background:
+        radial-gradient(40% 50% at 20% 25%, rgba(205,183,255,0.55), transparent 60%),
+        radial-gradient(45% 55% at 80% 28%, rgba(255,231,163,0.50), transparent 60%),
+        radial-gradient(55% 62% at 62% 86%, rgba(255,158,192,0.55), transparent 60%),
+        linear-gradient(160deg, #fff8f4, #ffe6f0) !important;
+      background-size: 160% 160%, 160% 160%, 160% 160%, 100% 100% !important;
+      animation: vvip-mesh 18s ease-in-out infinite;
+    }
+
+    /* #3 Floating particles: sakura petals + glowing gold dust */
+    #vvip-fx { position: fixed; inset: 0; pointer-events: none; z-index: 9990; overflow: hidden; }
+    .vvip-petal, .vvip-dust { position: absolute; top: 0; left: 0; will-change: transform; }
+    .vvip-petal {
+      background: radial-gradient(circle at 30% 28%, #ffe1ec, #ff9ec0 72%);
+      border-radius: 82% 8% 75% 12% / 80% 10% 78% 14%;
+      filter: drop-shadow(0 2px 3px rgba(255,111,159,0.30));
+      animation: vvip-fall linear infinite;
+    }
+    .vvip-dust {
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff0c4 0%, #ffe093 45%, rgba(255,224,147,0) 72%);
+      box-shadow: 0 0 7px 2px rgba(255,213,120,0.55);
+      animation: vvip-fall linear infinite;
+    }
+    @keyframes vvip-fall {
+      0%   { transform: translate(0, -12vh) rotate(0deg); }
+      100% { transform: translate(var(--sway, 24px), 114vh) rotate(440deg); }
+    }
+
+    /* #10 Paper grain overlay — sits over the whole page, never blocks taps */
+    #vvip-grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 9991;
+      opacity: 0.42; mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    /* #7 Frosted glass + #11 glowing cherry/pink shadows on the main cards */
+    .scrapbook-cover, .pin-modal, .letter-card, .paper-sheet {
+      background: rgba(255, 252, 253, 0.58);
+      backdrop-filter: blur(16px) saturate(1.35);
+      -webkit-backdrop-filter: blur(16px) saturate(1.35);
+      box-shadow:
+        0 24px 64px rgba(232,69,103,0.20),
+        0 6px 18px rgba(255,111,159,0.16),
+        inset 0 0 0 1px rgba(255,255,255,0.65);
+    }
+
+    /* #20 Breathing glow on the welcome bubble (via ::after so it never fights
+       the entrance animation) */
+    .welcome-bubble { position: relative; }
+    .welcome-bubble::after {
+      content: ''; position: absolute; inset: -2px; border-radius: 999px;
+      z-index: -1; animation: vvip-breath 3.6s ease-in-out infinite;
+    }
+    @keyframes vvip-breath {
+      0%,100% { box-shadow: 0 0 0 0 rgba(255,111,159,0); }
+      50%     { box-shadow: 0 0 24px 6px rgba(255,111,159,0.45); }
+    }
+
+    /* #18 Oversized fashion typography for the intro title */
+    .intro-title {
+      font-size: clamp(2.9rem, 15vw, 5.2rem) !important;
+      font-weight: 300 !important;
+      letter-spacing: -0.035em;
+      line-height: 0.92;
+    }
+
+    /* #21 WA Button Breathing Animation */
+    .wa-btn {
+      animation: wa-breath 2.5s ease-in-out infinite !important;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    @keyframes wa-breath {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 14px rgba(37,211,102,0.3); }
+      50% { transform: scale(1.05); box-shadow: 0 8px 24px rgba(37,211,102,0.5); }
+    }
+
+    /* #22 Floating Stars in Ending */
+    .ending-star {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 0 8px 2px rgba(255,255,255,0.8);
+      animation: star-twinkle linear infinite;
+      z-index: 0;
+    }
+    @keyframes star-twinkle {
+      0% { opacity: 0; transform: translateY(0) scale(0.5); }
+      50% { opacity: 1; transform: translateY(-20px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-40px) scale(0.5); }
+    }
+
+    /* #23 iOS Notification Dropdown */
+    .ios-notif-wrap {
+      position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+      width: 90%; max-width: 400px; z-index: 100;
+    }
+    .ios-notif {
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(20px) saturate(1.5);
+      -webkit-backdrop-filter: blur(20px) saturate(1.5);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255,255,255,0.6);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .ios-notif-header {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.8rem; color: #555;
+    }
+    .ios-notif-app-icon { width: 16px; height: 16px; display: flex; }
+    .ios-notif-time { margin-left: auto; opacity: 0.7; }
+    .ios-notif-body { padding-left: 24px; display: flex; flex-direction: column; }
+    .ios-notif-title { font-weight: 600; font-size: 0.95rem; color: #111; margin-bottom: 2px; }
+    .ios-notif-text { font-size: 0.9rem; color: #333; font-family: 'Plus Jakarta Sans', sans-serif; }
+    
+    .anim-slide-down.in-view {
+      animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes slideDown { from { opacity: 0; transform: translate(-50%, -40px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+    /* #24 Washi Tape & Love Pin */
+    .polaroid { position: relative; overflow: visible; }
+    .polaroid::before {
+      content: ''; position: absolute;
+      top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+      width: 60px; height: 24px;
+      background: rgba(255, 220, 230, 0.6);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      z-index: 10;
+    }
+    
+    /* #25 PIN Lock Icon */
+    .pin-lock-icon {
+      width: 48px; height: 48px; margin: 0 auto 16px;
+      background: var(--pink-light); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(232,69,103,0.15);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .pin-lock-icon svg { width: 24px; height: 24px; fill: var(--cherry); }
+    .pin-modal.error .pin-lock-icon { animation: shakeLock 0.4s; }
+    @keyframes shakeLock { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+    .pin-modal.success .pin-lock-icon { transform: scale(1.2); }
+
+    /* #26 3D Emoji Activities */
+    .activity-emoji { font-size: 2.2rem; margin-bottom: 8px; display: block; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+
+    /* #27 Doodles */
+    .scrap-page-card::before {
+      content: '✨'; position: absolute; top: 20px; left: 10px; font-size: 2rem; opacity: 0.5;
+      animation: floatDoodle 3s ease-in-out infinite; pointer-events: none;
+    }
+    .scrap-page-card::after {
+      content: '💖'; position: absolute; bottom: 40px; right: 10px; font-size: 2.5rem; opacity: 0.4;
+      animation: floatDoodle 4s ease-in-out infinite reverse; pointer-events: none;
+    }
+    /* #28 PIN Floating Cute Emojis */
+    .pin-deco-float, .scrap-open-float { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .pin-float-emoji {
+      position: absolute; font-size: 1.8rem; opacity: 0.5;
+      animation: floatDoodle 3.5s ease-in-out infinite;
+    }
+
+    /* #29 Cute Intro Emoji */
+    .intro-cute-emojis { font-size: 2.8rem; margin-bottom: 8px; animation: floatDoodle 3s ease-in-out infinite; }
+
+    /* #30 Envelope Animation */
+    .envelope-wrap {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 60vh; perspective: 800px;
+    }
+    .envelope-body {
+      position: relative; width: 280px; height: 200px;
+      background: linear-gradient(135deg, #ffe4ec, #ffd6e3);
+      border-radius: 8px;
+      box-shadow: 0 12px 40px rgba(232,69,103,0.2), inset 0 0 0 1px rgba(255,255,255,0.5);
+      overflow: visible;
+    }
+    .envelope-flap {
+      position: absolute; top: 0; left: 0; right: 0; height: 100px;
+      background: linear-gradient(135deg, #ffb8d0, #ff9ec0);
+      clip-path: polygon(0 0, 50% 70%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 2;
+    }
+    .envelope-wrap.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+    .envelope-front {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 3; padding-top: 30px;
+    }
+    .envelope-body::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 100px;
+      background: linear-gradient(135deg, #ffc8d8, #ffb0c8);
+      clip-path: polygon(0 100%, 50% 20%, 100% 100%);
+      z-index: 1;
+    }
+
+    /* #31 iOS Notif visibility */
+    .ios-notif-wrap { 
+      position: absolute; top: 40px; left: 50%; pointer-events: none; z-index: 1000;
+      width: 90%; max-width: 360px;
+    }
+    .ios-notif-wrap.visible { opacity: 1 !important; visibility: visible !important; transform: translate(-50%, 0) !important; pointer-events: auto; }
+    
+    .ios-notif {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.1), inset 0 0 0 1px rgba(255,255,255,0.5);
+      display: flex; flex-direction: column; gap: 6px;
+      color: #1c1c1e; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      text-align: left;
+    }
+    .ios-notif-header { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 500; }
+    .ios-notif-app-icon svg { width: 18px; height: 18px; border-radius: 4px; }
+    .ios-notif-time { margin-left: auto; opacity: 0.6; font-size: 0.8rem; }
+    .ios-notif-body { padding-left: 2px; }
+    .ios-notif-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 2px; display: block; }
+    .ios-notif-text { font-size: 0.95rem; opacity: 0.9; display: block; }
+
+    @media (min-width: 768px) {
+      .scrapbook-cover, .pin-modal, .letter-card, .paper-sheet { max-width: 460px; }
+      .countdown-inner, .timeline-list { max-width: 540px; }
+      .intro-canvas { max-width: 480px; }
+    }
   </style>
 </head>
 <body>
+
+<!-- GLOBAL PARTICLE SYSTEM (MANTAP MANTAP) -->
+<div id="global-particles" aria-hidden="true"></div>
+<script>
+(function(){
+  const container = document.getElementById('global-particles');
+  if (!container) return;
+  // SVG shapes (identical on every device, unlike emoji) — heart, sparkle, petal.
+  const HEART = '<svg viewBox="0 0 24 24" fill="#FF6F9F"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+  const SPARK = '<svg viewBox="0 0 24 24" fill="#FFCF6B"><path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z"/></svg>';
+  const PETAL = '<svg viewBox="0 0 24 24" fill="#FFAFC9"><path d="M12 2C7 7 7 14 12 22C17 14 17 7 12 2Z"/></svg>';
+  const kinds = [HEART, HEART, SPARK, PETAL];
+  const count = 22;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'global-particle';
+    el.innerHTML = kinds[Math.floor(Math.random() * kinds.length)];
+    const sz = 14 + Math.random() * 16; // 14–30px
+    el.style.width = sz + 'px'; el.style.height = sz + 'px';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.setProperty('--speed', (5 + Math.random() * 8) + 's');
+    el.style.setProperty('--sway-speed', (1.5 + Math.random() * 2) + 's');
+    el.style.animationDelay = '-' + (Math.random() * 10) + 's';
+    container.appendChild(el);
+  }
+})();
+</script>
+
+<!-- CUTE STICKER SPRINKLER — places SVG stickers in every section except loading & universe -->
+<script>
+(function(){
+  // SVG <use> on symbols defined in <defs>. Same render on every device (unlike emoji).
+  var KINDS = [
+    { u:'icon-heart',        vb:'0 0 24 24', c:'#FF6F9F' },
+    { u:'icon-heart',        vb:'0 0 24 24', c:'#E84567' },
+    { u:'sticker-spark',     vb:'0 0 24 24', c:'#FFCF6B' },
+    { u:'sticker-daisy',     vb:'0 0 36 36' },
+    { u:'sticker-butterfly', vb:'0 0 40 30' },
+    { u:'sticker-bow',       vb:'0 0 44 28' },
+    { u:'sticker-cherry',    vb:'0 0 36 34' }
+  ];
+  // Edge-anchored spots so stickers frame the content instead of covering center text.
+  var SPOTS = [
+    { t:'6%',  l:'5%'  }, { t:'9%',  r:'6%'  },
+    { b:'8%',  l:'7%'  }, { b:'12%', r:'7%'  },
+    { t:'42%', l:'3%'  }, { t:'56%', r:'3%'  }
+  ];
+  var ANIMS = ['', 'sway', 'wiggle'];
+  var TARGETS = ['s-intro','s-pin','s-countdown','s-scrapbook-open','s-scrapbook-1',
+                 's-scrapbook-2','s-timeline','s-love-letter','s-activity','s-ending'];
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  function sprinkle(){
+  TARGETS.forEach(function(id){
+    var sec = document.getElementById(id);
+    if (!sec || sec.querySelector(':scope > .sticker-layer')) return;
+    var layer = document.createElement('div');
+    layer.className = 'sticker-layer';
+    layer.setAttribute('aria-hidden','true');
+    SPOTS.forEach(function(spot){
+      var k = pick(KINDS);
+      var s = document.createElement('div');
+      var anim = pick(ANIMS);
+      s.className = 'deco-sticker' + (anim ? ' ' + anim : '');
+      var size = 26 + Math.random()*22; // 26–48px
+      s.style.width = size+'px'; s.style.height = size+'px';
+      if (spot.t) s.style.top = spot.t;    if (spot.b) s.style.bottom = spot.b;
+      if (spot.l) s.style.left = spot.l;    if (spot.r) s.style.right = spot.r;
+      s.style.setProperty('--r', (Math.random()*30-15).toFixed(1)+'deg');
+      s.style.setProperty('--f', (4+Math.random()*3).toFixed(1)+'s');
+      s.style.setProperty('--o', (0.7+Math.random()*0.18).toFixed(2));
+      s.style.animationDelay = (Math.random()*0.5).toFixed(2)+'s, '+(Math.random()*2).toFixed(2)+'s';
+      var fill = k.c ? ' fill="'+k.c+'"' : '';
+      s.innerHTML = '<svg viewBox="'+k.vb+'"'+fill+'><use href="#'+k.u+'"></use></svg>';
+      layer.appendChild(s);
+    });
+    sec.insertBefore(layer, sec.firstChild);
+  });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sprinkle);
+  else sprinkle();
+})();
+</script>
+
+<!-- VVIP ATMOSPHERE LAYERS (decorative, never block taps) -->
+<div id="vvip-fx" aria-hidden="true"></div>
+<div id="vvip-grain" aria-hidden="true"></div>
+<script>
+(function(){
+  var fx = document.getElementById('vvip-fx');
+  if (!fx) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var N = 18;
+  for (var i = 0; i < N; i++) {
+    var dust = Math.random() < 0.45;
+    var p = document.createElement('span');
+    p.className = dust ? 'vvip-dust' : 'vvip-petal';
+    var size = dust ? (4 + Math.random() * 5) : (9 + Math.random() * 8);
+    p.style.width = size + 'px';
+    p.style.height = (dust ? size : size * 0.86) + 'px';
+    p.style.left = (Math.random() * 100) + 'vw';
+    p.style.opacity = dust ? (0.4 + Math.random() * 0.4) : (0.5 + Math.random() * 0.4);
+    p.style.setProperty('--sway', (Math.random() * 60 - 30) + 'px');
+    p.style.animationDuration = (dust ? (11 + Math.random() * 9) : (9 + Math.random() * 7)) + 's';
+    p.style.animationDelay = (-Math.random() * 18) + 's';
+    fx.appendChild(p);
+  }
+})();
+</script>
 
 <!-- SVG ICONS -->
 <svg style="display:none;">
@@ -768,6 +1182,49 @@
     <symbol id="icon-book" viewBox="0 0 24 24">
       <path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/>
     </symbol>
+    <!-- ── CUTE STICKER SYMBOLS (handmade, cross-device consistent) ── -->
+    <symbol id="sticker-spark" viewBox="0 0 24 24">
+      <path d="M12 2L14 9L21 11L14 13L12 20L10 13L3 11L10 9L12 2Z"/>
+    </symbol>
+    <symbol id="sticker-butterfly" viewBox="0 0 40 30">
+      <path d="M20 15 Q8 2 3 8 Q0 14 12 17 Z" fill="#FFD3E1"/>
+      <path d="M20 15 Q32 2 37 8 Q40 14 28 17 Z" fill="#CDB7FF"/>
+      <path d="M20 16 Q9 20 7 26 Q11 30 18 21 Z" fill="#FFD3E1" opacity="0.85"/>
+      <path d="M20 16 Q31 20 33 26 Q29 30 22 21 Z" fill="#CDB7FF" opacity="0.85"/>
+      <ellipse cx="10" cy="11" rx="3" ry="2" fill="rgba(255,255,255,0.3)" transform="rotate(-20 10 11)"/>
+      <ellipse cx="30" cy="11" rx="3" ry="2" fill="rgba(255,255,255,0.3)" transform="rotate(20 30 11)"/>
+      <ellipse cx="20" cy="17" rx="1.5" ry="7" fill="#3A2830"/>
+      <path d="M19 10 Q15 4 14 2" fill="none" stroke="#3A2830" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M21 10 Q25 4 26 2" fill="none" stroke="#3A2830" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="14" cy="2" r="1.5" fill="#FF8FB3"/><circle cx="26" cy="2" r="1.5" fill="#FF8FB3"/>
+    </symbol>
+    <symbol id="sticker-daisy" viewBox="0 0 36 36">
+      <g transform="translate(18,18)">
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(0)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(45)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(90)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(135)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(180)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(225)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(270)"/>
+        <ellipse cx="0" cy="-11" rx="3.5" ry="6" fill="#FFF8F2" transform="rotate(315)"/>
+      </g>
+      <circle cx="18" cy="18" r="6" fill="#FFE8A3"/><circle cx="18" cy="18" r="4" fill="#F8CC40"/>
+      <circle cx="16.5" cy="16.5" r="1.2" fill="rgba(255,255,255,0.4)"/>
+    </symbol>
+    <symbol id="sticker-bow" viewBox="0 0 44 28">
+      <path d="M22 14 Q12 2 4 5 Q-1 9 6 15 Q14 18 22 14 Z" fill="#CDB7FF"/>
+      <path d="M22 14 Q32 2 40 5 Q45 9 38 15 Q30 18 22 14 Z" fill="#CDB7FF"/>
+      <path d="M22 14 Q17 21 13 27" fill="none" stroke="#CDB7FF" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M22 14 Q27 21 31 27" fill="none" stroke="#CDB7FF" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="22" cy="14" r="4.5" fill="#A090E0"/><circle cx="22" cy="14" r="2.5" fill="#CDB7FF"/>
+    </symbol>
+    <symbol id="sticker-cherry" viewBox="0 0 36 34">
+      <circle cx="10" cy="25" r="8" fill="#E84567"/><circle cx="7.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/>
+      <circle cx="26" cy="25" r="8" fill="#E84567"/><circle cx="23.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/>
+      <path d="M10 17 Q10 9 18 5 Q26 9 26 17" fill="none" stroke="#4A8A3A" stroke-width="2.2" stroke-linecap="round"/>
+      <ellipse cx="18" cy="6.5" rx="5.5" ry="3" fill="#5BAA44" transform="rotate(-15 18 6.5)"/>
+    </symbol>
   </defs>
 </svg>
 
@@ -784,21 +1241,31 @@
 <audio id="bg-music" loop></audio>
 
 <!-- ── SECTION 1: LOADING ────────────────────────── -->
-<div id="s-loading" class="section active bg-pattern-dot">
-  <div class="loading-inner">
-    <div class="loading-heart"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
-    <div class="loading-text accent-font">Menyiapkan sesuatu untukmu…</div>
-    <div class="loading-dots"><span></span><span></span><span></span></div>
+<div id="s-loading" class="section active bg-pattern-dot" style="transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), filter 0.8s cubic-bezier(0.4, 0, 0.2, 1);">
+  <div class="loading-inner" style="width: 100%; max-width: 300px; display: flex; flex-direction: column; align-items: center;">
+    <div id="lottie-loading" style="width: 200px; height: 200px; margin: 0 auto 16px;"></div>
+    <div class="loading-text accent-font" style="margin-bottom: 8px; font-size: 1.3rem;">💌 Menyiapkan sesuatu untukmu…</div>
+    <div class="loading-text accent-font" style="margin-bottom: 24px; font-size: 0.9rem; opacity: 0.6;">Tunggu sebentar ya sayang ✨</div>
+    <div class="ios-progress-container" style="width: 100%; height: 6px; background: rgba(255, 111, 159, 0.2); border-radius: 99px; overflow: hidden; position: relative;">
+      <div id="loading-progress" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--pink-primary), var(--cherry)); border-radius: 99px; transition: width 2.5s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 0 10px rgba(255, 111, 159, 0.5);"></div>
+    </div>
   </div>
 </div>
 
 <!-- ── SECTION 2: INTRO ──────────────────────────── -->
 <div id="s-intro" class="section">
-  <!-- Welcome bubble: greeting that pops in automatically before the gift is opened -->
-  <div class="welcome-bubble-wrap">
-    <div class="welcome-bubble anim-hidden anim-fade-up del-3" role="status">
-      <span class="welcome-bubble-ava" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></span>
-      <span class="welcome-bubble-text" id="welcome-bubble-text">Hai sayang 💕</span>
+  <!-- iOS Push Notification - hidden by default, JS will animate it in -->
+  <div class="ios-notif-wrap" id="ios-notif" style="opacity:0; visibility:hidden; transform: translate(-50%, -60px); transition: all 0.5s;">
+    <div class="ios-notif" role="status">
+      <div class="ios-notif-header">
+        <span class="ios-notif-app-icon"><svg viewBox="0 0 24 24" fill="#25D366"><path d="M12 2C6.48 2 2 6.48 2 12c0 2.17.69 4.18 1.85 5.82L3 21l3.35-.88C7.88 21.36 9.88 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm4.5 14.5c-.2.56-1.15 1.05-1.58 1.1-.42.06-1.12.22-3.14-.62-2.42-1.01-3.95-3.52-4.06-3.68-.11-.15-.97-1.28-.97-2.45 0-1.16.61-1.74.83-1.98.21-.24.47-.3.63-.3.16 0 .32.01.46.01.15.01.35-.06.54.4.21.5.7 1.7.76 1.83.06.13.1.28.02.43-.08.16-.13.25-.26.4-.13.14-.28.32-.39.43-.13.13-.26.27-.11.53.15.26.66 1.09 1.41 1.76.96.86 1.77 1.13 2.03 1.26.26.13.41.11.57-.07.16-.18.7-.81.89-1.09.18-.28.37-.24.61-.14.24.1 1.54.73 1.8 .86.26.13.44.2.5.31.07.12.07.67-.13 1.23z"/></svg></span>
+        <span class="ios-notif-app-name">WhatsApp</span>
+        <span class="ios-notif-time">Baru saja</span>
+      </div>
+      <div class="ios-notif-body">
+        <span class="ios-notif-title" id="notif-sender-name">Dari Kesayanganmu 💕</span>
+        <span class="ios-notif-text" id="welcome-bubble-text">Ada sesuatu spesial buat kamu… buka ya! 🎁</span>
+      </div>
     </div>
   </div>
   <div class="intro-canvas">
@@ -817,10 +1284,12 @@
     <!-- Main card -->
     <div class="scrapbook-cover anim-hidden anim-pop del-4">
       <div class="tape-deco top"></div>
+      <div class="tape-deco bottom"></div>
       <div class="sparkle-deco sticker tl"><svg fill="var(--butter)" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg></div>
       <div class="sticker br"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
       <div class="intro-for accent-font" id="intro-for"></div>
-      <h1 class="intro-title title-font" id="intro-title">CINTA KITA</h1>
+      <div class="intro-cute-emojis" aria-hidden="true">💝</div>
+      <h1 class="intro-title title-font" id="intro-title" style="font-size: clamp(1.8rem, 8vw, 2.8rem);">Spesial Untukmu</h1>
       <p class="intro-sub accent-font" id="intro-sub">Spesial buat kamu</p>
       <p class="intro-from accent-font" id="intro-from"></p>
       <button class="btn-primary" id="btn-enter">BUKA HADIAHNYA 🎁</button>
@@ -831,12 +1300,12 @@
 <!-- ── SECTION 3: PIN ────────────────────────────── -->
 <div id="s-pin" class="section bg-pattern-notebook">
   <div class="pin-modal anim-hidden anim-pop del-1">
-    <div class="pin-icon-wrap">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="var(--pink-primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="30" height="30">
-        <circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/>
-        <path d="M7 10V7a5 5 0 0 1 10 0v3"/>
-        <!-- heart overlay -->
-        <path d="M12 13.5c0 0-2-1.5-2-3a2 2 0 0 1 4 0c0 1.5-2 3-2 3z" fill="var(--pink-primary)" stroke="none"/>
+    <div class="pin-lock-icon" id="pin-lock">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        <!-- keyhole -->
+        <circle cx="12" cy="10" r="2.5" fill="var(--pink-light)" />
+        <path d="M12 11v3" stroke="var(--pink-light)" stroke-width="2" stroke-linecap="round"/>
       </svg>
     </div>
     <h2 class="pin-title title-font">Masukkan PIN</h2>
@@ -890,11 +1359,15 @@
 <div id="s-scrapbook-open" class="section">
   <div class="paper-sheet anim-hidden anim-fade-up del-1">
     <div class="tape-deco top"></div>
-    <div class="scrap-open-deco"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-book"></use></svg></div>
+    <div class="scrap-open-deco" style="margin-bottom: 8px; display:flex; gap:6px; justify-content:center;">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="var(--lavender)"><use href="#icon-book"></use></svg>
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="var(--pink-primary)"><use href="#icon-heart"></use></svg>
+    </div>
     <h2 class="scrap-open-title title-font" id="scrap-open-title">Kenangan Kita</h2>
     <p class="scrap-open-names accent-font" id="scrap-open-names"></p>
+    <p class="accent-font" style="color:var(--text-soft); margin-top:8px; font-size:0.95rem;">Yuk buka buku kenangan ini bersama… 💌</p>
     <div style="margin-top:24px;">
-      <button class="btn-primary" id="btn-open-scrapbook">Buka Kenangan</button>
+      <button class="btn-primary" id="btn-open-scrapbook">📖 Buka Kenangan</button>
     </div>
   </div>
 </div>
@@ -942,14 +1415,26 @@
 
 <!-- ── SECTION 9: SURAT CINTA ────────────────────── -->
 <div id="s-love-letter" class="section">
-  <div class="letter-card anim-hidden anim-fade-up del-1">
-    <div class="letter-icon anim-hidden anim-fade-up del-2"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-envelope"></use></svg></div>
-    <h2 class="letter-title title-font anim-hidden anim-fade-up del-3" id="letter-title">Untuk Kamu</h2>
-    <div class="letter-body anim-hidden anim-fade-up del-4" id="letter-body"></div>
-    <div class="letter-from accent-font anim-hidden anim-fade-up del-5" id="letter-from"></div>
+  <!-- Envelope wrapper -->
+  <div class="envelope-wrap" id="envelope-wrap">
+    <div class="envelope-body">
+      <div class="envelope-flap"></div>
+      <div class="envelope-front">
+        <span style="font-size:2.5rem;">💌</span>
+        <p class="accent-font" style="margin-top:8px; color: var(--cherry);">Ada surat untukmu…</p>
+        <button class="btn-primary" id="btn-open-envelope" style="margin-top:16px;">Buka Surat 💕</button>
+      </div>
+    </div>
+  </div>
+  <!-- Letter content (hidden until envelope opened) -->
+  <div class="letter-card" id="letter-card-inner" style="display:none;">
+    <div class="letter-icon"><svg fill="var(--cherry)" viewBox="0 0 24 24"><use href="#icon-envelope"></use></svg></div>
+    <h2 class="letter-title title-font" id="letter-title">Untuk Kamu</h2>
+    <div class="letter-body" id="letter-body"></div>
+    <div class="letter-from accent-font" id="letter-from"></div>
   </div>
   <div class="nav-bottom">
-    <button class="btn-primary" id="btn-from-letter">Lanjut</button>
+    <button class="btn-primary" id="btn-from-letter">Lanjut 💕</button>
   </div>
 </div>
 
@@ -1087,9 +1572,27 @@ const SoundFX = (() => {
     pop: () => { playOsc('sine', 400, 600, 0.1, 0.4); setTimeout(()=>playOsc('sine', 600, 900, 0.15, 0.4), 80); },
     error: () => playOsc('sawtooth', 200, 100, 0.3, 0.2),
     chime: () => {
-      playOsc('sine', 523.25, 0, 0.15, 0.2);
-      setTimeout(() => playOsc('sine', 659.25, 0, 0.15, 0.2), 100);
-      setTimeout(() => playOsc('sine', 783.99, 0, 0.3, 0.2), 200);
+      // CMaj7 Arpeggio
+      playOsc('sine', 523.25, 0, 0.2, 0.2); // C5
+      setTimeout(() => playOsc('sine', 659.25, 0, 0.2, 0.2), 80);  // E5
+      setTimeout(() => playOsc('sine', 783.99, 0, 0.2, 0.2), 160); // G5
+      setTimeout(() => playOsc('sine', 987.77, 0, 0.5, 0.25), 240); // B5
+    },
+    typewriter: () => {
+      // Subtle click for typing effect
+      playOsc('square', 800 + Math.random()*200, 200, 0.05, 0.05);
+    },
+    swoosh: () => {
+      // Wind/Swoosh effect using low-pass noise approximation
+      playOsc('sine', 150, 50, 0.4, 0.2);
+      playOsc('triangle', 300, 100, 0.3, 0.1);
+    },
+    notif: () => {
+      // Pleasant two-tone "ting" for the WhatsApp notification.
+      // Local Web Audio (offline-safe) — replaces the old hotlinked mixkit mp3.
+      init();
+      playOsc('sine', 1318.51, 0, 0.12, 0.18);             // E6
+      setTimeout(() => playOsc('sine', 1760, 0, 0.45, 0.22), 90); // A6
     }
   };
 })();
@@ -1215,14 +1718,70 @@ function init() {
     return;
   }
 
-  setTimeout(() => {
-    const loader = document.getElementById('s-loading');
-    loader.classList.remove('active');
-    setTimeout(() => { loader.style.display = 'none'; }, 500);
-    showSection('s-intro');
-    appPage = 'intro';
-    initObserver();
-  }, 1200);
+  // Load Lottie - cute love/heart animation
+  const lottieContainer = document.getElementById('lottie-loading');
+  if (lottieContainer && typeof lottie !== 'undefined') {
+    lottie.loadAnimation({
+      container: lottieContainer,
+      renderer: 'svg',
+      loop: true,
+      autoplay: true,
+      path: 'https://assets3.lottiefiles.com/packages/lf20_hbdmqaiy.json'
+    });
+  }
+
+  // Start progress bar immediately (CSS transition 3.5s)
+  const progressBar = document.getElementById('loading-progress');
+  if(progressBar) {
+    progressBar.style.transition = 'width 3.5s cubic-bezier(0.4, 0, 0.2, 1)';
+    setTimeout(() => { progressBar.style.width = '100%'; }, 100);
+  }
+
+  let readyCalled = false;
+  const onReady = () => {
+    if (readyCalled) return;
+    readyCalled = true;
+
+    // Enforce minimum 3.5s loading for premium feel
+    const elapsed = Date.now() - loadStart;
+    const remaining = Math.max(0, 3500 - elapsed);
+
+    setTimeout(() => {
+      const loader = document.getElementById('s-loading');
+      if (loader) {
+        loader.style.opacity = '0';
+        loader.style.filter = 'blur(10px)';
+        setTimeout(() => { 
+          loader.classList.remove('active'); 
+          loader.style.display = 'none'; 
+        }, 800);
+      }
+      showSection('s-intro');
+      appPage = 'intro';
+      initObserver();
+
+      // After 1.2s delay, drop down the iOS notification with sound
+      setTimeout(() => {
+        const notif = document.getElementById('ios-notif');
+        if (notif) {
+          notif.classList.add('visible');
+          // Play notification "ting!" — local Web Audio (offline-safe), plus a soft haptic.
+          // Note: browsers block sound before the first tap, so this only rings once the
+          // AudioContext is unlocked by a user gesture (e.g. in preview after interaction).
+          if (typeof SoundFX !== 'undefined' && SoundFX.notif) SoundFX.notif();
+          if (navigator.vibrate) navigator.vibrate([12, 40, 18]);
+        }
+      }, 1200);
+    }, remaining);
+  };
+
+  const loadStart = Date.now();
+  if (document.readyState === 'complete') {
+    onReady();
+  } else {
+    window.addEventListener('load', onReady);
+    setTimeout(onReady, 8000); // Fallback max 8 seconds
+  }
 }
 
 // Jump directly to a section in editor preview (no loading/PIN), running the
@@ -1299,13 +1858,8 @@ function applyConfig() {
   const audio = el('bg-music');
   if (audio && D.musicFile) audio.src = D.musicFile;
 
-  // Activity choices — stable icon mapping by index (no nth-child)
-  const ACTIVITY_ICONS = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FF6F9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>`,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#E84567" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>`,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#CDB7FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>`,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FF6F9F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/></svg>`,
-  ];
+  // Activity choices — stable emoji mapping
+  const ACTIVITY_ICONS = ['🍿', '🍜', '🎮', '✈️'];
   if(el('act-title')) el('act-title').textContent = D.activityTitle;
   if(el('act-sub')) el('act-sub').textContent = D.activitySubtitle;
   const grid = el('activity-grid');
@@ -1313,7 +1867,7 @@ function applyConfig() {
     const choices = (D.activityChoices || []).filter(c => String(c||'').trim());
     grid.innerHTML = choices.slice(0,4).map((c,i) =>
       `<button class="activity-btn anim-hidden anim-pop del-${i+1}" data-idx="${i}" data-choice="${esc(c)}">` +
-      `<span class="activity-icon-svg" aria-hidden="true">${ACTIVITY_ICONS[i] || ''}</span>` +
+      `<span class="activity-emoji" aria-hidden="true">${ACTIVITY_ICONS[i] || '🎁'}</span>` +
       `<span>${esc(c)}</span></button>`
     ).join('');
     grid.querySelectorAll('.activity-btn').forEach(btn => {
@@ -1405,16 +1959,37 @@ function initPIN() {
       if(errorEl) errorEl.textContent = '';
       if(attEl)   attEl.textContent   = '';
       SoundFX.chime();
-      transition(() => {
-        showSection('s-countdown');
-        appPage = 'countdown';
-        startCountdown();
-        setTimeout(playMusic, 600);
-      }, 'Membuka…');
+      const modal = document.querySelector('.pin-modal');
+      if (modal) modal.classList.add('success');
+      
+      // Fire confetti!
+      if (typeof confetti !== 'undefined') {
+        confetti({
+          particleCount: 150,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: ['#FF6F9F', '#E84567', '#FFD6E3', '#ffffff'],
+          zIndex: 9999
+        });
+      }
+
+      setTimeout(() => {
+        transition(() => {
+          showSection('s-countdown');
+          appPage = 'countdown';
+          startCountdown();
+          setTimeout(playMusic, 600);
+        }, 'Membuka…');
+      }, 800); // give confetti some time
     } else {
       pinAttempts++;
       if (input) input.value = '';
       SoundFX.error();
+      const modal = document.querySelector('.pin-modal');
+      if (modal) {
+        modal.classList.add('error');
+        setTimeout(() => modal.classList.remove('error'), 420);
+      }
       // Flash dots red then clear
       renderDots(true);
       setTimeout(() => renderDots(), 420);
@@ -1480,9 +2055,12 @@ function initPIN() {
 
 // ── NAVIGATION FLOW ──────────────────────────────────
 document.getElementById('btn-enter')?.addEventListener('click', () => {
-  showSection('s-pin');
-  appPage = 'pin';
-  setTimeout(() => document.getElementById('pin-input')?.focus(), 200);
+  if (typeof SoundFX !== 'undefined' && SoundFX.swoosh) SoundFX.swoosh();
+  transition(() => {
+    showSection('s-pin');
+    appPage = 'pin';
+    setTimeout(() => document.getElementById('pin-input')?.focus(), 200);
+  }, 'Membuka kado spesialmu… 🎁');
 });
 
 // ── COUNTDOWN (always shown, always active) ──────────
@@ -1538,10 +2116,10 @@ function startCountdown() {
     const h = Math.floor((diff % 86400000) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
     const s = Math.floor((diff % 60000) / 1000);
-    if (dEl) dEl.textContent = d;
-    if (hEl) hEl.textContent = h;
-    if (mEl) mEl.textContent = m;
-    if (sEl) sEl.textContent = s;
+    if (dEl && dEl.textContent !== String(d)) { dEl.textContent = d; if(window.gsap) gsap.fromTo(dEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
+    if (hEl && hEl.textContent !== String(h)) { hEl.textContent = h; if(window.gsap) gsap.fromTo(hEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
+    if (mEl && mEl.textContent !== String(m)) { mEl.textContent = m; if(window.gsap) gsap.fromTo(mEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
+    if (sEl && sEl.textContent !== String(s)) { sEl.textContent = s; if(window.gsap) gsap.fromTo(sEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
     if (titleEl) titleEl.textContent = 'Menuju Hari Istimewa Kita';
     if (labelEl) labelEl.textContent = '💝 Setiap detik terasa berharga';
   };
@@ -1560,27 +2138,75 @@ document.getElementById('btn-from-countdown')?.addEventListener('click', () => {
 });
 
 // ── SCRAPBOOK PEMBUKA ────────────────────────────────
-document.getElementById('btn-open-scrapbook')?.addEventListener('click', () => {
-  transition(() => {
-    showSection('s-scrapbook-1');
-    appPage = 'scrapbook-1';
-  }, 'Membuka…');
+document.getElementById('btn-open-scrapbook')?.addEventListener('click', (e) => {
+  SoundFX.swoosh();
+  const sheet = e.target.closest('.paper-sheet');
+  if (sheet && window.gsap) {
+    gsap.to(sheet, {
+      rotationY: -110, 
+      transformOrigin: "left center", 
+      opacity: 0, 
+      duration: 0.8, 
+      ease: "power2.in",
+      onComplete: () => {
+        transition(() => {
+          showSection('s-scrapbook-1');
+          appPage = 'scrapbook-1';
+          gsap.set(sheet, {rotationY: 0, opacity: 1}); 
+        }, 'Menyusun foto kenangan kita… 📸');
+      }
+    });
+  } else {
+    transition(() => {
+      showSection('s-scrapbook-1');
+      appPage = 'scrapbook-1';
+    }, 'Menyusun foto kenangan kita… 📸');
+  }
 });
 
 // ── SCRAPBOOK NAVIGASI (per halaman) ─────────────────
 document.getElementById('btn-scrap1-next')?.addEventListener('click', () => {
-  transition(() => {
-    showSection('s-scrapbook-2');
-    appPage = 'scrapbook-2';
-  }, 'MEMBALIK HALAMAN...');
+  const current = document.getElementById('s-scrapbook-1');
+  const next = document.getElementById('s-scrapbook-2');
+  if (current && next && window.gsap) {
+    next.classList.add('active');
+    revealIn(next);
+    gsap.fromTo(current, {x: "0%"}, {x: "-100%", duration: 0.6, ease: "power2.inOut"});
+    gsap.fromTo(next, {x: "100%"}, {x: "0%", duration: 0.6, ease: "power2.inOut", onComplete: () => {
+      current.classList.remove('active');
+      gsap.set(current, {x: "0%"}); // reset
+      appPage = 'scrapbook-2';
+      reportSection('s-scrapbook-2');
+    }});
+  } else {
+    transition(() => {
+      showSection('s-scrapbook-2');
+      appPage = 'scrapbook-2';
+    }, 'MEMBALIK HALAMAN...');
+  }
 });
 
 document.getElementById('btn-scrap2-next')?.addEventListener('click', () => {
-  transition(() => {
-    showSection('s-timeline');
-    appPage = 'timeline';
+  const current = document.getElementById('s-scrapbook-2');
+  const next = document.getElementById('s-timeline');
+  if (current && next && window.gsap) {
+    next.classList.add('active');
+    revealIn(next);
     renderTimeline();
-  }, 'MENGINGAT PERJALANAN...');
+    gsap.fromTo(current, {x: "0%"}, {x: "-100%", duration: 0.6, ease: "power2.inOut"});
+    gsap.fromTo(next, {x: "100%"}, {x: "0%", duration: 0.6, ease: "power2.inOut", onComplete: () => {
+      current.classList.remove('active');
+      gsap.set(current, {x: "0%"});
+      appPage = 'timeline';
+      reportSection('s-timeline');
+    }});
+  } else {
+    transition(() => {
+      showSection('s-timeline');
+      appPage = 'timeline';
+      renderTimeline();
+    }, 'MENGINGAT PERJALANAN...');
+  }
 });
 
 // ── TIMELINE (3 items, always rendered) ─────────────
@@ -1597,7 +2223,7 @@ function renderTimeline() {
     const s = esc(String(item.story || '').trim());
     if (!d && !t && !s) return '';
     return `
-      <div class="tl-item" style="animation-delay:${idx * 0.15}s">
+      <div class="tl-item" style="opacity:0; transform: translateX(-30px);">
         <div class="tl-dot"><svg fill="var(--white)" width="16" height="16" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
         <div class="tl-content">
           ${d ? `<div class="tl-date">${d}</div>` : ''}
@@ -1606,20 +2232,88 @@ function renderTimeline() {
         </div>
       </div>`;
   }).join('');
-  // Timeline items are created on demand — the init observer never saw them,
-  // so reveal them here or they stay invisible (opacity:0).
-  revealIn(list);
+  
+  // Timeline items are created on demand
+  list.classList.add('in-view'); // trigger the CSS line grow
+  
+  // GSAP bounce animation for items
+  if (window.gsap) {
+    const tlItems = list.querySelectorAll('.tl-item');
+    gsap.to(tlItems, {
+      opacity: 1, 
+      x: 0, 
+      duration: 0.8, 
+      stagger: 0.2, 
+      ease: "back.out(1.5)",
+      delay: 0.3
+    });
+  } else {
+    revealIn(list);
+  }
 }
 
 document.getElementById('btn-from-timeline')?.addEventListener('click', () => {
+  SoundFX.swoosh();
   transition(() => {
     showSection('s-love-letter');
     appPage = 'love-letter';
-  }, 'Membuka surat…');
+    // reset envelope state
+    const wrap = document.getElementById('envelope-wrap');
+    const card = document.getElementById('letter-card-inner');
+    if(wrap) { wrap.classList.remove('opened'); wrap.style.display = 'flex'; wrap.style.opacity = '1'; }
+    if(card) { card.style.display = 'none'; card.style.opacity = '0'; }
+  }, 'Mengambil surat…');
+});
+
+document.getElementById('btn-open-envelope')?.addEventListener('click', () => {
+  const wrap = document.getElementById('envelope-wrap');
+  const card = document.getElementById('letter-card-inner');
+  if (wrap) wrap.classList.add('opened');
+  SoundFX.swoosh();
+  
+  setTimeout(() => {
+    if (window.gsap) {
+      gsap.to(wrap, {opacity: 0, duration: 0.5, onComplete: () => {
+        wrap.style.display = 'none';
+        if (card) {
+          card.style.display = 'block';
+          gsap.fromTo(card, {opacity: 0, y: 30}, {opacity: 1, y: 0, duration: 0.8, ease: "back.out(1.2)", onComplete: startTypewriter});
+        }
+      }});
+    } else {
+      wrap.style.display = 'none';
+      if(card) card.style.display = 'block';
+      startTypewriter();
+    }
+  }, 1000); // wait for flap to open
 });
 
 // ── SURAT CINTA ──────────────────────────────────────
+function startTypewriter() {
+  const lb = document.getElementById('letter-body');
+  if (!lb || lb.dataset.typed) return;
+  const text = lb.textContent;
+  lb.textContent = '';
+  lb.dataset.typed = 'true';
+  let i = 0;
+  
+  function typeChar() {
+    if (i < text.length) {
+      lb.textContent += text.charAt(i);
+      i++;
+      if (i % 3 === 0) SoundFX.typewriter(); // subtle sound every few chars
+      setTimeout(typeChar, 40 + Math.random() * 30); // Random human-like speed
+    } else {
+      // Done typing, fade in the "From" text
+      const lf = document.getElementById('letter-from');
+      if(lf && window.gsap) gsap.fromTo(lf, {opacity: 0, x: 20}, {opacity: 1, x: 0, duration: 1});
+    }
+  }
+  typeChar();
+}
+
 document.getElementById('btn-from-letter')?.addEventListener('click', () => {
+  SoundFX.click();
   transition(() => {
     showSection('s-activity');
     appPage = 'activity';
@@ -1628,23 +2322,44 @@ document.getElementById('btn-from-letter')?.addEventListener('click', () => {
 
 // ── ACTIVITY (4 choices, always rendered) ────────────
 function onActivitySelect(choice) {
+  SoundFX.pop();
   selectedActivity = choice; // disisipkan ke pesan WA di ending
   const grid     = document.getElementById('activity-grid');
   const response = document.getElementById('activity-response');
   const cont     = document.getElementById('btn-to-universe');
 
   if (grid) {
-    grid.querySelectorAll('.activity-btn').forEach(b => b.classList.remove('selected'));
+    grid.querySelectorAll('.activity-btn').forEach(b => {
+      b.classList.remove('selected');
+      if (window.gsap) {
+        gsap.to(b, { scale: 0.95, opacity: 0.6, duration: 0.3 });
+        b.style.boxShadow = "none";
+      }
+    });
     const selectedBtn = Array.from(grid.querySelectorAll('.activity-btn'))
       .find(b => b.dataset.choice === choice);
-    if (selectedBtn) selectedBtn.classList.add('selected');
+    if (selectedBtn) {
+      selectedBtn.classList.add('selected');
+      if (window.gsap) {
+        gsap.to(selectedBtn, { scale: 1.05, opacity: 1, duration: 0.4, ease: "back.out(1.5)" });
+        const emoji = selectedBtn.querySelector('.activity-emoji');
+        if (emoji) {
+          gsap.fromTo(emoji, {y: 0, scale: 1}, {y: -10, scale: 1.2, duration: 0.3, yoyo: true, repeat: 1, ease: "power2.out"});
+        }
+        selectedBtn.style.boxShadow = "0 0 20px rgba(255, 111, 159, 0.6)";
+        selectedBtn.style.borderColor = "var(--pink-primary)";
+      }
+    }
   }
 
   if (response) {
     const prefix = D.receiverName ? D.receiverName + ' memilih' : 'Kamu memilih';
     response.textContent = prefix + ': ' + choice + ' 💕';
+    if (window.gsap) gsap.fromTo(response, {y: 20, opacity: 0}, {y: 0, opacity: 1, duration: 0.5});
   }
-  if (cont) cont.classList.add('active');
+  if (cont) {
+    cont.classList.add('active');
+  }
 }
 
 document.getElementById('btn-to-universe')?.addEventListener('click', () => {
@@ -2360,7 +3075,22 @@ function initUniverse() {
 function showEnding() {
   appPage = 'ending';
   const el = document.getElementById('s-ending');
-  if (el) el.classList.add('active');
+  if (el) {
+    el.classList.add('active');
+    // Spawn floating stars
+    if (!el.dataset.starsSpawned) {
+      el.dataset.starsSpawned = 'true';
+      for (let i = 0; i < 20; i++) {
+        const star = document.createElement('div');
+        star.className = 'ending-star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        star.style.animationDuration = 2 + Math.random() * 3 + 's';
+        el.appendChild(star);
+      }
+    }
+  }
 
   // Refresh WA link so it carries the chosen date activity.
   const wa = document.getElementById('ending-wa');

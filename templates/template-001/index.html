@@ -657,6 +657,15 @@
     }
     .letter-icon { width: 64px; margin: 0 auto 20px; }
     .letter-title { font-size: clamp(2rem, 6vw, 2.4rem); color: var(--cherry); margin-bottom: 24px; line-height: 1.2; background: var(--white); display: inline-block; padding: 0 12px; border-radius: 8px; }
+    .env-icon svg { width: 46px; height: 46px; }
+    .env-to { margin-top: 8px; color: var(--accent-cherry); font-size: 1.4rem; }
+    .env-stamp { position: absolute; top: 12px; right: 14px; width: 26px; height: 26px; opacity: .9; transform: rotate(8deg); }
+    .env-stamp svg { width: 100%; height: 100%; }
+    .letter-skip { display: inline-block; margin-top: 14px; background: none; border: none; color: var(--ink-soft); text-decoration: underline; font-size: 1.05rem; cursor: pointer; min-height: 36px; }
+    .letter-skip:focus-visible { outline: 2px solid var(--accent-rose); outline-offset: 2px; border-radius: 6px; }
+    /* slight paper rotation variance on timeline cards */
+    .tl-item:nth-child(odd) .tl-content { transform: rotate(-0.6deg); }
+    .tl-item:nth-child(even) .tl-content { transform: rotate(0.6deg); }
     .letter-body { font-size: 1.05rem; color: var(--text-main); line-height: 2; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 32px; font-weight: 600; }
     .letter-from { font-size: 1.8rem; color: var(--pink-primary); text-align: right; margin-top: 20px; }
 
@@ -1545,9 +1554,10 @@
     <div class="envelope-body">
       <div class="envelope-flap"></div>
       <div class="envelope-front">
-        <span style="font-size:2.5rem;">💌</span>
-        <p class="accent-font" style="margin-top:8px; color: var(--cherry);">Ada surat untukmu…</p>
-        <button class="btn-primary" id="btn-open-envelope" style="margin-top:16px;">Buka Surat 💕</button>
+        <span class="env-stamp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="var(--accent-cherry)"><use href="#icon-heart"></use></svg></span>
+        <div class="env-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="var(--accent-cherry)"><use href="#icon-envelope"></use></svg></div>
+        <p class="env-to accent-font" id="envelope-to">Untuk Kamu</p>
+        <button class="btn-primary" id="btn-open-envelope" style="margin-top:16px;">Buka suratnya</button>
       </div>
     </div>
   </div>
@@ -1557,6 +1567,7 @@
     <h2 class="letter-title title-font" id="letter-title">Untuk Kamu</h2>
     <div class="letter-body" id="letter-body"></div>
     <div class="letter-from accent-font" id="letter-from"></div>
+    <button class="letter-skip accent-font" id="letter-skip" type="button" style="display:none">Tampilkan semua</button>
   </div>
   <div class="nav-bottom">
     <button class="btn-primary" id="btn-from-letter">Lanjut 💕</button>
@@ -2077,6 +2088,7 @@ function applyConfig() {
 
   // Love letter
   if(el('letter-title')) el('letter-title').textContent = D.loveLetterTitle;
+  if(el('envelope-to')) el('envelope-to').textContent = D.receiverName ? 'Untuk ' + D.receiverName : 'Untuk Kamu';
   if(el('letter-body')) el('letter-body').textContent  = D.loveMessage;
   if(el('letter-from')) el('letter-from').textContent  = D.senderName ? 'Dari ' + D.senderName : '';
 
@@ -2504,6 +2516,13 @@ document.getElementById('btn-scrap2-next')?.addEventListener('click', () => {
 function renderTimeline() {
   const list = document.getElementById('timeline-list');
   if (!list) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // icons by order: spark (start) → heart (growth) → arrow (continuation)
+  const TL_ICONS = [
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="var(--white)"><use href="#sticker-spark"></use></svg>',
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="var(--white)"><use href="#icon-heart"></use></svg>',
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="var(--white)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  ];
 
   const items = Array.isArray(D.timeline) ? D.timeline : [];
   const rendered = items.slice(0, 3);
@@ -2515,7 +2534,7 @@ function renderTimeline() {
     if (!d && !t && !s) return '';
     return `
       <div class="tl-item" style="opacity:0; transform: translateX(-30px);">
-        <div class="tl-dot"><svg fill="var(--white)" width="16" height="16" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
+        <div class="tl-dot">${TL_ICONS[idx % 3]}</div>
         <div class="tl-content">
           ${d ? `<div class="tl-date">${d}</div>` : ''}
           ${t ? `<div class="tl-title title-font">${t}</div>` : ''}
@@ -2527,19 +2546,11 @@ function renderTimeline() {
   // Timeline items are created on demand
   list.classList.add('in-view'); // trigger the CSS line grow
   
-  // GSAP bounce animation for items
-  if (window.gsap) {
-    const tlItems = list.querySelectorAll('.tl-item');
-    gsap.to(tlItems, {
-      opacity: 1, 
-      x: 0, 
-      duration: 0.8, 
-      stagger: 0.2, 
-      ease: "back.out(1.5)",
-      delay: 0.3
-    });
+  // Reduced motion → just fade in; otherwise stagger the items in
+  if (reduce || !window.gsap) {
+    list.querySelectorAll('.tl-item').forEach(it => { it.style.opacity = '1'; it.style.transform = 'none'; });
   } else {
-    revealIn(list);
+    gsap.to(list.querySelectorAll('.tl-item'), { opacity: 1, x: 0, duration: 0.8, stagger: 0.2, ease: 'back.out(1.5)', delay: 0.3 });
   }
 }
 
@@ -2560,8 +2571,18 @@ document.getElementById('btn-open-envelope')?.addEventListener('click', () => {
   const wrap = document.getElementById('envelope-wrap');
   const card = document.getElementById('letter-card-inner');
   if (wrap) wrap.classList.add('opened');
-  SoundFX.swoosh();
-  
+  SoundFX.envelope();
+
+  // Safety net: if the rAF-driven reveal stalls (e.g. a backgrounded tab pausing
+  // GSAP), force the letter visible so the buyer is never stuck on the envelope.
+  setTimeout(() => {
+    if (card && card.style.display === 'none') {
+      if (wrap) wrap.style.display = 'none';
+      card.style.display = 'block'; card.style.opacity = '1';
+      startTypewriter();
+    }
+  }, 1600);
+
   setTimeout(() => {
     if (window.gsap) {
       gsap.to(wrap, {opacity: 0, duration: 0.5, onComplete: () => {
@@ -2576,31 +2597,41 @@ document.getElementById('btn-open-envelope')?.addEventListener('click', () => {
       if(card) card.style.display = 'block';
       startTypewriter();
     }
-  }, 1000); // wait for flap to open
+  }, 700); // wait for the flap to open (kept under ~900ms)
 });
 
 // ── SURAT CINTA ──────────────────────────────────────
 function startTypewriter() {
   const lb = document.getElementById('letter-body');
+  const skipBtn = document.getElementById('letter-skip');
+  const card = document.getElementById('letter-card-inner');
   if (!lb || lb.dataset.typed) return;
   const text = lb.textContent;
-  lb.textContent = '';
   lb.dataset.typed = 'true';
-  let i = 0;
-  
-  function typeChar() {
-    if (i < text.length) {
-      lb.textContent += text.charAt(i);
-      i++;
-      if (i % 3 === 0) SoundFX.typewriter(); // subtle sound every few chars
-      setTimeout(typeChar, 40 + Math.random() * 30); // Random human-like speed
-    } else {
-      // Done typing, fade in the "From" text
-      const lf = document.getElementById('letter-from');
-      if(lf && window.gsap) gsap.fromTo(lf, {opacity: 0, x: 20}, {opacity: 1, x: 0, duration: 1});
-    }
-  }
-  typeChar();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finishFrom = () => {
+    const lf = document.getElementById('letter-from');
+    if (lf && window.gsap && !reduce) gsap.fromTo(lf, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 1 });
+  };
+  if (reduce) { lb.textContent = text; finishFrom(); return; } // show full letter at once
+
+  lb.textContent = '';
+  let i = 0, done = false, timer = null;
+  const complete = () => {
+    if (done) return; done = true;
+    clearTimeout(timer);
+    lb.textContent = text;
+    if (skipBtn) skipBtn.style.display = 'none';
+    finishFrom();
+  };
+  const type = () => {
+    if (done) return;
+    if (i < text.length) { lb.textContent += text.charAt(i++); timer = setTimeout(type, 18 + Math.random() * 8); } // ~15–26 ms/char, no per-char sound
+    else { done = true; if (skipBtn) skipBtn.style.display = 'none'; finishFrom(); }
+  };
+  if (skipBtn) { skipBtn.style.display = 'inline-block'; skipBtn.onclick = (e) => { e.stopPropagation(); complete(); }; }
+  if (card) card.addEventListener('click', complete, { once: true }); // tap the letter to finish instantly
+  type();
 }
 
 document.getElementById('btn-from-letter')?.addEventListener('click', () => {

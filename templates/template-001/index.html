@@ -240,9 +240,9 @@
       border: 1px solid rgba(0,0,0,0.04);
     }
     .intro-polaroid-peek .peek-img {
-      width: 100%; aspect-ratio: 3/4;
+      width: 100%; aspect-ratio: 3/4; display: block;
+      object-fit: cover; border-radius: 1px;
       background: linear-gradient(135deg, var(--pink-soft) 0%, var(--lavender-light) 100%);
-      border-radius: 1px;
     }
     /* Cherry decoration */
     .intro-cherry {
@@ -1026,6 +1026,24 @@
     /* #29 Cute Intro Emoji */
     .intro-cute-emojis { font-size: 2.8rem; margin-bottom: 8px; animation: floatDoodle 3s ease-in-out infinite; }
 
+    /* ── INTRO WAX SEAL — the one primary CTA (tap to open → PIN) ── */
+    .wax-seal-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 10px; background: none; border: none; cursor: pointer; padding: 8px; margin-top: 8px; }
+    .wax-seal { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; position: relative;
+      background: radial-gradient(circle at 35% 30%, #E85C7E, var(--accent-cherry) 70%);
+      box-shadow: inset 0 2px 6px rgba(255,255,255,.35), inset 0 -4px 8px rgba(120,20,45,.45), 0 6px 14px rgba(216,70,106,.35);
+      transition: transform var(--dur) var(--ease-out-back), box-shadow var(--dur) var(--ease-soft); }
+    .wax-seal::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1.5px dashed rgba(255,255,255,.5); }
+    .wax-seal svg { width: 30px; height: 30px; position: relative; }
+    .wax-seal-label { font-family: 'Caveat', cursive; font-size: 1.35rem; color: var(--accent-cherry); }
+    .wax-seal-btn:hover .wax-seal { transform: scale(1.05) rotate(-3deg); }
+    .wax-seal-btn:active .wax-seal { transform: scale(.93); box-shadow: inset 0 2px 8px rgba(120,20,45,.5), 0 3px 7px rgba(216,70,106,.3); }
+    .wax-seal-btn:focus-visible { outline: none; }
+    .wax-seal-btn:focus-visible .wax-seal { outline: 3px solid var(--accent-rose); outline-offset: 4px; }
+    .scrapbook-cover.opening { transform: translateY(-6px) scale(1.01); transition: transform .45s var(--ease-out-back); }
+    .wax-seal-btn.sealed .wax-seal { transform: scale(1.15) rotate(8deg); opacity: 0; transition: transform .4s var(--ease-soft), opacity .4s var(--ease-soft); }
+    @media (hover: hover) and (pointer: fine) { .scrapbook-cover { transition: transform .25s var(--ease-soft); } }
+    @media (prefers-reduced-motion: reduce) { .wax-seal, .scrapbook-cover.opening, .wax-seal-btn.sealed .wax-seal { transition: none !important; } }
+
     /* #30 Envelope Animation */
     .envelope-wrap {
       display: flex; align-items: center; justify-content: center;
@@ -1325,7 +1343,9 @@
     <div class="intro-paper intro-paper-2 anim-hidden anim-fade-up del-2"></div>
     <!-- Polaroid peek top-right -->
     <div class="intro-polaroid-peek anim-hidden anim-fade-up del-3" aria-hidden="true">
-      <div class="peek-img"></div>
+      <img class="peek-img" id="intro-peek-img" alt="" decoding="async"
+           src="assets/fallbacks/placeholder-1.svg"
+           onerror="this.onerror=null;this.src='assets/fallbacks/placeholder-1.svg'">
     </div>
     <!-- Cherry decoration bottom-left -->
     <div class="intro-cherry anim-hidden anim-fade-up del-4" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34"><circle cx="10" cy="25" r="8" fill="#E84567"/><circle cx="7.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><circle cx="26" cy="25" r="8" fill="#E84567"/><circle cx="23.5" cy="22.5" r="2.5" fill="rgba(255,255,255,0.28)"/><path d="M10 17 Q10 9 18 5 Q26 9 26 17" fill="none" stroke="#4A8A3A" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="18" cy="6.5" rx="5.5" ry="3" fill="#5BAA44" transform="rotate(-15 18 6.5)"/></svg></div>
@@ -1339,11 +1359,13 @@
       <div class="sparkle-deco sticker tl"><svg fill="var(--butter)" viewBox="0 0 24 24"><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9L12 2Z"/></svg></div>
       <div class="sticker br"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></div>
       <div class="intro-for accent-font" id="intro-for"></div>
-      <div class="intro-cute-emojis" aria-hidden="true">💝</div>
-      <h1 class="intro-title title-font" id="intro-title" style="font-size: clamp(1.8rem, 8vw, 2.8rem);">Spesial Untukmu</h1>
-      <p class="intro-sub accent-font" id="intro-sub">Spesial buat kamu</p>
+      <h1 class="intro-title title-font" id="intro-title" style="font-size: clamp(1.7rem, 7.5vw, 2.6rem);">Satu cerita kecil tentang kita</h1>
+      <p class="intro-sub accent-font" id="intro-sub">Sebuah kado kecil untukmu</p>
       <p class="intro-from accent-font" id="intro-from"></p>
-      <button class="btn-primary" id="btn-enter">BUKA HADIAHNYA 🎁</button>
+      <button class="wax-seal-btn" id="btn-enter" aria-label="Buka pelan-pelan">
+        <span class="wax-seal" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><use href="#icon-heart"></use></svg></span>
+        <span class="wax-seal-label" id="btn-enter-label">Buka pelan-pelan</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1543,7 +1565,7 @@ const DEFAULTS = {
   receiverName:     '',
   mainTitle:        'Cinta Kita',
   subTitle:         'Sebuah kado kecil untukmu',
-  btnText:          'Buka Kejutannya',
+  btnText:          'Buka pelan-pelan',
   pin:              '1234',
   pinHint:          '',
   pinWrongMessages: ['Sepertinya bukan itu…', 'Coba ingat-ingat lagi ya', 'Tenang, coba sekali lagi'],
@@ -1906,12 +1928,17 @@ function showPreviewSection(key) {
 function applyConfig() {
   // Intro
   const el = (id) => document.getElementById(id);
-  if(el('intro-for')) el('intro-for').textContent  = D.receiverName ? 'Untuk ' + D.receiverName + ' 💕' : '';
+  if(el('intro-for')) el('intro-for').textContent  = D.receiverName ? 'Untuk ' + D.receiverName : '';
   if(el('intro-title')) el('intro-title').textContent = D.mainTitle;
   if(el('intro-sub')) el('intro-sub').textContent   = D.subTitle;
-  if(el('intro-from')) el('intro-from').textContent  = D.senderName ? 'Dari ' + D.senderName + ' 🌹' : '';
-  if(el('btn-enter')) el('btn-enter').innerHTML     = D.btnText;
-  if(el('welcome-bubble-text')) el('welcome-bubble-text').textContent = D.receiverName ? ('Hai ' + D.receiverName + ' 💕') : 'Hai sayang 💕';
+  if(el('intro-from')) el('intro-from').textContent  = D.senderName ? 'Dari ' + D.senderName : '';
+  if(el('btn-enter-label')) el('btn-enter-label').textContent = D.btnText;
+  // WhatsApp-style notification copy — personal (sound is generic, not the brand chime)
+  if(el('notif-sender-name')) el('notif-sender-name').textContent = (D.senderName || 'Seseorang spesial') + ' mengirim sebuah kejutan';
+  if(el('welcome-bubble-text')) el('welcome-bubble-text').textContent = (D.receiverName ? D.receiverName + ', ' : '') + 'ada sesuatu yang ingin aku ceritakan lewat halaman ini.';
+  // Intro polaroid peek = the customer's first photo (onerror keeps the local fallback)
+  const peek = el('intro-peek-img');
+  if (peek) { const p0 = (D.page1Photos || [])[0]; if (p0) peek.src = p0; }
 
   // Scrapbook pembuka
   if(el('scrap-open-title')) el('scrap-open-title').textContent = D.mainTitle;
@@ -2191,14 +2218,38 @@ function initPIN() {
 }
 
 // ── NAVIGATION FLOW ──────────────────────────────────
-document.getElementById('btn-enter')?.addEventListener('click', () => {
-  if (typeof SoundFX !== 'undefined' && SoundFX.swoosh) SoundFX.swoosh();
-  transition(() => {
-    showSection('s-pin');
-    appPage = 'pin';
-    setTimeout(() => document.getElementById('pin-input')?.focus(), 200);
-  }, 'Membuka kado spesialmu… 🎁');
+document.getElementById('btn-enter')?.addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  if (btn.dataset.opening) return;            // guard double-tap during the animation
+  btn.dataset.opening = '1';
+  if (typeof SoundFX !== 'undefined' && SoundFX.envelope) SoundFX.envelope();
+  btn.classList.add('sealed');                // wax seal breaks away
+  document.querySelector('#s-intro .scrapbook-cover')?.classList.add('opening'); // card lifts
+  setTimeout(() => {
+    transition(() => {
+      showSection('s-pin');
+      appPage = 'pin';
+      setTimeout(() => document.getElementById('pin-input')?.focus(), 200);
+    }, 'Membuka pelan-pelan…');
+  }, 480);
 });
+
+// Desktop-only subtle card tilt (max 3°). Touch devices get no pointer tracking.
+if (window.matchMedia &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const card = document.querySelector('#s-intro .scrapbook-cover');
+  if (card) {
+    card.addEventListener('mousemove', (e) => {
+      if (card.classList.contains('opening')) return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${(px * 6).toFixed(2)}deg) rotateX(${(-py * 6).toFixed(2)}deg)`;
+    });
+    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+  }
+}
 
 // ── COUNTDOWN (calendar-correct; future = countdown, past = duration) ──
 function startCountdown() {

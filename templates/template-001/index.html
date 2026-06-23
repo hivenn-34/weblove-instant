@@ -753,6 +753,9 @@
     .ending-name { font-size: clamp(2rem,6vw,2.6rem); color: var(--cherry); margin-bottom: 24px; line-height: 1.2; }
     .ending-msg { font-size: 1.1rem; color: var(--text-main); line-height: 1.8; white-space: pre-wrap; word-break: break-word; text-align: left; margin-bottom: 24px; font-weight: 600; }
     .ending-from { font-size: 1.6rem; color: var(--pink-primary); margin-bottom: 32px; text-align: right; }
+    .ending-recap { color: var(--ink-soft); font-size: 1.2rem; margin: 4px 0 14px; }
+    .ending-recap:empty { display: none; }
+    .wa-btn.disabled { opacity: .5; pointer-events: none; filter: grayscale(.3); }
     .ending-actions { display: flex; flex-direction: column; gap: 16px; align-items: center; }
 
     /* ═══════════════════════════════════════════
@@ -1524,7 +1527,7 @@
 <div id="s-scrapbook-2" class="section scrapbook-page-section bg-mint">
   <div class="scrap-page-card">
     <div class="tape h" style="top: -8px; left: 50%; transform: translateX(-50%) rotate(1deg); width: 80px;"></div>
-    <h2 class="page-title title-font" id="page2-title">Selamanya Kita</h2>
+    <h2 class="page-title title-font" id="page2-title">Cerita yang Masih Berjalan</h2>
     <div class="layout-s7" id="grid-page2"></div>
     <div class="page-caption accent-font" id="page2-caption"></div>
   </div>
@@ -1595,17 +1598,18 @@
 <!-- ── SECTION 12+13: ENDING + WHATSAPP ──────────── -->
 <div id="s-ending" class="section bg-pattern-dot">
   <div class="ending-card" style="position:relative;">
-    <button class="ending-close-btn" id="ending-close" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:1.8rem; cursor:pointer; color:var(--text-soft); line-height:1; padding:4px 8px;">&times;</button>
+    <button class="ending-close-btn" id="ending-close" aria-label="Tutup" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:1.8rem; cursor:pointer; color:var(--text-soft); line-height:1; padding:4px 8px;">&times;</button>
     <span class="ending-icon"><svg fill="var(--pink-primary)" viewBox="0 0 24 24"><use href="#icon-heart"></use></svg></span>
     <div class="ending-for accent-font">Untuk</div>
     <h2 class="ending-name title-font" id="ending-name"></h2>
     <div class="ending-msg" id="ending-msg"></div>
+    <div class="ending-recap accent-font" id="ending-recap" style="display:none"></div>
     <div class="ending-from accent-font" id="ending-from"></div>
     <div class="ending-actions">
       <a class="wa-btn" id="ending-wa" href="#" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24"><use href="#icon-wa"></use></svg> Balas Pesan Ini
+        <svg viewBox="0 0 24 24"><use href="#icon-wa"></use></svg> Balas kejutan ini
       </a>
-      <button class="replay-btn" id="ending-replay">↩ Ulangi dari Awal</button>
+      <button class="replay-btn" id="ending-replay">Lihat lagi dari awal</button>
     </div>
   </div>
 </div>
@@ -1636,8 +1640,8 @@ const DEFAULTS = {
   page1Header:      'Kenangan Kita',
   page1Caption:     'Setiap waktu bersamamu selalu berharga buatku.',
   page2Photos:      ['assets/fallbacks/placeholder-5.svg','assets/fallbacks/placeholder-6.svg','assets/fallbacks/placeholder-7.svg','assets/fallbacks/placeholder-8.svg'],
-  page2Header:      'Selamanya Kita',
-  page2Caption:     'Bersamamu, aku merasa seperti di rumah.',
+  page2Header:      'Cerita yang Masih Berjalan',
+  page2Caption:     'Sama kamu, hal biasa pun terasa lebih gampang dijalani.',
   universePhotos:   ['assets/fallbacks/placeholder-1.svg','assets/fallbacks/placeholder-2.svg','assets/fallbacks/placeholder-3.svg','assets/fallbacks/placeholder-4.svg','assets/fallbacks/placeholder-5.svg','assets/fallbacks/placeholder-6.svg'],
   timeline: [
     { date: 'Awal cerita kita', title: 'Pertama Bertemu', story: 'Dari sinilah semuanya bermula.' },
@@ -1646,7 +1650,7 @@ const DEFAULTS = {
   ],
   loveLetterTitle:  'Untukmu, yang selalu di hati',
   loveMessage:      'Terima kasih sudah jadi bagian paling indah dalam hari-hariku. Bersamamu, hal sederhana pun terasa istimewa.',
-  closingMessage:   'Terima kasih sudah ada. Kamu alasan aku tersenyum setiap hari.',
+  closingMessage:   'Halaman ini selesai, tapi semoga cerita kita belum.',
   activityTitle:    'Mau ke mana kita nanti?',
   activitySubtitle: 'Pilih satu, sisanya biar aku yang rencanakan',
   activityChoices:  ['Ngopi bareng', 'Nonton film', 'Makan bareng', 'Jalan-jalan'],
@@ -3385,12 +3389,18 @@ function initUniverse() {
 function showEnding() {
   appPage = 'ending';
   const el = document.getElementById('s-ending');
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (el) {
     el.classList.add('active');
-    // Spawn floating stars
-    if (!el.dataset.starsSpawned) {
-      el.dataset.starsSpawned = 'true';
-      for (let i = 0; i < 20; i++) {
+    // Calm close after the Universe climax: one small confetti burst + a few gentle
+    // stars — not a busy field. Once only.
+    if (!el.dataset.donePop) {
+      el.dataset.donePop = '1';
+      if (!reduce && typeof confetti !== 'undefined') {
+        confetti({ particleCount: 60, spread: 70, startVelocity: 32, gravity: 0.9, scalar: 0.9,
+          origin: { y: 0.7 }, colors: ['#F2799F', '#D8466A', '#C3AEF5', '#FBE3A0'], zIndex: 9999 });
+      }
+      if (!reduce) for (let i = 0; i < 8; i++) {
         const star = document.createElement('div');
         star.className = 'ending-star';
         star.style.left = Math.random() * 100 + '%';
@@ -3401,23 +3411,32 @@ function showEnding() {
       }
     }
   }
+  if (typeof SoundFX !== 'undefined' && SoundFX.sparkle) SoundFX.sparkle();
 
-  // Refresh WA link so it carries the chosen date activity.
+  // Activity recap
+  const recap = document.getElementById('ending-recap');
+  if (recap) {
+    if (selectedActivity) { recap.textContent = `Rencana kecil kita berikutnya: ${selectedActivity}`; recap.style.display = 'block'; }
+    else recap.style.display = 'none';
+  }
+
+  // WhatsApp: a valid number gets a working CTA; otherwise it's clearly disabled.
   const wa = document.getElementById('ending-wa');
-  if (wa && D.whatsappNumber) {
-    wa.href = buildWaUrl(D.whatsappNumber, endingWaMessage());
-    wa.style.display = 'inline-flex';
+  if (wa) {
+    const url = D.whatsappNumber ? buildWaUrl(D.whatsappNumber, endingWaMessage()) : '#';
+    if (url && url !== '#') {
+      wa.href = url; wa.removeAttribute('aria-disabled'); wa.classList.remove('disabled'); wa.style.display = 'inline-flex';
+    } else {
+      wa.removeAttribute('href'); wa.setAttribute('aria-disabled', 'true'); wa.classList.add('disabled');
+      wa.title = 'Nomor WhatsApp belum diisi';
+    }
   }
 
+  // onclick (not addEventListener) so re-entering the ending never stacks listeners
   const clsBtn = document.getElementById('ending-close');
-  if (clsBtn) {
-    clsBtn.onclick = () => {
-      if (el) el.classList.remove('active');
-      appPage = 'universe';
-    };
-  }
-  
-  document.getElementById('ending-replay')?.addEventListener('click', () => window.location.reload());
+  if (clsBtn) clsBtn.onclick = () => { if (el) el.classList.remove('active'); appPage = 'universe'; };
+  const replay = document.getElementById('ending-replay');
+  if (replay) replay.onclick = () => window.location.reload();
 }
 
 // ── PHOTO LIGHTBOX ───────────────────────────────────

@@ -6,7 +6,7 @@
     { "key": "subTitle",     "label": "Kalimat pembuka",      "type": "text",                   "default": "Spesial buat kamu", "maxLength": 60, "group": "identity" },
     { "key": "btnText",      "label": "Teks tombol masuk",    "type": "text",                   "default": "BUKA HADIAHNYA 🎁", "maxLength": 40, "group": "identity" },
 
-    { "key": "pin",               "label": "PIN rahasia",             "type": "text",       "required": true, "default": "", "placeholder": "Contoh: 1402 atau tanggal jadian", "hint": "PIN wajib diisi. Penerima harus memasukkan PIN ini untuk membuka website.", "maxLength": 10, "group": "secret" },
+    { "key": "pin",               "label": "PIN rahasia (4–8 angka)",  "type": "text",       "required": true, "default": "", "placeholder": "Contoh: 1402", "hint": "Isi 4 sampai 8 angka saja (mis. tanggal jadian). Penerima memasukkan PIN ini untuk membuka website.", "maxLength": 8, "inputMode": "numeric", "group": "secret" },
     { "key": "pinHint",           "label": "Petunjuk PIN (opsional)", "type": "text",                         "default": "", "placeholder": "Contoh: tanggal pertama ketemu", "maxLength": 80, "group": "secret" },
     { "key": "pinWrongMessages",  "label": "Pesan ketika PIN salah",  "type": "text_array", "count": 3,       "default": ["Hmm bukan itu sayang 😊", "Coba ingat lagi ya...", "Satu kali lagi, pasti bisa!"], "group": "secret" },
     { "key": "specialDate",       "label": "Tanggal spesial kita",    "type": "date",       "required": true, "default": "", "hint": "Tanggal ini ditampilkan sebagai countdown (jika belum tiba) atau kenangan bersama (jika sudah lewat).", "group": "secret" },

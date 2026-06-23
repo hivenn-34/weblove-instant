@@ -452,6 +452,8 @@
     .pin-key.key-empty { background: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
     @keyframes pinShake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-8px) translateY(3px); } 40%,80% { transform: translateX(8px) translateY(3px); } }
     .pin-numpad.shake .pin-key { animation: pinShake 0.4s ease; }
+    .pin-hint-btn { background: none; border: none; color: var(--accent-cherry); font-size: 1.05rem; text-decoration: underline; cursor: pointer; padding: 4px 10px; min-height: 36px; }
+    .pin-hint-btn:focus-visible { outline: 2px solid var(--accent-rose); outline-offset: 2px; border-radius: 8px; }
     .pin-cooldown { font-size: 0.88rem; color: var(--cherry); margin-top: 10px; font-weight: bold; }
 
     /* ═══════════════════════════════════════════
@@ -1360,11 +1362,12 @@
     <h2 class="pin-title title-font">Masukkan PIN</h2>
     <p class="pin-sub accent-font" id="pin-sub">Hanya untukmu</p>
     <!-- Hidden input — logic preserved -->
-    <input type="password" id="pin-input" class="pin-input" maxlength="10" autocomplete="off" inputmode="numeric" aria-label="PIN" tabindex="-1">
+    <input type="password" id="pin-input" class="pin-input" maxlength="8" autocomplete="off" inputmode="numeric" pattern="[0-9]*" aria-label="PIN (4 sampai 8 angka)" tabindex="-1">
     <!-- Dot display -->
     <div class="pin-dots" id="pin-dots" aria-hidden="true"></div>
     <div class="pin-error" id="pin-error" role="alert" aria-live="polite"></div>
-    <div class="pin-hint accent-font" id="pin-hint-text"></div>
+    <button type="button" class="pin-hint-btn accent-font" id="pin-hint-btn" style="display:none">Lihat petunjuk</button>
+    <div class="pin-hint accent-font" id="pin-hint-text" style="display:none"></div>
     <div class="pin-attempts accent-font" id="pin-attempts-text"></div>
     <!-- Tactile numpad -->
     <div class="pin-numpad" id="pin-numpad" role="group" aria-label="Numpad PIN">
@@ -2037,9 +2040,20 @@ function initPIN() {
   const dotsEl  = document.getElementById('pin-dots');
   const numpad  = document.getElementById('pin-numpad');
 
-  if (D.pinHint && hintEl) hintEl.textContent = 'Petunjuk: ' + D.pinHint;
+  // Hint stays hidden until the buyer asks for it or misses twice (not a spoiler up front).
+  const hintBtn = document.getElementById('pin-hint-btn');
+  const showHint = () => {
+    if (!D.pinHint || !hintEl) return;
+    hintEl.textContent = 'Petunjuk: ' + D.pinHint;
+    hintEl.style.display = 'block';
+    if (hintBtn) hintBtn.style.display = 'none';
+  };
+  if (D.pinHint && hintBtn) {
+    hintBtn.style.display = 'inline-block';
+    hintBtn.addEventListener('click', showHint);
+  }
 
-  // Determine dot count from PIN length (4–8)
+  // Determine dot count from PIN length (4–8 digits)
   const pinLen = Math.max(4, Math.min(String(D.pin || '').length, 8));
 
   function renderDots(errorFlash) {
@@ -2068,6 +2082,7 @@ function initPIN() {
       if(errorEl) errorEl.textContent = '';
       if(attEl)   attEl.textContent   = '';
       SoundFX.chime();
+      if (navigator.vibrate) navigator.vibrate([10, 40, 20]);
       const modal = document.querySelector('.pin-modal');
       if (modal) modal.classList.add('success');
       
@@ -2094,6 +2109,8 @@ function initPIN() {
       pinAttempts++;
       if (input) input.value = '';
       SoundFX.error();
+      if (navigator.vibrate) navigator.vibrate(15);
+      if (pinAttempts >= 2) showHint(); // reveal hint after the second miss
       const modal = document.querySelector('.pin-modal');
       if (modal) {
         modal.classList.add('error');
@@ -2158,8 +2175,17 @@ function initPIN() {
     });
   }
 
-  // Keyboard fallback (physical keyboard)
-  if (input) input.addEventListener('keydown', e => { if (e.key === 'Enter') check(); });
+  // Physical keyboard: typing digits fills the dots, backspace deletes, Enter submits.
+  if (input) {
+    input.addEventListener('input', () => {
+      const v = input.value.replace(/\D/g, '').slice(0, pinLen);
+      if (v !== input.value) input.value = v;
+      if (errorEl) errorEl.textContent = '';
+      renderDots();
+      if (v.length === pinLen) setTimeout(check, 150);
+    });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  }
 }
 
 // ── NAVIGATION FLOW ──────────────────────────────────

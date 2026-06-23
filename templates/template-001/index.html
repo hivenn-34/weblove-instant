@@ -482,7 +482,7 @@
       content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
       width: 30px; height: 12px; background: rgba(255,111,159,0.2); border-radius: 6px;
     }
-    .badge-num { font-size: clamp(2rem, 6vw, 2.8rem); color: var(--cherry); line-height: 1; }
+    .badge-num { font-size: clamp(2rem, 6vw, 2.8rem); color: var(--cherry); line-height: 1; font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
     .badge-label { font-size: 0.75rem; color: var(--text-soft); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 8px; font-weight: 700; }
     .countdown-label { font-size: 1.2rem; color: var(--text-main); margin-bottom: 32px; min-height: 1.5em; }
 
@@ -1402,7 +1402,7 @@
     </div>
     <div class="countdown-label accent-font" id="cd-label"></div>
     <div class="nav-bottom">
-      <button class="btn-primary" id="btn-from-countdown">Lihat Kenangan Kita</button>
+      <button class="btn-primary" id="btn-from-countdown">Buka album kecil kita</button>
     </div>
   </div>
 </div>
@@ -2009,16 +2009,18 @@ function initMute() {
   });
 }
 
-// Pause audio when the tab is hidden; resume safely when it returns.
+// Pause audio + countdown when the tab is hidden; resume safely when it returns.
 document.addEventListener('visibilitychange', () => {
   const audio = document.getElementById('bg-music');
   if (document.hidden) {
     SoundFX.suspend();
     if (audio && !audio.paused) { audio.dataset.wasPlaying = '1'; audio.pause(); }
+    if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
   } else {
     SoundFX.resume();
     if (audio && audio.dataset.wasPlaying === '1' && !isMuted) { audio.play().catch(() => {}); }
     if (audio) audio.dataset.wasPlaying = '';
+    if (appPage === 'countdown') startCountdown(); // recompute + restart cleanly
   }
 });
 
@@ -2198,69 +2200,83 @@ document.getElementById('btn-enter')?.addEventListener('click', () => {
   }, 'Membuka kado spesialmu… 🎁');
 });
 
-// ── COUNTDOWN (always shown, always active) ──────────
+// ── COUNTDOWN (calendar-correct; future = countdown, past = duration) ──
 function startCountdown() {
   const titleEl = document.getElementById('cd-title');
+  const subEl   = document.getElementById('cd-sub');
   const labelEl = document.getElementById('cd-label');
-  const dEl = document.getElementById('cd-d');
-  const hEl = document.getElementById('cd-h');
-  const mEl = document.getElementById('cd-m');
-  const sEl = document.getElementById('cd-s');
-  const grid = document.getElementById('cd-grid');
+  const grid    = document.getElementById('cd-grid');
+  const nums    = ['cd-d', 'cd-h', 'cd-m', 'cd-s'].map(id => document.getElementById(id));
+  const labels  = grid ? Array.from(grid.querySelectorAll('.badge-label')) : [];
 
-  let target;
-  try {
-    const parsed = new Date(String(D.specialDate).trim());
-    if (isNaN(parsed.getTime())) throw new Error('invalid');
-    target = parsed.getTime();
-  } catch (_) {
-    if (titleEl) titleEl.textContent = 'Tanggal Spesial Kita';
-    if (labelEl) labelEl.textContent = '💕 Terus abadikan setiap momennya';
+  const setBadges = (vals, labs) => {
+    nums.forEach((el, i) => {
+      if (!el) return;
+      const v = String(vals[i]);
+      if (el.textContent !== v) {
+        el.textContent = v; // animate only when the value actually changes
+        if (window.gsap) gsap.fromTo(el, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.7)' });
+      }
+      if (labels[i] && labels[i].textContent !== labs[i]) labels[i].textContent = labs[i];
+    });
+  };
+
+  const parsed = new Date(String(D.specialDate).trim());
+  if (isNaN(parsed.getTime())) {
+    if (titleEl) titleEl.textContent = 'Tanggal kecil kita';
+    if (subEl)   subEl.textContent = '';
+    if (labelEl) labelEl.textContent = 'Terus kita tambah ceritanya, pelan-pelan.';
     if (grid) grid.style.display = 'none';
     return;
   }
+  const target = parsed.getTime();
+
+  // Calendar-correct difference (not diff / 365)
+  const calDiff = (from, to) => {
+    let y = to.getFullYear() - from.getFullYear();
+    let mo = to.getMonth() - from.getMonth();
+    let d = to.getDate() - from.getDate();
+    if (d < 0) { mo--; d += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
+    if (mo < 0) { y--; mo += 12; }
+    return { y, mo, d };
+  };
+  const fmtDate = (dt) => dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
   const update = () => {
-    const now  = Date.now();
+    if (document.hidden) return; // paused while tab is hidden
+    const now = Date.now();
     const diff = target - now;
 
     if (diff <= 0) {
-      // Past date — show duration together
-      const elapsed = Math.abs(now - target);
-      const elapsedDays = Math.floor(elapsed / 86400000);
-      if (grid) grid.style.display = 'none';
-      if (elapsedDays === 0) {
-        if (titleEl) titleEl.textContent = 'Hari Istimewa Itu Telah Tiba';
-        if (labelEl) labelEl.textContent = 'Hari ini adalah hari istimewa kita 💕';
-      } else if (elapsedDays < 365) {
-        if (titleEl) titleEl.textContent = 'Sudah Bersama';
-        if (labelEl) labelEl.textContent = `💕 ${elapsedDays} hari yang indah bersama kamu`;
-      } else {
-        const years = Math.floor(elapsedDays / 365);
-        const remDays = elapsedDays % 365;
-        if (titleEl) titleEl.textContent = 'Sudah Bersama';
-        if (labelEl) labelEl.textContent = `💕 ${years} tahun${remDays > 0 ? ` ${remDays} hari` : ''} bersama kamu — selamanya! 🌹`;
-      }
-      clearInterval(countdownInterval);
-      countdownInterval = null;
+      const from = new Date(target), to = new Date(now);
+      const { y, mo, d } = calDiff(from, to);
+      const totalDays = Math.floor((now - target) / 86400000);
+      if (grid) grid.style.display = 'flex';
+      setBadges([y, mo, d, totalDays], ['Tahun', 'Bulan', 'Hari', 'Total hari']);
+      const parts = [];
+      if (y) parts.push(`${y} tahun`);
+      if (mo) parts.push(`${mo} bulan`);
+      if (d || (!y && !mo)) parts.push(`${d} hari`);
+      if (titleEl) titleEl.textContent = 'Sejak hari itu, ceritanya terus berjalan';
+      if (subEl)   subEl.textContent = `Sudah ${parts.join(' ')} sejak kita memulai bagian ini.`;
+      if (labelEl) labelEl.textContent = `Dimulai ${fmtDate(from)}`;
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; } // past is static
       return;
     }
 
     if (grid) grid.style.display = 'flex';
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor((diff % 86400000) / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    if (dEl && dEl.textContent !== String(d)) { dEl.textContent = d; if(window.gsap) gsap.fromTo(dEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
-    if (hEl && hEl.textContent !== String(h)) { hEl.textContent = h; if(window.gsap) gsap.fromTo(hEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
-    if (mEl && mEl.textContent !== String(m)) { mEl.textContent = m; if(window.gsap) gsap.fromTo(mEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
-    if (sEl && sEl.textContent !== String(s)) { sEl.textContent = s; if(window.gsap) gsap.fromTo(sEl, {scale: 0.5, opacity: 0}, {scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)"}); }
-    if (titleEl) titleEl.textContent = 'Menuju Hari Istimewa Kita';
-    if (labelEl) labelEl.textContent = '💝 Setiap detik terasa berharga';
+    const dd = Math.floor(diff / 86400000);
+    const hh = Math.floor((diff % 86400000) / 3600000);
+    const mm = Math.floor((diff % 3600000) / 60000);
+    const ss = Math.floor((diff % 60000) / 1000);
+    setBadges([dd, hh, mm, ss], ['Hari', 'Jam', 'Menit', 'Detik']);
+    if (titleEl) titleEl.textContent = 'Menuju hari kecil yang kita tunggu';
+    if (subEl)   subEl.textContent = `Menghitung menuju ${fmtDate(new Date(target))}`;
+    if (labelEl) labelEl.textContent = '';
   };
 
   update();
-  countdownInterval = setInterval(update, 1000);
+  if (!countdownInterval) countdownInterval = setInterval(update, 1000);
 }
 
 document.getElementById('btn-from-countdown')?.addEventListener('click', () => {

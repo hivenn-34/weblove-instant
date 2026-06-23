@@ -20,6 +20,7 @@
   ],
   "page1Header": "Kenangan Kita",
   "page1Caption": "Setiap detik sama kamu tuh berharga banget buat aku. 💖",
+  "page1PhotoCaptions": ["Hari pertama kita ngobrol lama", "", "Senyum yang susah aku lupa", "Sore yang biasa, jadi spesial"],
   "page2Photos": [
     "assets/fallbacks/placeholder-5.svg",
     "assets/fallbacks/placeholder-6.svg",
@@ -28,6 +29,7 @@
   ],
   "page2Header": "Selamanya Kita",
   "page2Caption": "Kamu adalah rumah yang selalu aku rindu. 💕",
+  "page2PhotoCaptions": ["", "Momen yang pengen aku ulang", "", "Versi kita yang paling aku suka"],
   "universePhotos": [
     "assets/fallbacks/placeholder-1.svg",
     "assets/fallbacks/placeholder-2.svg",

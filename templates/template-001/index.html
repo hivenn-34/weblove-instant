@@ -565,6 +565,30 @@
     .tape.h { height: 20px; width: 60px; top: -10px; left: 50%; transform: translateX(-50%) rotate(var(--rot)); }
     
     .page-caption { font-size: 1.3rem; color: var(--text-main); text-align: center; line-height: 1.4; margin-top: 16px; padding: 12px; background: rgba(255,255,255,0.8); border-radius: 12px; }
+    .page-caption:empty { display: none; }
+
+    /* Per-photo caption + one varied decoration (not the same on every photo) */
+    .polaroid-cap { font-family: 'Caveat', cursive; font-size: 1rem; line-height: 1.2; color: var(--ink-soft); text-align: center; margin-top: 6px; }
+    .pdeco { position: absolute; z-index: 3; pointer-events: none; }
+    .pdeco-tape { width: 54px; height: 18px; top: -9px; left: 50%; transform: translateX(-50%) rotate(-3deg); background: rgba(205,183,255,.55); border-radius: 2px; }
+    .pdeco-clip { width: 22px; height: 30px; top: -12px; right: 10px; }
+    .pdeco-heart { width: 20px; height: 20px; bottom: 26px; right: 8px; filter: drop-shadow(0 2px 3px rgba(216,70,106,.25)); }
+    .pdeco svg { width: 100%; height: 100%; display: block; }
+
+    /* Photo lightbox */
+    .lightbox { position: fixed; inset: 0; z-index: var(--z-top); background: rgba(40,28,38,.93); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox[hidden] { display: none; }
+    .lb-figure { margin: 0; max-width: 92vw; max-height: 84vh; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    #lb-img { max-width: 92vw; max-height: 72vh; object-fit: contain; border-radius: 8px; background: #fff; box-shadow: 0 20px 50px rgba(0,0,0,.5); }
+    .lb-cap { color: #fff; font-size: 1.3rem; text-align: center; max-width: 84vw; }
+    .lb-cap:empty { display: none; }
+    .lb-close, .lb-nav { position: absolute; border: none; background: rgba(255,255,255,.16); color: #fff; cursor: pointer; line-height: 1; border-radius: 50%; }
+    .lb-close { top: 16px; right: 18px; width: 44px; height: 44px; font-size: 1.8rem; }
+    .lb-nav { top: 50%; transform: translateY(-50%); width: 48px; height: 48px; font-size: 2rem; }
+    .lb-prev { left: 12px; } .lb-next { right: 12px; }
+    .lb-close:focus-visible, .lb-nav:focus-visible { outline: 3px solid var(--accent-rose); outline-offset: 2px; }
+    body.lb-open { overflow: hidden; }
+    @media (hover:hover) and (pointer:fine) { .lb-close:hover, .lb-nav:hover { background: rgba(255,255,255,.3); } }
 
     /* ═══════════════════════════════════════════
        8. TIMELINE
@@ -770,7 +794,9 @@
     /* ═══════════════════════════════════════════
        SHARED BOTTOM NAV BUTTON
        ═══════════════════════════════════════════ */
-    .nav-bottom { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); z-index: 90; }
+    .nav-bottom { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); z-index: 90; }
+    /* keep the fixed CTA from covering the last photos */
+    .scrapbook-page-section { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
 
     /* ═══════════════════════════════════════════
        RESPONSIVE
@@ -1111,6 +1137,17 @@
   </style>
 </head>
 <body>
+
+<!-- PHOTO LIGHTBOX -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Foto diperbesar" hidden>
+  <button class="lb-close" id="lb-close" type="button" aria-label="Tutup foto">&times;</button>
+  <button class="lb-nav lb-prev" id="lb-prev" type="button" aria-label="Foto sebelumnya">&#8249;</button>
+  <figure class="lb-figure">
+    <img id="lb-img" alt="">
+    <figcaption class="lb-cap" id="lb-cap"></figcaption>
+  </figure>
+  <button class="lb-nav lb-next" id="lb-next" type="button" aria-label="Foto berikutnya">&#8250;</button>
+</div>
 
 <!-- GLOBAL PARTICLE SYSTEM (MANTAP MANTAP) -->
 <div id="global-particles" aria-hidden="true"></div>
@@ -1954,12 +1991,29 @@ function applyConfig() {
   // Photos
   const rots1 = [-4,-2,3,-1];
   const rots2 = [2,-3,1,-4];
-  const mkPhoto = (url, rot) => {
-    const escaped = esc(url);
-    return `<div class="polaroid anim-hidden anim-polaroid" style="--rot:${rot}deg"><img src="${escaped}" alt="kenangan" loading="lazy" onerror="this.parentNode.innerHTML='<div class=polaroid-placeholder>📸</div>'"></div>`;
+  const FALLBACK_IMG = 'assets/fallbacks/placeholder-1.svg';
+  const photoDeco = (i) => {
+    const k = i % 4;
+    if (k === 0) return '<span class="pdeco pdeco-tape" aria-hidden="true"></span>';
+    if (k === 1) return '<span class="pdeco pdeco-clip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#A090E0" stroke-width="2" stroke-linecap="round"><path d="M8 7v8a4 4 0 008 0V6a2.5 2.5 0 00-5 0v8"/></svg></span>';
+    if (k === 2) return '<span class="pdeco pdeco-heart" aria-hidden="true"><svg viewBox="0 0 24 24" fill="var(--accent-rose)"><use href="#icon-heart"></use></svg></span>';
+    return '';
   };
-  if(el('grid-page1')) el('grid-page1').innerHTML = (D.page1Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots1[i] ?? 0)).join('');
-  if(el('grid-page2')) el('grid-page2').innerHTML = (D.page2Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots2[i] ?? 0)).join('');
+  const mkPhoto = (url, rot, i, caption) => {
+    const escaped = esc(url);
+    const hasCap = !!(caption && String(caption).trim());
+    const cap = hasCap ? `<figcaption class="polaroid-cap">${esc(caption)}</figcaption>` : '';
+    const alt = hasCap ? esc(caption) : 'Foto kenangan';
+    return `<figure class="polaroid anim-hidden anim-polaroid" style="--rot:${rot}deg" data-full="${escaped}" data-cap="${hasCap ? esc(caption) : ''}" role="button" tabindex="0" aria-label="Perbesar foto kenangan">`
+      + photoDeco(i)
+      + `<img src="${escaped}" alt="${alt}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${FALLBACK_IMG}'">`
+      + cap + `</figure>`;
+  };
+  const caps1 = Array.isArray(D.page1PhotoCaptions) ? D.page1PhotoCaptions : [];
+  const caps2 = Array.isArray(D.page2PhotoCaptions) ? D.page2PhotoCaptions : [];
+  if(el('grid-page1')) el('grid-page1').innerHTML = (D.page1Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots1[i] ?? 0, i, caps1[i])).join('');
+  if(el('grid-page2')) el('grid-page2').innerHTML = (D.page2Photos || []).slice(0,4).map((u,i) => mkPhoto(u, rots2[i] ?? 0, i, caps2[i])).join('');
+  if (typeof Lightbox !== 'undefined') { Lightbox.bindGrid('grid-page1'); Lightbox.bindGrid('grid-page2'); }
 
   // PIN receiver
   const pinSub = el('pin-sub');
@@ -3311,6 +3365,65 @@ function showEnding() {
   
   document.getElementById('ending-replay')?.addEventListener('click', () => window.location.reload());
 }
+
+// ── PHOTO LIGHTBOX ───────────────────────────────────
+const Lightbox = (() => {
+  const lb = document.getElementById('lightbox');
+  if (!lb) return { bindGrid() {} };
+  const img = document.getElementById('lb-img');
+  const cap = document.getElementById('lb-cap');
+  let list = [], idx = 0, lastFocus = null;
+  const render = () => {
+    const it = list[idx]; if (!it) return;
+    img.src = it.full; img.alt = it.cap || 'Foto kenangan';
+    cap.textContent = it.cap || '';
+  };
+  const open = (items, i) => {
+    list = items; idx = i; lastFocus = document.activeElement;
+    render();
+    lb.hidden = false; document.body.classList.add('lb-open');
+    document.getElementById('lb-close').focus();
+    if (typeof SoundFX !== 'undefined' && SoundFX.click) SoundFX.click();
+  };
+  const close = () => {
+    lb.hidden = true; document.body.classList.remove('lb-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  };
+  const next = () => { if (list.length) { idx = (idx + 1) % list.length; render(); } };
+  const prev = () => { if (list.length) { idx = (idx - 1 + list.length) % list.length; render(); } };
+  document.getElementById('lb-close').addEventListener('click', close);
+  document.getElementById('lb-next').addEventListener('click', next);
+  document.getElementById('lb-prev').addEventListener('click', prev);
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.classList.contains('lb-figure')) close(); });
+  document.addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'Tab') { // simple focus trap
+      const f = Array.from(lb.querySelectorAll('button')); const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  let sx = 0;
+  lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 40) (dx < 0 ? next : prev)();
+  }, { passive: true });
+  const bindGrid = (gridId) => {
+    const grid = document.getElementById(gridId); if (!grid) return;
+    const figs = Array.from(grid.querySelectorAll('.polaroid'));
+    const items = figs.map(f => ({ full: f.dataset.full, cap: f.dataset.cap }));
+    figs.forEach((f, i) => {
+      const go = () => open(items, i);
+      f.addEventListener('click', go);
+      f.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    });
+  };
+  return { bindGrid };
+})();
 
 // ── BOOT ─────────────────────────────────────────────
 init();

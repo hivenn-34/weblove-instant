@@ -897,7 +897,8 @@ body {
   display: block;
   width: calc(var(--ph-w) * 1px);
   height: calc(var(--ph-h) * 1px);
-  zoom: var(--ph-scale);
+  transform: scale(var(--ph-scale));
+  transform-origin: top left;
   border: 0;
   border-radius: calc(42px / var(--ph-scale));
   background: #fff;

@@ -4,7 +4,7 @@
     { "key": "receiverName", "label": "Nama dia (penerima)",  "type": "text", "required": true, "default": "", "placeholder": "Nama dia",  "maxLength": 40, "group": "identity" },
     { "key": "mainTitle",    "label": "Judul website",        "type": "text", "required": true, "default": "CINTA KITA",       "maxLength": 40, "group": "identity" },
     { "key": "subTitle",     "label": "Kalimat pembuka",      "type": "text",                   "default": "Spesial buat kamu", "maxLength": 60, "group": "identity" },
-    { "key": "btnText",      "label": "Teks tombol masuk",    "type": "text",                   "default": "BUKA HADIAHNYA 🎁", "maxLength": 40, "group": "identity" },
+    { "key": "btnText",      "label": "Teks tombol masuk",    "type": "text",                   "default": "Mulai dari sini", "maxLength": 40, "group": "identity" },
 
     { "key": "pin",               "label": "PIN rahasia",             "type": "text",       "required": true, "default": "", "placeholder": "Contoh: 1402 atau tanggal jadian", "hint": "PIN wajib diisi. Penerima harus memasukkan PIN ini untuk membuka website.", "maxLength": 10, "group": "secret" },
     { "key": "pinHint",           "label": "Petunjuk PIN (opsional)", "type": "text",                         "default": "", "placeholder": "Contoh: tanggal pertama ketemu", "maxLength": 80, "group": "secret" },

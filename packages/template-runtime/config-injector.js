@@ -42,6 +42,19 @@ export function injectConfig(html, config, options = {}) {
   result = result.replace(/<script\s+src="https:\/\/www\.gstatic\.com\/firebasejs\/[^"]*">\s*<\/script>\s*/g, '');
   result = result.replace(/<script\s+src="firebase-config\.js">\s*<\/script>\s*/g, '');
 
+  // 3b. Strip external CDN scripts in preview mode. They are blocking <script>
+  //     tags that can't load inside sandboxed iframe srcdoc (null origin),
+  //     preventing ALL subsequent inline JS from executing — the template gets
+  //     permanently stuck on its loading screen. Preview doesn't need Three.js,
+  //     OrbitControls, or Tween.js. We also stub the globals so code that
+  //     references them doesn't throw ReferenceError.
+  if (options.preview) {
+    result = result.replace(/<script\s+src="https?:\/\/[^"]*">\s*<\/script>\s*/g, '');
+    const stubs = `<script>window.THREE=window.THREE||{};window.TWEEN=window.TWEEN||{update:function(){}};window.THREE.OrbitControls=function(){};</script>`;
+    // Insert stubs right before the main inline <script> block
+    result = result.replace(/(<script>[\s\r\n]*\/\/ ═)/, `${stubs}\n$1`);
+  }
+
   // 4. Update title if provided
   if (title) {
     result = result.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);

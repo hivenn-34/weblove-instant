@@ -35,9 +35,10 @@
       ]
     },
 
-    { "key": "loveLetterTitle", "label": "Judul surat cinta",       "type": "text",     "default": "Untuk Kamu yang Selalu di Hatiku", "maxLength": 60,  "group": "loveletter" },
-    { "key": "loveMessage",     "label": "Isi surat cinta",         "type": "textarea", "required": true, "default": "Kamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang tak ternilai. 💕", "maxLength": 500, "group": "loveletter" },
-    { "key": "closingMessage",  "label": "Pesan penutup di ending", "type": "textarea", "required": true, "default": "Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari. 💕", "maxLength": 200, "group": "loveletter" },
+    { "key": "loveLetterTitle", "label": "Judul surat cinta",       "type": "text",     "default": "Untuk Kamu yang Selalu di Hatiku", "maxLength": 60,  "group": "loveletter", "hint": "Tampil sebagai judul besar di halaman surat cinta." },
+    { "key": "loveMessage",     "label": "Isi surat cinta",         "type": "textarea", "required": true, "default": "Kamu itu semesta kecilku yang paling indah. Setiap hari bersamamu adalah hadiah yang tak ternilai. 💕", "maxLength": 500, "group": "loveletter", "hint": "Isi teks surat cinta kamu. Bisa sepanjang yang kamu mau, maks 500 karakter." },
+    { "key": "signatureImage",  "label": "Tanda tangan kamu (gambar tangan)", "type": "signature", "group": "loveletter", "hint": "Gambar tanda tanganmu dengan jari atau mouse. Akan tampil di bawah surat cinta." },
+    { "key": "closingMessage",  "label": "Pesan penutup di ending", "type": "textarea", "required": true, "default": "Terima kasih sudah ada di hidupku. Kamu adalah alasan aku tersenyum setiap hari. 💕", "maxLength": 200, "group": "loveletter", "hint": "Tampil di halaman akhir sebagai kata penutup setelah semua isi website." },
 
     { "key": "activityTitle",    "label": "Judul ajakan kegiatan",   "type": "text",     "default": "Kamu Mau Kita Ke Mana?", "maxLength": 50, "group": "activity" },
     { "key": "activitySubtitle", "label": "Kalimat ajakan kegiatan", "type": "text",     "default": "Pilih salah satu kegiatan buat kita lakukan bareng", "maxLength": 80, "group": "activity" },
@@ -65,15 +66,15 @@
     { "key": "whatsapp",        "label": "Tombol Balas WhatsApp",      "order": 10, "wizardStep": 9 }
   ],
   "wizardSteps": [
-    { "step": 1, "title": "Nama dan Pembuka",        "description": "Isi nama kalian dan judul website" },
-    { "step": 2, "title": "PIN dan Tanggal Spesial", "description": "Atur PIN rahasia dan tanggal istimewa kalian" },
-    { "step": 3, "title": "Foto Kenangan Pertama",   "description": "Masukkan 4 foto untuk halaman kenangan pertama" },
-    { "step": 4, "title": "Foto Kenangan Kedua",     "description": "Masukkan 4 foto untuk halaman kenangan kedua" },
-    { "step": 5, "title": "Timeline Perjalanan",     "description": "Ceritakan tiga momen penting kalian" },
-    { "step": 6, "title": "Surat Cinta",             "description": "Tulis pesan dan surat cinta untuk dia" },
-    { "step": 7, "title": "Pilihan Kegiatan",        "description": "Isi 4 pilihan kegiatan date bersama" },
-    { "step": 8, "title": "Foto Universe",           "description": "Masukkan 6 foto yang akan melayang di scene romantis 3D (muncul di akhir, sebelum penutup)" },
-    { "step": 9, "title": "Musik & WhatsApp",        "description": "Unggah musik latar dan atur pesan balasan WA" },
-    { "step": 10, "title": "Preview dan Unduh",      "description": "Lihat hasil website dan unduh data untuk dikirim ke admin" }
+    { "step": 1,  "title": "Nama & Pembuka",          "description": "Nama pengirim, penerima, judul, dan teks tombol di halaman pertama website" },
+    { "step": 2,  "title": "PIN & Tanggal Spesial",   "description": "PIN rahasia yang harus dimasukkan penerima, plus tanggal istimewa untuk countdown" },
+    { "step": 3,  "title": "Galeri Kenangan 1",        "description": "4 foto untuk halaman kenangan pertama — tampil sebagai galeri foto romantis" },
+    { "step": 4,  "title": "Galeri Kenangan 2",        "description": "4 foto untuk halaman kenangan kedua — lanjutan galeri perjalanan cinta kalian" },
+    { "step": 5,  "title": "Timeline Perjalanan",      "description": "3 momen penting dalam perjalanan cinta kalian — ditampilkan dengan ikon & cerita" },
+    { "step": 6,  "title": "Surat Cinta & TTD",        "description": "Tulis surat cinta dan buat tanda tangan digital — tampil di halaman surat cinta" },
+    { "step": 7,  "title": "Pilihan Kegiatan Date",    "description": "4 pilihan kegiatan yang bisa dipilih penerima — interaktif & penuh kejutan" },
+    { "step": 8,  "title": "Foto Universe 3D",         "description": "6 foto melayang di scene Universe 3D romantis — ada kristal diamond, cincin orbit, & kupu-kupu bercahaya" },
+    { "step": 9,  "title": "Musik & Tombol WA",        "description": "Upload musik latar website dan atur pesan otomatis tombol balas WhatsApp di akhir" },
+    { "step": 10, "title": "Preview & Unduh",          "description": "Cek semua data, lihat preview live, lalu unduh file .loveku untuk dikirim ke admin" }
   ]
 }

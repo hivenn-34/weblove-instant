@@ -5,6 +5,7 @@ const root = resolve(__dirname, '../..');
 
 export default defineConfig({
   root: resolve(__dirname),
+  base: '/studio/',
   publicDir: resolve(__dirname, 'public'),
   resolve: {
     alias: {

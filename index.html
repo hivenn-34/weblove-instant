@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LoveKu — Hadiah Digital Spesial Untuk Orang Tersayang</title>
-  <meta name="description" content="Buat website hadiah spesial untuk pacar, pasangan, atau crush kamu. Dilengkapi dengan musik, galeri 3D, dan pesan cinta.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💝</text></svg>">
+  <title>LoveKu — Hadiah Kado Digital Lucu & Spesial Untuk Ayang</title>
+  <meta name="description" content="Bikin Ayang salting dengan website hadiah spesial! Galeri lucu, musik, dan pesan cinta.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
     :root {
-      --bg: #0f0c1b;
-      --surface: rgba(255, 255, 255, 0.05);
-      --border: rgba(255, 255, 255, 0.1);
-      --primary: #f43f5e;
-      --primary-hover: #e11d48;
-      --gold: #f59e0b;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
+      --bg-color: #fff0f5; /* LavenderBlush */
+      --primary: #ff6b81;
+      --primary-hover: #ff4757;
+      --secondary: #a29bfe;
+      --text: #2d3436;
+      --text-muted: #636e72;
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.8);
     }
 
     * {
@@ -29,49 +29,134 @@
     }
 
     body {
-      background: var(--bg);
+      background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 50%, #ff7675 100%);
+      background-attachment: fixed;
       color: var(--text);
       font-family: 'Outfit', sans-serif;
       overflow-x: hidden;
       line-height: 1.6;
+      position: relative;
     }
 
-    /* Ambient Background */
-    .ambient-light {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(120px);
+    /* Ambient blobs for soft pastel background */
+    .blob {
+      position: absolute;
+      filter: blur(80px);
       z-index: -1;
-      opacity: 0.5;
+      opacity: 0.6;
+      border-radius: 50%;
+      animation: float-blob 10s ease-in-out infinite alternate;
     }
-    .ambient-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(244, 63, 94, 0.3); }
-    .ambient-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(139, 92, 246, 0.3); }
+    .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: #ff9ff3; }
+    .blob-2 { bottom: 10%; right: -10%; width: 40vw; height: 40vw; background: #feca57; }
+    .blob-3 { top: 40%; left: 30%; width: 30vw; height: 30vw; background: #48dbfb; opacity: 0.4; animation-delay: -5s; }
+
+    @keyframes float-blob {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(50px, 50px) scale(1.1); }
+    }
+
+    /* Floating hearts animation */
+    .floating-heart {
+      position: fixed;
+      bottom: -10vh;
+      font-size: 24px;
+      animation: float-up linear infinite;
+      z-index: -1;
+      opacity: 0.7;
+    }
+
+    @keyframes float-up {
+      0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+      10% { opacity: 0.7; }
+      90% { opacity: 0.7; }
+      100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
+    }
+
+    h1, h2, h3, .logo-text {
+      font-family: 'Fredoka', sans-serif;
+    }
 
     /* Nav */
     nav {
       position: fixed;
       top: 0;
       width: 100%;
-      padding: 20px 5%;
+      padding: 15px 5%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: rgba(15, 12, 27, 0.8);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.4);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 2px solid var(--glass-border);
       z-index: 100;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
     }
 
     .logo {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .logo-icon { font-size: 1.8rem; }
+    .logo-icon { font-size: 2rem; animation: bounce 2s infinite; }
+
+    /* Buttons */
+    .btn {
+      padding: 14px 32px;
+      border-radius: 100px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Fredoka', sans-serif;
+      border: 3px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 8px 25px rgba(255, 107, 129, 0.4);
+      animation: pulse-soft 2s infinite;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 30px rgba(255, 107, 129, 0.6);
+      animation: none;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-secondary:hover {
+      background: #fff5f6;
+      transform: translateY(-4px);
+    }
+
+    @keyframes pulse-soft {
+      0% { box-shadow: 0 0 0 0 rgba(255, 107, 129, 0.4); }
+      70% { box-shadow: 0 0 0 15px rgba(255, 107, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 107, 129, 0); }
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
 
     /* Hero */
     .hero {
@@ -86,106 +171,138 @@
     }
 
     .badge {
-      background: rgba(244, 63, 94, 0.1);
+      background: white;
       color: var(--primary);
-      padding: 8px 16px;
+      padding: 10px 24px;
       border-radius: 100px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      border: 1px solid rgba(244, 63, 94, 0.2);
+      font-weight: 700;
+      font-size: 1rem;
+      border: 2px solid var(--primary);
       margin-bottom: 24px;
       display: inline-block;
+      box-shadow: 0 4px 15px rgba(255,107,129,0.2);
+      font-family: 'Fredoka', sans-serif;
+      transform: rotate(-2deg);
     }
 
     h1 {
-      font-family: 'Playfair Display', serif;
       font-size: clamp(2.5rem, 6vw, 4.5rem);
-      line-height: 1.1;
+      line-height: 1.2;
       margin-bottom: 24px;
-      max-width: 800px;
+      max-width: 900px;
+      color: #2d3436;
+      text-shadow: 2px 2px 0px white;
     }
 
     h1 span {
-      background: linear-gradient(135deg, #f43f5e, #fb923c);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--primary);
+      position: relative;
+      display: inline-block;
+    }
+    
+    h1 span::after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 0;
+      width: 100%;
+      height: 12px;
+      background: #feca57;
+      z-index: -1;
+      border-radius: 10px;
+      transform: rotate(-1deg);
     }
 
     .hero p {
-      font-size: clamp(1rem, 2vw, 1.25rem);
-      color: var(--text-muted);
-      max-width: 600px;
+      font-size: clamp(1.1rem, 2vw, 1.3rem);
+      color: #4a4a4a;
+      max-width: 700px;
       margin-bottom: 40px;
+      font-weight: 500;
+      background: rgba(255,255,255,0.6);
+      padding: 15px 25px;
+      border-radius: 20px;
+      backdrop-filter: blur(5px);
     }
 
     .cta-group {
       display: flex;
-      gap: 16px;
+      gap: 20px;
       flex-wrap: wrap;
       justify-content: center;
     }
 
-    .btn {
-      padding: 14px 32px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 1.1rem;
-      text-decoration: none;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: white;
-      box-shadow: 0 4px 20px rgba(244, 63, 94, 0.4);
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(244, 63, 94, 0.5);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      transform: translateY(-2px);
-    }
-
-    /* Showcase */
+    /* Showcase Mockup */
     .showcase {
       margin-top: 60px;
       position: relative;
       width: 100%;
-      max-width: 1000px;
-      border-radius: 24px;
+      max-width: 800px;
+      border-radius: 30px;
       overflow: hidden;
-      border: 1px solid var(--border);
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      border: 8px solid white;
+      box-shadow: 0 30px 60px rgba(255, 107, 129, 0.3);
+      background: white;
+      transform: rotate(1deg);
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .showcase img {
-      width: 100%;
-      height: auto;
-      display: block;
-      transition: transform 0.5s;
+    .showcase:hover {
+      transform: rotate(0deg) scale(1.02);
+    }
+    
+    .showcase-content {
+      background: linear-gradient(135deg, #ff9ff3, #feca57);
+      height: 450px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      border-radius: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .showcase-content::before {
+      content: '✨';
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 2rem;
+    }
+    .showcase-content::after {
+      content: '💖';
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 2.5rem;
     }
 
-    .showcase:hover img {
-      transform: scale(1.02);
+    .showcase-title {
+      font-family: 'Fredoka', sans-serif;
+      color: white;
+      font-size: 3.5rem;
+      text-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+      font-weight: 700;
+      margin: 0;
     }
 
-    /* Features */
-    .features {
+    .showcase-btn {
+      background: white;
+      padding: 15px 35px;
+      border-radius: 100px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.2rem;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      font-family: 'Fredoka', sans-serif;
+      animation: bounce 2s infinite;
+      cursor: pointer;
+    }
+
+    /* Section Styles */
+    .section-container {
       padding: 100px 5%;
       max-width: 1200px;
       margin: 0 auto;
@@ -193,158 +310,267 @@
 
     .section-title {
       text-align: center;
-      font-size: 2.5rem;
+      font-size: 3rem;
       margin-bottom: 60px;
-      font-family: 'Playfair Display', serif;
+      color: #2d3436;
+      text-shadow: 2px 2px 0px white;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
     }
 
+    /* Glassmorphism Cards */
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 32px;
-      border-radius: 20px;
-      transition: all 0.3s;
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 3px solid var(--glass-border);
+      padding: 40px 30px;
+      border-radius: 30px;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
+      z-index: 1;
+      pointer-events: none;
     }
 
     .card:hover {
-      background: rgba(255, 255, 255, 0.08);
-      transform: translateY(-5px);
-      border-color: rgba(244, 63, 94, 0.3);
+      transform: translateY(-10px) rotate(2deg);
+      box-shadow: 0 20px 40px rgba(255, 107, 129, 0.2);
+      border-color: white;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 2;
     }
 
     .card-icon {
-      font-size: 2.5rem;
+      font-size: 3.5rem;
       margin-bottom: 20px;
+      display: inline-block;
+      background: white;
+      width: 80px;
+      height: 80px;
+      line-height: 80px;
+      border-radius: 25px;
+      text-align: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+      transform: rotate(-5deg);
     }
 
     .card h3 {
-      font-size: 1.3rem;
-      margin-bottom: 12px;
+      font-size: 1.6rem;
+      margin-bottom: 15px;
+      color: #2d3436;
     }
 
     .card p {
-      color: var(--text-muted);
+      color: #636e72;
+      font-size: 1.1rem;
+    }
+
+    .step-card {
+      text-align: center;
+    }
+    .step-card .card-icon {
+      transform: rotate(0);
+      border-radius: 50%;
+      width: 90px;
+      height: 90px;
+      line-height: 90px;
+      font-size: 2.5rem;
     }
 
     /* Footer */
     footer {
-      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.5);
+      backdrop-filter: blur(10px);
+      border-top: 2px solid white;
       padding: 40px 5%;
       text-align: center;
       color: var(--text-muted);
+      margin-top: 50px;
     }
 
     @media (max-width: 768px) {
-      .cta-group { flex-direction: column; width: 100%; max-width: 300px; }
+      .cta-group { flex-direction: column; width: 100%; max-width: 320px; }
       .btn { width: 100%; justify-content: center; }
+      h1 { font-size: 2.5rem; }
+      .showcase-title { font-size: 2.5rem; }
+    }
+
+    /* Scroll reveal animation class */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="ambient-light ambient-1"></div>
-  <div class="ambient-light ambient-2"></div>
+  <!-- Ambient Background Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- Floating Hearts Container -->
+  <div id="hearts-container"></div>
 
   <nav>
     <div class="logo">
-      <span class="logo-icon">💝</span>
-      <span>LoveKu</span>
+      <span class="logo-icon">🧸</span>
+      <span class="logo-text">LoveKu</span>
     </div>
-    <a href="https://wa.me/6281234567890?text=Halo%20Admin%20LoveKu,%20saya%20mau%20pesan%20website%20hadiah!" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.95rem;">Pesan Sekarang</a>
+    <a href="https://wa.me/6281234567890?text=Halo%20Min,%20mau%20pesen%20web%20buat%20ayang%20dong!%20%F0%9F%98%8D" class="btn btn-primary" style="padding: 10px 24px; font-size: 1rem;">Tanya Admin 💬</a>
   </nav>
 
   <section class="hero">
-    <div class="badge">✨ Platform Kado Digital Premium</div>
-    <h1>Berikan Hadiah <span>Paling Spesial</span> Untuk Orang Tersayang</h1>
-    <p>Kejutkan pasanganmu dengan website eksklusif yang berisi kenangan, foto, pesan cinta, musik favorit, dan dunia 3D interaktif.</p>
+    <div class="badge">✨ Kado Paling Estetik se-Kecamatan</div>
+    <h1>Bikin Ayang <span>Salting Brutal</span> Pake Kado Digital Ini! 😳💖</h1>
+    <p>Gak usah bingung cari kado. Kirimin aja web rahasia isi galeri foto aib lucu kalian, lagu fav berdua, plus ucapan bucin yang bikin dia mleyot seharian.</p>
     
     <div class="cta-group">
       <a href="/editor" target="_blank" class="btn btn-primary">
-        Buat Web Gratis Sekarang 💖
+        Buat Web Buat Ayang 🚀
       </a>
       <a href="#cara-pesan" class="btn btn-secondary">
-        Lihat Cara Pesan 🛒
+        Gimana Caranya? 🤔
       </a>
     </div>
 
-    <!-- Nanti bisa diganti gambar mockup asli -->
-    <div class="showcase">
-      <div style="background: linear-gradient(135deg, #2a0a12, #1a0505); height: 500px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 20px;">
-        <h2 style="font-family: 'Playfair Display'; color: #d4af37; font-size: 3rem;">ROYAL LOVE</h2>
-        <p style="color: #ff80ab; font-size: 1.2rem;">Special for you</p>
-        <div style="background: linear-gradient(135deg, #d4af37, #b8860b); padding: 12px 30px; border-radius: 8px; color: white; font-weight: bold;">OPEN GIFT 💝</div>
+    <div class="showcase reveal">
+      <div class="showcase-content">
+        <h2 class="showcase-title">Hi, Sayang! 🐻</h2>
+        <p style="color: white; font-size: 1.3rem; font-weight: 500; text-align: center; max-width: 80%; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">Ada pesan rahasia nih buat kamu...</p>
+        <div class="showcase-btn">Buka Suratnya 💌</div>
       </div>
     </div>
   </section>
 
-  <section class="features" id="cara-pesan">
-    <h2 class="section-title">Cara Pemesanan via Lynk.id</h2>
+  <section class="section-container" id="cara-pesan">
+    <h2 class="section-title reveal">Gampang Banget Caranya! 👇</h2>
     <div class="grid">
-      <div class="card" style="text-align: center;">
-        <div class="card-icon" style="background: rgba(244,63,94,0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">1️⃣</div>
-        <h3 style="color: var(--primary);">Buat Web Gratis</h3>
-        <p>Gunakan Editor kami untuk mengisi data (Foto, Musik, Pesan). Di akhir, kamu akan mengunduh file hasil desainmu secara gratis.</p>
-        <a href="/editor" class="btn btn-primary" style="margin-top: 16px; padding: 10px 20px; font-size: 0.9rem;">Buka Editor</a>
+      <div class="card step-card reveal">
+        <div class="card-icon">🎨</div>
+        <h3 style="color: var(--primary);">1. Edit Sendiri (Gratis!)</h3>
+        <p>Buka editor kita, masukin foto-foto lucu kalian, pilih lagu, dan ketik pesan bucinmu. Abis itu download file-nya deh.</p>
+        <a href="/editor" class="btn btn-primary" style="margin-top: 20px; padding: 10px 24px; font-size: 1rem; width: 100%; justify-content: center;">Buka Editor 🪄</a>
       </div>
-      <div class="card" style="text-align: center;">
-        <div class="card-icon" style="background: rgba(244,63,94,0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">2️⃣</div>
-        <h3 style="color: var(--primary);">Pembayaran Lynk.id</h3>
-        <p>Lakukan pembayaran hosting ke Lynk.id untuk menjadikan web kamu online agar bisa dibagikan lewat link URL khusus.</p>
-        <a href="https://lynk.id/loveku" target="_blank" class="btn btn-secondary" style="margin-top: 16px; padding: 10px 20px; font-size: 0.9rem;">Bayar di Lynk.id</a>
+      <div class="card step-card reveal">
+        <div class="card-icon">💸</div>
+        <h3 style="color: var(--secondary);">2. Bayar Hostingnya</h3>
+        <p>Biar webnya bisa diakses online pake link khusus (misal: loveku.id/buat-ayang), bayar dulu via Lynk.id ya.</p>
+        <a href="https://lynk.id/loveku" target="_blank" class="btn btn-secondary" style="margin-top: 20px; padding: 10px 24px; font-size: 1rem; width: 100%; justify-content: center;">Bayar via Lynk.id 🛒</a>
       </div>
-      <div class="card" style="text-align: center;">
-        <div class="card-icon" style="background: rgba(244,63,94,0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">3️⃣</div>
-        <h3 style="color: var(--primary);">Kirim File ke Admin</h3>
-        <p>Kirimkan bukti bayar dan file hasil unduhan kamu dari step 1 ke WhatsApp Admin. Web kamu akan online dalam 1x24 jam!</p>
-        <a href="https://wa.me/6281234567890?text=Halo%20Admin,%20ini%20file%20pesanan%20LoveKu%20saya..." target="_blank" class="btn btn-primary" style="margin-top: 16px; padding: 10px 20px; font-size: 0.9rem;">Chat Admin WA</a>
+      <div class="card step-card reveal">
+        <div class="card-icon">📲</div>
+        <h3 style="color: #ff9ff3;">3. Kirim ke Admin</h3>
+        <p>Chat WA admin, kirimin bukti bayar + file yang udah didownload tadi. Taraaa! Web ayang online dalam 24 jam. ✨</p>
+        <a href="https://wa.me/6281234567890?text=Halo%20Admin,%20ini%20file%20pesanan%20LoveKu%20saya..." target="_blank" class="btn btn-primary" style="margin-top: 20px; padding: 10px 24px; font-size: 1rem; width: 100%; justify-content: center; background: #2ed573; border-color: #2ed573; box-shadow: 0 8px 25px rgba(46,213,115,0.4);">Chat WA Admin 🚀</a>
       </div>
     </div>
   </section>
 
-  <section class="features">
-    <h2 class="section-title">Fitur Premium LoveKu</h2>
+  <section class="section-container">
+    <h2 class="section-title reveal">Fitur Gemoy Bikin Mleyot 🥰</h2>
     <div class="grid">
-      <div class="card">
+      <div class="card reveal">
         <div class="card-icon">🌌</div>
-        <h3>Dunia 3D Interaktif</h3>
-        <p>Bukan website biasa. LoveKu memiliki dunia 3D (Universe) interaktif yang dipenuhi bintang, meteor, dan foto kalian yang melayang.</p>
+        <h3>Dunia 3D Bucin</h3>
+        <p>Webnya punya dunia 3D interaktif yang dipenuhi bintang, loper-lope, dan foto-foto kalian melayang-layang. Keren abis!</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <div class="card-icon">🎵</div>
-        <h3>Musik Background</h3>
-        <p>Pilih lagu kenangan kalian. Musik akan otomatis diputar saat hadiah dibuka, menciptakan suasana yang romantis.</p>
+        <h3>Auto-Play Lagu Fav</h3>
+        <p>Pas dia buka linknya, lagu kenangan kalian langsung muter. Auto bikin nangis terharu (beneran deh!).</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <div class="card-icon">🔐</div>
-        <h3>Keamanan PIN</h3>
-        <p>Hanya dia yang bisa membuka hadiahnya. Website dilengkapi PIN rahasia untuk menjaga privasi momen kalian.</p>
+        <h3>Keamanan Pake PIN</h3>
+        <p>Takut dibaca temennya? Tenang, web ini dikunci pake PIN rahasia (misal: tanggal jadian kalian). 🤫</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <div class="card-icon">⏳</div>
-        <h3>Hitung Mundur (Countdown)</h3>
-        <p>Cocok untuk Anniversary, Ulang Tahun, atau Valentine. Hitung mundur waktu menuju hari bahagia kalian.</p>
+        <h3>Hitung Mundur</h3>
+        <p>Cocok buat nungguin hari Anniversary, Ulang Tahun doi, atau sekadar ngitung hari jadian yang ke-100! 🎂</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <div class="card-icon">📸</div>
-        <h3>Buku Kenangan Pribadi</h3>
-        <p>Tampilkan foto-foto terbaik dengan gaya polaroid di dalam Scrapbook digital dengan pesan cintamu.</p>
+        <h3>Scrapbook Polaroid</h3>
+        <p>Pajang foto aib sampe foto paling estetik kalian di galeri berformat polaroid yang bisa di-klik dan di-zoom.</p>
       </div>
-      <div class="card">
+      <div class="card reveal">
         <div class="card-icon">💬</div>
-        <h3>Integrasi WhatsApp</h3>
-        <p>Setelah dia membuka hadiahnya, dia bisa langsung menekan tombol chat WhatsApp untuk membalas pesan cintamu.</p>
+        <h3>Tombol "Bales Ayang"</h3>
+        <p>Di akhir web, ada tombol langsung ke WA kamu biar dia bisa langsung bales: "Aaaa makasih sayanggg! 😭💖"</p>
       </div>
     </div>
   </section>
 
   <footer>
-    <p>&copy; 2024 LoveKu. All rights reserved.</p>
-    <p style="font-size: 0.9rem; margin-top: 8px;">Dibuat dengan 💝 untuk pasangan bahagia.</p>
+    <div style="font-size: 2rem; margin-bottom: 10px;">🧸💝✨</div>
+    <p>&copy; 2024 LoveKu. Bikin Ayang Salting Brutal.</p>
+    <p style="font-size: 0.95rem; margin-top: 8px; font-weight: 500;">Dibuat dengan full kebucinan untuk pasangan se-Indonesia.</p>
   </footer>
+
+  <script>
+    // Reveal on Scroll Animation
+    function reveal() {
+      var reveals = document.querySelectorAll(".reveal");
+      for (var i = 0; i < reveals.length; i++) {
+        var windowHeight = window.innerHeight;
+        var elementTop = reveals[i].getBoundingClientRect().top;
+        var elementVisible = 100;
+        if (elementTop < windowHeight - elementVisible) {
+          reveals[i].classList.add("active");
+        }
+      }
+    }
+    window.addEventListener("scroll", reveal);
+    reveal(); // Trigger once on load
+
+    // Floating Hearts Generator
+    function createHeart() {
+      const heart = document.createElement("div");
+      heart.classList.add("floating-heart");
+      
+      // Randomize heart properties
+      const hearts = ["❤️", "💖", "✨", "🌸", "💕"];
+      heart.innerText = hearts[Math.floor(Math.random() * hearts.length)];
+      
+      heart.style.left = Math.random() * 100 + "vw";
+      heart.style.animationDuration = Math.random() * 3 + 5 + "s"; // 5-8s
+      heart.style.fontSize = Math.random() * 20 + 15 + "px"; // 15-35px
+      
+      document.getElementById("hearts-container").appendChild(heart);
+      
+      // Remove heart after animation completes
+      setTimeout(() => {
+        heart.remove();
+      }, 8000);
+    }
+    
+    // Create new heart every 400ms
+    setInterval(createHeart, 400);
+  </script>
 </body>
 </html>

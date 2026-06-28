@@ -105,7 +105,10 @@ class TemplateEngine {
    * Load HTML source for a template. Called on demand.
    */
   async loadTemplateHtml(templateId) {
-    if (this.templateHtmlCache.has(templateId)) {
+    // In dev mode always bypass the in-memory cache so edits to template HTML
+    // are reflected immediately without a full page reload.
+    const isDev = typeof import.meta !== 'undefined' && import.meta.env?.DEV === true;
+    if (!isDev && this.templateHtmlCache.has(templateId)) {
       return this.templateHtmlCache.get(templateId);
     }
 
@@ -113,6 +116,21 @@ class TemplateEngine {
     if (!template) return null;
 
     const entryFile = template.entryFile || 'index.html';
+
+    // In dev mode, fetch directly from the Vite dev server with a cache-buster
+    // so we always get the file as it currently exists on disk.
+    if (isDev) {
+      try {
+        const response = await fetch(`/templates/${templateId}/${entryFile}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const html = await response.text();
+        this.templateHtmlCache.set(templateId, html);
+        return html;
+      } catch (err) {
+        console.error(`[TemplateEngine] Failed to fetch fresh HTML for ${templateId}:`, err);
+      }
+    }
+
     const loader = this.templateHtmlLoaders.get(`${templateId}/${entryFile}`);
 
     if (loader) {

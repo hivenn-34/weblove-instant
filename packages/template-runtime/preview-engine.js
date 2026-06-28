@@ -107,12 +107,16 @@ class PreviewEngine {
     // strips __ internal keys, resolves relative asset paths to absolute URLs.
     const config = buildPreviewConfig(formData || {}, demoData, { baseUrl, assetMap });
 
-    // Inject config into template
+    // Inject config into template — pass baseUrl + assetMap so hardcoded
+    // relative asset paths in the HTML body (src="./assets/...") get
+    // rewritten to absolute URLs that work inside srcdoc (null origin).
     const injectedHtml = injectConfig(html, config, {
       title: config.mainTitle || formData?.mainTitle || 'Preview',
       preview: previewSection
         ? { mode: true, section: previewSection, kind: previewKind }
         : null,
+      baseUrl,
+      assetMap,
     });
 
     // Write to iframe — this is an intentional full reload of the template context.

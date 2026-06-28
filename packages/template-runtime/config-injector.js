@@ -16,7 +16,7 @@ import { safeJsonForScript } from '../core/sanitizer.js';
  * @returns {string} Modified HTML
  */
 export function injectConfig(html, config, options = {}) {
-  const { title, assetBasePath = 'assets' } = options;
+  const { title, assetBasePath = 'assets', baseUrl, assetMap } = options;
 
   // 1. Create config script tag. options.preview (editor only) makes the template
   //    skip loading/PIN and jump to the edited section — never set for final output.
@@ -45,6 +45,13 @@ export function injectConfig(html, config, options = {}) {
   // 4. Update title if provided
   if (title) {
     result = result.replace(/<title>.*?<\/title>/, `<title>${title}</title>`);
+  }
+
+  // 5. Rewrite relative asset paths in HTML body so they resolve inside
+  //    iframe srcdoc (null origin). Only runs for preview — final output
+  //    keeps paths relative because assets are packaged alongside.
+  if (baseUrl || assetMap) {
+    result = rewriteHtmlAssetPaths(result, baseUrl || '', assetMap || null);
   }
 
   return result;
@@ -108,7 +115,28 @@ export function buildPreviewConfig(formData, demoData = {}, opts = {}) {
   // 2. Override with non-empty customer fields
   for (const [k, v] of Object.entries(formData)) {
     if (k.startsWith('__')) continue;
-    if (!isEmptyPreviewValue(v)) config[k] = v;
+    
+    if (Array.isArray(v) && Array.isArray(config[k])) {
+      // Merge array element by element to preserve demo data for unmodified slots
+      for (let i = 0; i < Math.max(v.length, config[k].length); i++) {
+        const userItem = v[i];
+        if (!isEmptyPreviewValue(userItem)) {
+          if (typeof userItem === 'object' && userItem !== null && typeof config[k][i] === 'object' && config[k][i] !== null) {
+            const mergedItem = { ...config[k][i] };
+            for (const [subK, subV] of Object.entries(userItem)) {
+              if (subV !== undefined && subV !== null && subV !== '') {
+                mergedItem[subK] = subV;
+              }
+            }
+            config[k][i] = mergedItem;
+          } else {
+            config[k][i] = userItem;
+          }
+        }
+      }
+    } else {
+      if (!isEmptyPreviewValue(v)) config[k] = v;
+    }
   }
 
   // 3. Resolve relative paths to absolute URLs so they load inside srcdoc.
@@ -134,17 +162,13 @@ export function isEmptyPreviewValue(v) {
   if (Array.isArray(v)) {
     if (v.length === 0) return true;
     // All elements must be empty to consider the array empty
-    return v.every(item => {
-      if (item === undefined || item === null || item === '') return true;
-      if (typeof item === 'string') return item.trim() === '';
-      if (item && typeof item === 'object') {
-        // Repeater sub-item: empty when all string values are blank
-        return Object.values(item).every(sv =>
-          sv === undefined || sv === null || String(sv || '').trim() === ''
-        );
-      }
-      return false; // number, boolean, etc. — counts as a real value
-    });
+    return v.every(isEmptyPreviewValue);
+  }
+  if (typeof v === 'object') {
+    // Repeater sub-item: empty when all string values are blank
+    return Object.values(v).every(sv =>
+      sv === undefined || sv === null || String(sv || '').trim() === ''
+    );
   }
   return false;
 }
@@ -175,6 +199,43 @@ function resolveRelativePath(str, baseUrl, assetMap) {
     || /\.(svg|png|jpe?g|webp|gif|avif|mp3|wav|ogg|m4a|aac)$/i.test(t);
   if (looksLikeAsset && baseUrl) return baseUrl.replace(/\/$/, '') + '/' + t;
   return str;
+}
+
+/**
+ * Rewrite relative asset paths hardcoded in template HTML so they load
+ * inside an iframe srcdoc (which has a null origin).
+ *
+ * Covers:
+ *   - src="./assets/..." and src="assets/..."
+ *   - href="./assets/..."
+ *   - url(./assets/...) and url("./assets/...") in inline CSS
+ */
+function rewriteHtmlAssetPaths(html, baseUrl, assetMap) {
+  function resolve(relPath) {
+    if (assetMap && assetMap[relPath]) return assetMap[relPath];
+    if (baseUrl) return baseUrl.replace(/\/$/, '') + '/' + relPath;
+    return null;
+  }
+
+  // 1. src="./assets/..." or href="./assets/..."
+  let result = html.replace(
+    /((?:src|href)\s*=\s*["'])(\.\/)?(assets\/[^"']+)(["'])/gi,
+    (match, before, _dotSlash, assetPath, endQuote) => {
+      const url = resolve(assetPath);
+      return url ? `${before}${url}${endQuote}` : match;
+    }
+  );
+
+  // 2. url(./assets/...) or url("./assets/...") in inline/embedded CSS
+  result = result.replace(
+    /(url\(\s*["']?)(\.\/)?(assets\/[^"')]+)(["']?\s*\))/gi,
+    (match, before, _dotSlash, assetPath, after) => {
+      const url = resolve(assetPath);
+      return url ? `${before}${url}${after}` : match;
+    }
+  );
+
+  return result;
 }
 
 // ── Utilities used by buildFinalConfig ────────────────────────────────────

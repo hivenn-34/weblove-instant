@@ -78,6 +78,30 @@ function initProjectStore(oid, tid) {
 // ============================================
 // Init
 // ============================================
+// Scan localStorage for the most recent draft (fallback when session anchor is missing).
+// Returns { orderId, templateId } or null.
+function findLatestDraft() {
+  const prefix = 'loveku-editor-';
+  let best = null;
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith(prefix) || key === 'loveku-editor-session') continue;
+    const rest = key.slice(prefix.length);
+    // Key format: loveku-editor-{orderId}-{templateId}
+    // templateId always starts with 'template-'
+    const tmplIdx = rest.indexOf('-template-');
+    if (tmplIdx === -1) continue;
+    const oid = rest.slice(0, tmplIdx);
+    const tid = rest.slice(tmplIdx + 1);
+    if (!oid || !tid) continue;
+    try {
+      const data = JSON.parse(localStorage.getItem(key) || 'null');
+      if (data && data.formData) best = { orderId: oid, templateId: tid };
+    } catch (_) {}
+  }
+  return best;
+}
+
 async function init() {
   // 1. Resolve orderId + templateId from URL params first, then session anchor
   const params = new URLSearchParams(window.location.search);
@@ -97,6 +121,19 @@ async function init() {
     } catch (_) { /* malformed session */ }
   }
 
+  // Auto-recover: jika session anchor hilang, scan localStorage untuk draft yang ada
+  if (!resolvedOrderId && !resolvedTemplateId) {
+    const draft = findLatestDraft();
+    if (draft) {
+      resolvedOrderId = draft.orderId;
+      resolvedTemplateId = draft.templateId;
+      // Perbaiki session anchor supaya reload berikutnya langsung masuk
+      try {
+        localStorage.setItem('loveku-editor-session', JSON.stringify(draft));
+      } catch (_) {}
+    }
+  }
+
   orderId = resolvedOrderId || `WL-${Date.now().toString(36).toUpperCase()}`;
   templateId = resolvedTemplateId || '';
 
@@ -106,15 +143,22 @@ async function init() {
   // 3. projectId includes templateId so IndexedDB assets are also isolated
   projectId = templateId ? `editor-${orderId}-${templateId}` : `editor-${orderId}`;
 
-  // Init IndexedDB
+  // Init IndexedDB — timeout 8s supaya tidak hang di iOS Safari private mode
   try {
-    await assetManager.init('loveku-editor-assets');
+    await Promise.race([
+      assetManager.init('loveku-editor-assets'),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('IndexedDB timeout')), 8000)),
+    ]);
   } catch (e) {
-    console.warn('AssetManager init failed:', e);
+    console.warn('AssetManager init failed/timeout:', e);
   }
 
-  // Load templates
-  await templateEngine.loadTemplates();
+  // Load templates — pastikan error tidak mencegah render()
+  try {
+    await templateEngine.loadTemplates();
+  } catch (e) {
+    console.error('templateEngine.loadTemplates failed:', e);
+  }
 
   // Restore state from isolated store
   const savedStep = store.get('currentStep');
@@ -133,7 +177,12 @@ async function init() {
   }
 
   if (selectedTemplate) {
-    await rebuildAssetBlobUrlsFromIndexedDB();
+    // Jangan sampai kegagalan baca asset IndexedDB memblokir render editor.
+    try {
+      await rebuildAssetBlobUrlsFromIndexedDB();
+    } catch (e) {
+      console.warn('rebuildAssetBlobUrlsFromIndexedDB failed:', e);
+    }
   }
 
   // Beforeunload warning
@@ -293,7 +342,14 @@ function render() {
   }
 
   updateEditorStep(schema);
-  if (needsShell) initPreviewPanel();
+  // Preview panel bersifat tambahan — kalau gagal init, editor tetap bisa dipakai.
+  if (needsShell) {
+    try {
+      initPreviewPanel();
+    } catch (e) {
+      console.warn('initPreviewPanel failed:', e);
+    }
+  }
 }
 
 function updateEditorStep(schema) {
@@ -728,6 +784,9 @@ function renderField(field) {
     case 'repeater':
       return renderRepeater(field);
 
+    case 'signature':
+      return renderSignatureField(field);
+
     default:
       return `
         <div class="form-group">
@@ -866,6 +925,25 @@ function renderRepeater(field) {
   return html;
 }
 
+function renderSignatureField(field) {
+  const existing = formData[field.key] || '';
+  const hasSig = !!existing;
+  return `
+    <div class="form-group">
+      <label class="form-label">${escapeHtml(field.label)}</label>
+      ${field.hint ? `<div class="form-hint">${escapeHtml(field.hint)}</div>` : ''}
+      <div style="position:relative;margin-top:4px;">
+        <canvas id="sig-canvas-${field.key}" width="600" height="200"
+          style="width:100%;height:120px;border:1.5px solid var(--color-border);border-radius:10px;background:#fffaf8;touch-action:none;display:block;cursor:crosshair;"></canvas>
+        ${hasSig ? '' : `<div id="sig-hint-${field.key}" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--color-text-soft);font-size:0.85rem;opacity:0.5;">Gambar tanda tangan di sini…</div>`}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:center;">
+        <button type="button" class="btn btn-secondary btn-sm sig-clear-btn" data-key="${field.key}">Hapus</button>
+        ${hasSig ? `<span style="font-size:0.75rem;color:var(--color-success);">✓ TTD tersimpan</span>` : ''}
+      </div>
+    </div>`;
+}
+
 // ============================================
 // Mount (Event Handlers)
 // ============================================
@@ -959,6 +1037,80 @@ function mountCurrentStep(schema) {
       e.stopPropagation();
       const fieldKey = btn.id.replace('audio-remove-', '');
       await handleAudioRemove(fieldKey);
+    });
+  });
+
+  // Signature canvas drawing
+  document.querySelectorAll('[id^="sig-canvas-"]').forEach(canvas => {
+    const key = canvas.id.replace('sig-canvas-', '');
+    const ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#9E3552';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    const existing = formData[key];
+    if (existing) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      img.src = existing;
+    }
+
+    let drawing = false, lx = 0, ly = 0, hasMark = !!existing;
+
+    function getPos(e) {
+      const r = canvas.getBoundingClientRect();
+      const sx = canvas.width / r.width, sy = canvas.height / r.height;
+      const src = e.touches ? e.touches[0] : e;
+      return [(src.clientX - r.left) * sx, (src.clientY - r.top) * sy];
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      [lx, ly] = getPos(e);
+      const hint = document.getElementById(`sig-hint-${key}`);
+      if (hint) hint.style.display = 'none';
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const [x, y] = getPos(e);
+      ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(x, y); ctx.stroke();
+      [lx, ly] = [x, y];
+      hasMark = true;
+    }
+
+    function endDraw() {
+      if (!drawing) return;
+      drawing = false;
+      if (hasMark) {
+        formData[key] = canvas.toDataURL('image/png');
+        triggerAutosave();
+        schedulePreviewUpdate();
+      }
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', draw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+  });
+
+  // Signature clear
+  document.querySelectorAll('.sig-clear-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.key;
+      const canvas = document.getElementById(`sig-canvas-${key}`);
+      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      formData[key] = '';
+      triggerAutosave();
+      schedulePreviewUpdate();
+      render();
     });
   });
 
@@ -1404,4 +1556,60 @@ function showToast(type, message) {
 // ============================================
 // Boot
 // ============================================
-document.addEventListener('DOMContentLoaded', init);
+// Loading screen tidak boleh jadi dead-end: error apa pun saat init harus
+// tampil di layar (bukan "Memuat editor..." selamanya) supaya bisa didiagnosis
+// dan pengguna bisa coba lagi.
+function showFatalError(err) {
+  const app = document.getElementById('app');
+  if (!app) return;
+  const msg = (err && (err.message || err.toString())) || 'Terjadi kesalahan tak terduga.';
+  const stack = err && err.stack ? String(err.stack) : '';
+  app.innerHTML = `
+    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+                padding:32px;text-align:center;font-family:'Inter',system-ui,sans-serif;color:#3a2a28;background:#fff7f4;">
+      <div style="font-size:2.4rem;margin-bottom:12px;">💔</div>
+      <h1 style="font-size:1.3rem;margin:0 0 8px;color:#e8836b;">Editor gagal dimuat</h1>
+      <p style="max-width:420px;line-height:1.6;margin:0 0 18px;color:#6b5751;font-size:0.95rem;">
+        Ada kendala saat menyiapkan editor. Coba muat ulang halaman. Jika tetap gagal,
+        tunjukkan pesan teknis di bawah ke admin.
+      </p>
+      <button onclick="location.reload()" style="background:#e8836b;color:#fff;border:none;padding:12px 28px;
+              border-radius:99px;font-size:0.95rem;font-weight:600;cursor:pointer;margin-bottom:20px;">
+        Muat Ulang
+      </button>
+      <pre style="max-width:90vw;overflow:auto;text-align:left;background:#fdeee9;border:1px solid #f3d6cc;
+                  border-radius:10px;padding:14px;font-size:11px;color:#8a4a3a;line-height:1.5;white-space:pre-wrap;">${escapeHtml(msg)}\n\n${escapeHtml(stack)}</pre>
+    </div>`;
+}
+
+// Tangkap error yang lolos dari init (async reject) maupun error global lain
+// yang muncul selagi loading screen masih tampil.
+window.addEventListener('unhandledrejection', (ev) => {
+  const app = document.getElementById('app');
+  if (app && app.querySelector('.loading-screen')) showFatalError(ev.reason);
+});
+window.addEventListener('error', (ev) => {
+  const app = document.getElementById('app');
+  if (app && app.querySelector('.loading-screen')) showFatalError(ev.error || new Error(ev.message));
+});
+
+function boot() {
+  // Watchdog: apa pun yang terjadi, loading screen tidak boleh permanen.
+  // Jika init() belum selesai dalam 12 detik (mis. operasi IndexedDB
+  // menggantung tanpa resolve), tampilkan pesan + opsi muat ulang.
+  let settled = false;
+  const watchdog = setTimeout(() => {
+    if (settled) return;
+    const app = document.getElementById('app');
+    if (app && app.querySelector('.loading-screen')) {
+      showFatalError(new Error('Editor terlalu lama dimuat (timeout 12 dtk). Kemungkinan penyimpanan browser sedang sibuk atau diblokir — coba muat ulang, atau tutup tab LoveKu lain.'));
+    }
+  }, 12000);
+
+  Promise.resolve()
+    .then(() => init())
+    .catch(showFatalError)
+    .finally(() => { settled = true; clearTimeout(watchdog); });
+}
+
+document.addEventListener('DOMContentLoaded', boot);

@@ -39,6 +39,14 @@ class AssetManager {
         console.error('[AssetManager] IndexedDB error:', e);
         reject(e);
       };
+
+      // Tanpa handler ini, jika ada koneksi/tab lain memegang versi DB lama,
+      // open() memicu "blocked" dan Promise menggantung selamanya (tidak pernah
+      // resolve/reject) → editor stuck di "Memuat editor...".
+      request.onblocked = () => {
+        console.warn('[AssetManager] IndexedDB open blocked (kemungkinan tab lain membuka versi lama)');
+        reject(new Error('IndexedDB blocked'));
+      };
     });
   }
 

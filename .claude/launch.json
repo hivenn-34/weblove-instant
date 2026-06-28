@@ -20,6 +20,12 @@
       "port": 4445
     },
     {
+      "name": "universe-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["-e", "const h=require('http'),fs=require('fs'),p=require('path');h.createServer((q,s)=>{const f=p.join('.',q.url==='/'?'universe-standalone.html':q.url);try{const d=fs.readFileSync(f);const e=f.split('.').pop();const m={'html':'text/html','svg':'image/svg+xml','js':'text/javascript','css':'text/css','json':'application/json'}[e]||'application/octet-stream';s.writeHead(200,{'Content-Type':m,'Access-Control-Allow-Origin':'*'});s.end(d)}catch(e){s.writeHead(404);s.end('not found')}}).listen(4446,()=>console.log('universe-preview ready'))"],
+      "port": 4446
+    },
+    {
       "name": "editor-dist",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["vite", "preview", "--config", "apps/editor/vite.config.js", "--port", "4174", "--strictPort"],
